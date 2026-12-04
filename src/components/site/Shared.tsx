@@ -43,8 +43,8 @@ export function ButtonLink({
   className,
   icon = "arrow",
 }: {
-  to?: SitePath;
-  href?: string;
+  to?: SitePath | undefined;
+  href?: string | undefined;
   children: ReactNode;
   variant?: "primary" | "outline" | "light" | "dark" | "ghost";
   className?: string;
@@ -203,7 +203,10 @@ export function PageHero({
   rail?: ReactNode;
 }) {
   const ribbon = highlights?.length
-    ? highlights.map((label, index) => ({ icon: DEFAULT_RIBBON[index % DEFAULT_RIBBON.length]!.icon, label }))
+    ? highlights.map((label, index) => ({
+        icon: DEFAULT_RIBBON[index % DEFAULT_RIBBON.length]!.icon,
+        label,
+      }))
     : DEFAULT_RIBBON;
 
   return (
@@ -251,25 +254,32 @@ export function PageHero({
             href={EMERGENCY_TEL}
             className="hidden shrink-0 items-center gap-2 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-on-dark-muted transition-colors hover:text-on-dark md:flex"
           >
-            <Phone className="size-3.5 text-mist" aria-hidden="true" /> 24/7 Emergency {EMERGENCY_PHONE}
+            <Phone className="size-3.5 text-mist" aria-hidden="true" /> 24/7 Emergency{" "}
+            {EMERGENCY_PHONE}
           </a>
         </div>
       </div>
 
       <div className="site-container py-12 sm:py-16 lg:py-20">
-        <div
-          className={cn(
-            "grid gap-10",
-            aside && "lg:grid-cols-12 lg:items-center lg:gap-8",
-          )}
-        >
-          <div className={cn("animate-in fade-in slide-in-from-bottom-4 duration-700", aside ? "lg:col-span-7" : "max-w-3xl")}>
+        <div className={cn("grid gap-10", aside && "lg:grid-cols-12 lg:items-center lg:gap-8")}>
+          <div
+            className={cn(
+              "animate-in fade-in slide-in-from-bottom-4 duration-700",
+              aside ? "lg:col-span-7" : "max-w-3xl",
+            )}
+          >
             {icon || kicker ? (
               <div className="mb-6 flex items-center gap-4">
-                {icon ? <img src={icon} alt="" width={36} height={50} className="h-11 w-auto" /> : null}
-                {icon && kicker ? <span className="h-9 w-px bg-on-dark/25" aria-hidden="true" /> : null}
+                {icon ? (
+                  <img src={icon} alt="" width={36} height={50} className="h-11 w-auto" />
+                ) : null}
+                {icon && kicker ? (
+                  <span className="h-9 w-px bg-on-dark/25" aria-hidden="true" />
+                ) : null}
                 {kicker ? (
-                  <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.24em] text-mist">{kicker}</span>
+                  <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.24em] text-mist">
+                    {kicker}
+                  </span>
                 ) : null}
               </div>
             ) : null}
@@ -282,15 +292,24 @@ export function PageHero({
             </h1>
             <div className="mt-6 h-1 w-14 bg-mist" aria-hidden="true" />
             {description ? (
-              <p className="mt-6 max-w-2xl text-[1.05rem] leading-relaxed text-on-dark/90 sm:text-[1.18rem]">{description}</p>
+              <p className="mt-6 max-w-2xl text-[1.05rem] leading-relaxed text-on-dark/90 sm:text-[1.18rem]">
+                {description}
+              </p>
             ) : null}
-            {actions ? <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">{actions}</div> : null}
+            {actions ? (
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+                {actions}
+              </div>
+            ) : null}
           </div>
 
           {aside ? (
             <div className="animate-in fade-in slide-in-from-right-4 delay-200 duration-700 fill-mode-both lg:col-span-5 xl:col-span-4 xl:col-start-9">
               <div className="surface-light overflow-hidden rounded-sm bg-card shadow-[0_40px_90px_-30px_rgb(0_0_0/0.65)]">
-                <div className="h-1 bg-[linear-gradient(90deg,var(--brand),var(--mist))]" aria-hidden="true" />
+                <div
+                  className="h-1 bg-[linear-gradient(90deg,var(--brand),var(--mist))]"
+                  aria-hidden="true"
+                />
                 <div className="p-6 sm:p-7">
                   {asideTitle ? (
                     <p className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
@@ -339,7 +358,9 @@ export function HeroStats({ stats }: { stats: { value: string; label: string }[]
         <div key={stat.label} className="bg-card p-4">
           <dt className="sr-only">{stat.label}</dt>
           <dd>
-            <span className="block font-display text-[2.1rem] font-bold leading-none text-brand-ink">{stat.value}</span>
+            <span className="block font-display text-[2.1rem] font-bold leading-none text-brand-ink">
+              {stat.value}
+            </span>
             <span className="mt-1.5 block font-display text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {stat.label}
             </span>
@@ -358,8 +379,12 @@ export function HeroCall() {
       className="flex items-center justify-between gap-3 rounded-sm bg-navy-deep px-5 py-4 text-on-dark transition-colors hover:bg-brand"
     >
       <span>
-        <span className="block font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-mist">24/7 Emergency</span>
-        <span className="mt-0.5 block font-display text-xl font-bold tracking-[0.03em]">{EMERGENCY_PHONE}</span>
+        <span className="block font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-mist">
+          24/7 Emergency
+        </span>
+        <span className="mt-0.5 block font-display text-xl font-bold tracking-[0.03em]">
+          {EMERGENCY_PHONE}
+        </span>
       </span>
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-on-dark text-navy-deep">
         <Phone className="size-4" aria-hidden="true" />

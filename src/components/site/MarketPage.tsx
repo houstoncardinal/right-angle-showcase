@@ -2,48 +2,87 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
+  BadgeCheck,
   Car,
-  Check,
-  ChevronRight,
+  CircleDollarSign,
+  Clock3,
+  Droplets,
+  EvCharger,
   Factory,
   FerrisWheel,
   Hotel,
   Landmark,
-  Phone,
+  Layers,
+  MapPinned,
   Plane,
   Quote,
+  ShieldCheck,
+  Shovel,
   Store,
   Truck,
+  UsersRound,
   Warehouse,
 } from "lucide-react";
 
+import { companyInfo, getPastPerformance, governmentRegistrations } from "@/data/company";
 import { industries } from "@/data/content";
 import { marketFaqs } from "@/data/faqs";
 import { markets, type Market } from "@/data/markets";
-import {
-  EMERGENCY_PHONE,
-  EMERGENCY_TEL,
-  SERVICE_REQUEST_URL,
-  divisions,
-  registrations,
-} from "@/data/site";
-import {
-  Anchor,
-  CapabilityTiles,
-  ChapterHeading,
-  FaqAccordion,
-  SectionNav,
-  SwitcherRail,
-  type NavItem,
-} from "./Enterprise";
+import { SERVICE_REQUEST_URL, divisions, registrations } from "@/data/site";
 import { cn } from "@/lib/utils";
-import { ButtonLink, HeroCall, HeroStats, PageHero, Reveal, ServicePartnerCta } from "./Shared";
+import { actionPromises } from "./DivisionPage";
+import {
+  BandHeading,
+  BandIcon,
+  FaqBand,
+  LandingHero,
+  PanelStrip,
+  PartnerBand,
+  PillarBand,
+  StatBand,
+  type BandStat,
+} from "./Landing";
+import { pillarIcons } from "./pillars";
+import { ButtonLink, CheckList, Reveal } from "./Shared";
 
 const industryIcons = [Warehouse, Landmark, Car, Factory, Plane, Store, Hotel, FerrisWheel, Truck];
 export const industryIcon = (name: string) => industryIcons[industries.indexOf(name)] ?? Factory;
 
+/** Figures for each market's stats band — all from the RAS capability statement. */
+const marketStats: Record<string, BandStat[]> = {
+  "commercial-industrial": [
+    {
+      icon: CircleDollarSign,
+      value: "$38M+",
+      label: "PepsiCo",
+      caption: "Nationwide program revenue",
+    },
+    { icon: Award, value: "13+", label: "Years", caption: "Supporting the Disneyland Resort" },
+    { icon: EvCharger, value: "$7.2M", label: "Program", caption: "Frito-Lay EV charging" },
+    { icon: UsersRound, value: "Fortune 50", caption: "Trusted by industry leaders" },
+  ],
+  "federal-defense": [
+    { icon: Landmark, value: "6BTA7", label: "CAGE", caption: "Active SAM registration" },
+    { icon: ShieldCheck, value: "CMMC", label: "Level 1", caption: "NIST 800-171 planning" },
+    { icon: BadgeCheck, value: "MBE", label: "Certified", caption: "NMSDC minority business" },
+    { icon: MapPinned, value: "OCONUS", caption: "& nationwide deployment" },
+  ],
+  infrastructure: [
+    { icon: Droplets, value: "USMC", caption: "Camp Pendleton stormwater" },
+    { icon: Shovel, value: "Civil", label: "& Utility", caption: "Site work to underground" },
+    { icon: Clock3, value: "24/7/365", caption: "Infrastructure failure response" },
+    { icon: Layers, value: "3", label: "Divisions", caption: "One accountable partner" },
+  ],
+  sustainability: [
+    { icon: EvCharger, value: "$7.2M", label: "Program", caption: "Design-build EV charging" },
+    { icon: Droplets, value: "USMC", caption: "Stormwater infrastructure program" },
+    { icon: BadgeCheck, value: "EPA", label: "Registered", caption: "CAR000276337" },
+    { icon: CircleDollarSign, value: "$68M+", label: "Combined", caption: "Client program value" },
+  ],
+};
+
 export function MarketPage({ market }: { market: Market }) {
-  const index = markets.findIndex((item) => item.path === market.path);
   const marketDivisions = market.divisions
     .map((path) => divisions.find((division) => division.path === path))
     .filter((division): division is (typeof divisions)[number] => Boolean(division));
@@ -52,380 +91,272 @@ export function MarketPage({ market }: { market: Market }) {
     marketDivisions.map((division) => division.title),
   );
   const others = markets.filter((item) => item.path !== market.path);
-
-  const chapters = [
-    { id: "overview", label: "Overview" },
-    { id: "capabilities", label: "Capabilities" },
-    { id: "divisions", label: "Divisions" },
-    { id: "sectors", label: "Sectors" },
-    ...(market.testimonial ? [{ id: "proof", label: "Client perspective" }] : []),
-    { id: "faq", label: "FAQ" },
-    { id: "more-markets", label: "Other markets" },
-  ] satisfies NavItem[];
-  const n = (id: string) => chapters.findIndex((chapter) => chapter.id === id) + 1;
+  const proof = market.proof.map(getPastPerformance);
 
   return (
     <>
-      <PageHero
-        kicker={`Market ${String(index + 1).padStart(2, "0")} of ${String(markets.length).padStart(2, "0")}`}
-        eyebrow="Markets we serve"
+      <LandingHero
+        crumbs={[{ label: "Markets", to: "/markets" }, { label: market.title }]}
+        kicker={["Markets we serve", market.tagline]}
         title={market.title}
-        description={
-          <>
-            <span className="block font-display text-xl font-semibold uppercase tracking-[0.04em] text-mist sm:text-2xl">
-              {market.tagline}
-            </span>
-            <span className="mt-3 block">{market.description}</span>
-          </>
-        }
+        text={market.metaDescription}
         image={market.image}
         imageAlt={market.imageAlt}
-        crumbs={[{ label: "Markets", to: "/markets" }, { label: market.title }]}
-        highlights={market.highlights.length === 3 ? [...market.highlights, "24/7 emergency response"] : market.highlights}
+        statement={market.highlights}
         actions={
           <>
-            <ButtonLink to="/contact">Talk to our team</ButtonLink>
-            <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
+            <ButtonLink href={SERVICE_REQUEST_URL} icon="external">
               Request Service
+            </ButtonLink>
+            <ButtonLink to="/contact" variant="outline">
+              Talk to our team
             </ButtonLink>
           </>
         }
-        asideTitle="Market at a glance"
-        aside={
-          <>
-            <HeroStats
-              stats={[
-                { value: String(marketDivisions.length), label: "Divisions engaged" },
-                { value: String(market.sectors.length), label: "Sectors served" },
-                { value: String(market.capabilities.length), label: "Key capabilities" },
-                { value: "24/7", label: "Emergency response" },
-              ]}
-            />
-            <p className="mt-5 font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Divisions</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {marketDivisions.map((division) => (
-                <li key={division.path}>
-                  <Link
-                    to={division.path}
-                    title={division.title}
-                    className="flex items-center gap-2 rounded-sm border border-border px-2.5 py-1.5 text-xs font-medium text-brand-ink transition-colors hover:border-brand/50 hover:text-brand"
-                  >
-                    <img src={division.icon.dark} alt="" width={36} height={50} className="h-4 w-auto" />
-                    {division.shortTitle}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5">
-              <HeroCall />
-            </div>
-          </>
-        }
-        rail={
-          <div className="hidden md:block">
-            <SwitcherRail
-              label="All markets"
-              items={markets.map((item) => ({
-                path: item.path,
-                label: item.title,
-                image: item.image,
-                current: item.path === market.path,
-              }))}
-              renderLink={(item, className, children) => {
-                const target = markets.find((m) => m.path === item.path)!;
-                return (
-                  <Link to={target.path} className={className} aria-current={item.current ? "page" : undefined}>
-                    {children}
-                  </Link>
-                );
-              }}
-            />
-          </div>
-        }
       />
 
-      <SectionNav
-        items={chapters}
-        cta={
-          <a
-            href={SERVICE_REQUEST_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
-          >
-            Request Service <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </a>
-        }
+      <PillarBand
+        id="divisions"
+        eyebrow={market.tagline}
+        title="The divisions behind it."
+        lead={`${marketDivisions.length} of our six divisions deliver for ${market.title.toLowerCase()} clients—through one accountable partner.`}
+        items={marketDivisions.map((division) => {
+          const Icon = pillarIcons[division.slug]!;
+          return {
+            key: division.path,
+            title: division.title,
+            lines: division.lines,
+            icon: <Icon className="size-14" />,
+            to: division.path,
+          };
+        })}
       />
 
       {/* Overview */}
-      <Anchor id="overview" label="Overview" className="bg-background">
-        <div className="site-container py-16 lg:py-24">
-          <ChapterHeading
-            index={n("overview")}
-            label="Overview"
-            title={`Your partner in ${market.title.toLowerCase()}.`}
-          />
-          <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-8">
-            <Reveal className="lg:col-span-5 lg:col-start-3 lg:pr-6">
-              <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
-                {market.intro.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-              {market.showRegistrations ? (
-                <div className="mt-8">
-                  <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand-ink">
-                    Regulatory and Compliance Registration Numbers
-                  </p>
-                  <ul className="mt-3 grid grid-cols-3 gap-3">
-                    {registrations.map((registration) => (
-                      <li
-                        key={registration.label}
-                        className="rounded-sm border border-border bg-card px-3 py-4 text-center"
-                      >
-                        <span className="block font-display text-2xl font-bold leading-none text-brand">
-                          {registration.label}
-                        </span>
-                        <span className="mt-1.5 block break-all font-display text-[0.8rem] font-semibold tracking-[0.04em] text-brand-ink sm:text-sm">
-                          {registration.value}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </Reveal>
-            <Reveal delay={120} className="lg:col-span-5">
-              <figure className="relative overflow-hidden rounded-sm shadow-card">
-                <img
-                  src={marketDivisions[0]?.images.specialty ?? market.image}
-                  alt={`Right Angle Solutions team supporting ${market.title.toLowerCase()} clients`}
-                  loading="lazy"
-                  className="aspect-[4/3.4] w-full object-cover"
-                />
-                <figcaption className="surface-dark absolute inset-x-0 bottom-0 grid grid-cols-3 divide-x divide-on-dark/15 bg-navy-deep/85 backdrop-blur">
-                  {market.highlights.map((item) => (
-                    <span
-                      key={item}
-                      className="px-3 py-3 text-center font-display text-[0.7rem] font-semibold uppercase leading-tight tracking-[0.1em] text-on-dark"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </figcaption>
-              </figure>
-            </Reveal>
-          </div>
-        </div>
-      </Anchor>
-
-      {/* Capabilities */}
-      <Anchor
-        id="capabilities"
-        label="Capabilities"
-        className="surface-dark relative isolate overflow-hidden bg-navy-deep"
-      >
-        <div className="diagonal-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
-        <div className="site-container py-16 lg:py-24">
-          <ChapterHeading
-            dark
-            index={n("capabilities")}
-            label="Capabilities"
-            title="Key capabilities for this market."
-            description="Drawn from across our divisions and delivered by one accountable partner."
-          />
-          <div className="mt-12 lg:grid lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-10 lg:col-start-3">
-              <CapabilityTiles items={market.capabilities} dark />
+      <section aria-labelledby="overview-title" className="border-y border-border bg-card">
+        <div className="site-container grid gap-12 py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-20 lg:py-20">
+          <Reveal>
+            <p className="eyebrow tracking-[0.24em]">Overview</p>
+            <h2
+              id="overview-title"
+              className="display-title mt-2 text-[2.3rem] text-brand-ink sm:text-5xl"
+            >
+              {market.description}
+            </h2>
+            <div className="mt-6 space-y-5 text-[1.05rem] leading-relaxed text-muted-foreground lg:text-lg">
+              {market.intro.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
-          </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <div className="overflow-hidden rounded-sm border border-border bg-background">
+              <img
+                src={market.image}
+                alt=""
+                loading="lazy"
+                className="aspect-[16/8] w-full object-cover"
+              />
+              <div className="p-6 sm:p-8">
+                <p className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-brand">
+                  Key capabilities
+                </p>
+                <CheckList items={market.capabilities} className="mt-2" />
+              </div>
+            </div>
+          </Reveal>
         </div>
-      </Anchor>
+      </section>
 
-      {/* Divisions */}
-      <Anchor id="divisions" label="Divisions" className="bg-background">
-        <div className="site-container py-16 lg:py-24">
-          <ChapterHeading
-            index={n("divisions")}
-            label="Divisions"
-            title="The teams behind the work."
-            description={`${marketDivisions.length} specialized divisions support ${market.title.toLowerCase()} clients.`}
+      <PanelStrip
+        id="proven-results"
+        eyebrow="Proven results"
+        title={`Trusted in ${market.title.toLowerCase()}.`}
+        lead="Past performance from the RAS capability statement."
+        label="Past performance"
+        panels={proof.map((item) => ({
+          key: item.id,
+          title: item.client,
+          tagline: item.scope,
+          image: item.image,
+          metric: item.metric,
+          tag: "Past performance",
+        }))}
+        action={{ label: "All past performance", to: "/capabilities" }}
+      />
+
+      <StatBand label={`${market.title} by the numbers`} stats={marketStats[market.slug] ?? []} />
+
+      {/* Evidence */}
+      <section aria-labelledby="evidence-title" className="bg-background">
+        <div className="site-container py-14 lg:py-20">
+          <BandHeading
+            id="evidence-title"
+            eyebrow="The evidence"
+            title="Why each division fits."
+            lead="Every division we connect to this market is backed by a line from our capability statement."
           />
           <ul
             className={cn(
-              "mt-12 grid gap-5 sm:grid-cols-2",
-              marketDivisions.length % 3 === 0 ? "lg:grid-cols-3" : marketDivisions.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4",
+              "mt-10 grid gap-4 md:grid-cols-2",
+              marketDivisions.length === 3 && "lg:grid-cols-3",
             )}
           >
-            {marketDivisions.map((division, divisionIndex) => (
-              <Reveal
-                as="li"
-                key={division.path}
-                delay={divisionIndex * 80}
-                className={cn(
-                  "h-full",
-                  marketDivisions.length % 2 === 1 && divisionIndex === marketDivisions.length - 1 && "sm:col-span-2 lg:col-span-1",
-                )}
-              >
-                <Link
-                  to={division.path}
-                  className="group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-card transition-[box-shadow,transform,border-color] duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-card"
-                >
-                  <span className="relative block aspect-[4/3] overflow-hidden bg-navy">
-                    <img
-                      src={division.images.card}
-                      alt=""
-                      loading="lazy"
-                      className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <span className="absolute left-0 top-0 grid size-12 place-items-center bg-brand">
-                      <img
-                        src={division.icon.light}
-                        alt=""
-                        width={36}
-                        height={50}
-                        className="h-7 w-auto"
-                      />
-                    </span>
-                  </span>
-                  <span className="flex flex-1 flex-col p-6">
-                    <span className="font-display text-xl font-semibold uppercase leading-tight text-brand-ink group-hover:text-brand">
-                      {division.title}
-                    </span>
-                    <span className="mt-3 flex-1 border-l-2 border-brand/30 pl-3 text-[0.92rem] italic leading-relaxed text-muted-foreground">
-                      “{market.evidence[division.path]?.quote ?? division.heroText}”
-                    </span>
-                    {market.evidence[division.path] ? (
-                      <span className="mt-3 font-display text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-brand/70">
-                        {market.evidence[division.path]!.basis} · Source: division page
-                      </span>
-                    ) : null}
-                    <span className="mt-5 flex items-center justify-between border-t border-border pt-4 font-display text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-                      View division
-                      <ArrowRight
-                        className="size-4 transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </Anchor>
-
-      {/* Sectors */}
-      <Anchor id="sectors" label="Sectors" className="border-y border-border bg-card">
-        <div className="site-container py-16 lg:py-24">
-          <ChapterHeading
-            index={n("sectors")}
-            label="Sectors"
-            title="Sectors we serve."
-            description="Part of the nine industries our trained technicians serve nationwide."
-          />
-          <ul className="mt-12 flex flex-wrap justify-center gap-4">
-            {market.sectors.map((sector, sectorIndex) => {
-              const Icon = industryIcon(sector);
+            {marketDivisions.map((division, index) => {
+              const evidence = market.evidence[division.path];
               return (
                 <Reveal
                   as="li"
-                  key={sector}
-                  delay={sectorIndex * 60}
-                  className={`w-full sm:w-[calc(50%-0.5rem)] ${market.sectors.length % 3 === 0 || market.sectors.length % 2 === 1 ? "lg:w-[calc(33.333%-0.67rem)]" : "lg:w-[calc(50%-0.5rem)]"}`}
+                  key={division.path}
+                  delay={index * 70}
+                  className={cn(
+                    "h-full",
+                    marketDivisions.length % 2 === 1 &&
+                      index === marketDivisions.length - 1 &&
+                      marketDivisions.length !== 3 &&
+                      "md:col-span-2",
+                  )}
                 >
-                  <div className="group flex h-full items-center gap-5 rounded-sm border border-border bg-background p-6 transition-colors hover:border-brand/40">
-                    <span className="grid size-14 shrink-0 place-items-center rounded-sm bg-brand/8 text-brand transition-colors group-hover:bg-brand group-hover:text-primary-foreground">
-                      <Icon className="size-7" strokeWidth={1.6} aria-hidden="true" />
-                    </span>
-                    <span className="font-display text-xl font-semibold uppercase leading-tight text-brand-ink">
-                      {sector}
-                    </span>
-                  </div>
+                  <article className="flex h-full flex-col rounded-sm border border-border bg-card p-6">
+                    <div className="flex items-center justify-between gap-4">
+                      <Link
+                        to={division.path}
+                        className="group flex items-center gap-3 font-display text-xl font-semibold uppercase text-brand-ink hover:text-brand"
+                      >
+                        <img
+                          src={division.icon.dark}
+                          alt=""
+                          width={36}
+                          height={50}
+                          className="h-8 w-auto"
+                        />
+                        {division.title}
+                      </Link>
+                      {evidence ? (
+                        <span className="rounded-full bg-mist-soft px-3 py-1 font-display text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-brand">
+                          {evidence.basis}
+                        </span>
+                      ) : null}
+                    </div>
+                    {evidence ? (
+                      <>
+                        <p className="mt-4 flex-1 border-l-2 border-brand/30 pl-4 text-[1rem] italic leading-relaxed text-foreground/80">
+                          “{evidence.quote}”
+                        </p>
+                        <p className="mt-4 text-xs text-muted-foreground">
+                          Source:{" "}
+                          {evidence.source.url ? (
+                            <a
+                              href={evidence.source.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                            >
+                              {evidence.source.label}
+                              <ArrowUpRight className="size-3" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <span className="font-semibold text-brand-ink">
+                              {evidence.source.label}
+                            </span>
+                          )}
+                        </p>
+                      </>
+                    ) : null}
+                  </article>
                 </Reveal>
               );
             })}
           </ul>
+
+          {market.showRegistrations ? (
+            <Reveal className="mt-6 grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { label: "UEI", value: companyInfo.uei },
+                { label: "CAGE Code", value: companyInfo.cage },
+                ...registrations.map((registration) => ({
+                  label: registration.label,
+                  value: registration.value,
+                })),
+                { label: "Classification", value: "NMSDC certified MBE" },
+              ]
+                .slice(0, 8)
+                .map((item) => (
+                  <div key={item.label} className="bg-card px-6 py-5">
+                    <p className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                      {item.label}
+                    </p>
+                    <p className="mt-1 font-display text-lg font-bold tracking-[0.04em] text-brand-ink">
+                      {item.value}
+                    </p>
+                  </div>
+                ))}
+              <div className="bg-card px-6 py-5 sm:col-span-2 lg:col-span-2">
+                <p className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  Government registrations
+                </p>
+                <p className="mt-1 text-[0.95rem] leading-relaxed text-brand-ink">
+                  {governmentRegistrations.join(" · ")}
+                </p>
+              </div>
+            </Reveal>
+          ) : null}
         </div>
-      </Anchor>
+      </section>
+
+      {/* Sectors */}
+      <PillarBand
+        id="sectors"
+        className="border-t border-border bg-card"
+        cellClassName="bg-card"
+        eyebrow="Sectors"
+        title="Who we serve."
+        lead={`Industries we support across the ${market.title.toLowerCase()} market.`}
+        items={market.sectors.map((sector) => ({
+          key: sector,
+          title: sector,
+          icon: <BandIcon icon={industryIcon(sector)} className="size-12" />,
+        }))}
+      />
 
       {/* Client perspective */}
       {market.testimonial ? (
-        <Anchor
-          id="proof"
-          label="Client perspective"
-          className="surface-dark relative isolate overflow-hidden bg-navy-deep"
+        <section
+          aria-label="Client perspective"
+          className="surface-dark relative isolate overflow-hidden bg-navy"
         >
-          <img
-            src={market.image}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 -z-20 size-full object-cover opacity-20"
-          />
-          <div className="diagonal-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
-          <div className="site-container py-16 lg:py-24">
-            <ChapterHeading
-              dark
-              index={n("proof")}
-              label="Client perspective"
-              title="Trusted by our partners."
-            />
-            <Reveal className="mt-12 lg:grid lg:grid-cols-12 lg:gap-8">
-              <figure className="lg:col-span-8 lg:col-start-3">
-                <Quote
-                  className="size-12 text-mist"
-                  fill="currentColor"
-                  strokeWidth={0}
-                  aria-hidden="true"
-                />
-                <blockquote className="mt-6 text-2xl leading-relaxed text-on-dark sm:text-[1.9rem] sm:leading-snug">
-                  “{market.testimonial.quote}”
-                </blockquote>
-                <figcaption className="mt-8 flex items-center gap-4 border-t border-on-dark/15 pt-6">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-mist font-display text-lg font-bold text-navy-deep">
-                    {market.testimonial.name.charAt(0)}
-                  </span>
-                  <span>
-                    <span className="block font-display text-xl font-semibold uppercase tracking-[0.04em] text-on-dark">
-                      {market.testimonial.name}
-                    </span>
-                    <span className="block text-sm text-on-dark-muted">
-                      {market.testimonial.role}
-                    </span>
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          </div>
-        </Anchor>
+          <div className="diagonal-lines absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
+          <Reveal className="site-container max-w-4xl py-14 text-center lg:py-20">
+            <Quote className="mx-auto size-12 text-mist" aria-hidden="true" />
+            <blockquote className="mt-6 font-display text-[1.6rem] font-medium leading-snug text-on-dark sm:text-[2.1rem]">
+              “{market.testimonial.quote}”
+            </blockquote>
+            <p className="mt-6 font-display text-lg font-semibold uppercase tracking-[0.1em] text-on-dark">
+              {market.testimonial.name}
+            </p>
+            <p className="text-sm text-on-dark-muted">{market.testimonial.role}</p>
+          </Reveal>
+        </section>
       ) : null}
 
-      {/* FAQ */}
-      <Anchor id="faq" label="FAQ" className="bg-background">
-        <div className="site-container py-16 lg:py-24">
-          <ChapterHeading index={n("faq")} label="FAQ" title="Frequently asked questions." />
-          <div className="mt-12 lg:grid lg:grid-cols-12 lg:gap-8">
-            <Reveal className="lg:col-span-8 lg:col-start-3">
-              <FaqAccordion faqs={faqs} />
-            </Reveal>
-          </div>
-        </div>
-      </Anchor>
+      <FaqBand
+        faqs={faqs}
+        lead={`Common questions about RAS in the ${market.title.toLowerCase()} market.`}
+      />
 
       {/* Other markets */}
-      <Anchor id="more-markets" label="Other markets" className="border-t border-border bg-card">
-        <div className="site-container py-16 lg:py-24">
-          <ChapterHeading
-            index={n("more-markets")}
-            label="Other markets"
+      <section aria-labelledby="more-markets-title" className="border-t border-border bg-card">
+        <div className="site-container py-14 lg:py-20">
+          <BandHeading
+            id="more-markets-title"
+            eyebrow="Other markets"
             title="Explore other markets."
-            description={
+            lead={
               <Link
                 to="/markets"
                 className="group inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
               >
-                All markets{" "}
+                All markets
                 <ArrowRight
                   className="size-4 transition-transform group-hover:translate-x-1"
                   aria-hidden="true"
@@ -433,34 +364,32 @@ export function MarketPage({ market }: { market: Market }) {
               </Link>
             }
           />
-          <ul className="mt-12 grid gap-5 md:grid-cols-3">
-            {others.map((item, itemIndex) => (
-              <Reveal as="li" key={item.path} delay={itemIndex * 80} className="h-full">
+          <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+            {others.map((item, index) => (
+              <Reveal as="li" key={item.path} delay={index * 80}>
                 <Link
                   to={item.path}
-                  className="surface-dark group relative isolate flex h-full min-h-72 flex-col justify-end overflow-hidden rounded-sm bg-navy-deep"
+                  className="group relative block aspect-[4/3] overflow-hidden rounded-sm bg-navy sm:aspect-[3/4] lg:aspect-[4/3]"
                 >
                   <img
                     src={item.image}
                     alt=""
                     loading="lazy"
-                    className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <span
-                    className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_30%,color-mix(in_oklab,var(--navy-deep)_92%,transparent)_85%)]"
+                    className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,color-mix(in_oklab,var(--navy-deep)_88%,transparent))]"
                     aria-hidden="true"
                   />
-                  <span className="block p-6">
-                    <span className="block font-display text-2xl font-semibold uppercase leading-tight text-on-dark">
-                      {item.title}
+                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+                    <span>
+                      <span className="block font-display text-xl font-semibold uppercase leading-tight text-on-dark">
+                        {item.title}
+                      </span>
+                      <span className="mt-1 block text-sm text-on-dark/80">{item.tagline}</span>
                     </span>
-                    <span className="mt-1 block text-sm text-on-dark/80">{item.tagline}</span>
-                    <span className="mt-4 flex items-center justify-between border-t border-on-dark/15 pt-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-mist">
-                      Explore market
-                      <ArrowRight
-                        className="size-4 transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full border border-on-dark/40 text-on-dark transition-colors group-hover:bg-on-dark group-hover:text-navy-deep">
+                      <ArrowRight className="size-4" aria-hidden="true" />
                     </span>
                   </span>
                 </Link>
@@ -468,9 +397,16 @@ export function MarketPage({ market }: { market: Market }) {
             ))}
           </ul>
         </div>
-      </Anchor>
+      </section>
 
-      <ServicePartnerCta />
+      <PartnerBand
+        eyebrow="One accountable partner"
+        title="Let’s talk about your operation."
+        text={`From planning to emergency response, RAS brings ${marketDivisions.length} divisions to every ${market.title.toLowerCase()} engagement.`}
+        primary={{ label: "Contact our team", to: "/contact" }}
+        promises={actionPromises}
+        image={market.image}
+      />
     </>
   );
 }

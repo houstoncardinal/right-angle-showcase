@@ -315,6 +315,10 @@ summary::-webkit-details-marker {
   clip-path: polygon(0 1rem, 100% 0, 100% 100%, 0 100%);
   padding-top: 1.6rem;
 }
+/* Odd panel counts: the last panel spans the full row below lg. */
+.market-strip-odd > .market-panel:last-child {
+  grid-column: span 2;
+}
 @media (min-width: 640px) {
   .market-strip {
     gap: 1rem;

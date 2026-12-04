@@ -2,8 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { CAREERS_URL, SERVICE_REQUEST_URL, divisions, type SitePath } from "@/data/site";
+import { coreCapabilities } from "@/data/company";
+import { imageCredits } from "@/data/credits";
 import { markets } from "@/data/markets";
-import { PageHero } from "./Shared";
+import { LandingHero, PartnerBand } from "./Landing";
 
 const groups: { title: string; links: { label: string; to: SitePath }[] }[] = [
   {
@@ -20,6 +22,16 @@ const groups: { title: string; links: { label: string; to: SitePath }[] }[] = [
     links: [
       { label: "All divisions", to: "/divisions" },
       ...divisions.map((division) => ({ label: division.title, to: division.path as SitePath })),
+    ],
+  },
+  {
+    title: "Capabilities",
+    links: [
+      { label: "All capabilities", to: "/capabilities" },
+      ...coreCapabilities.map((capability) => ({
+        label: capability.title,
+        to: capability.path as SitePath,
+      })),
     ],
   },
   {
@@ -41,15 +53,16 @@ const groups: { title: string; links: { label: string; to: SitePath }[] }[] = [
 export function SiteMapPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Find your way"
-        title="Site map"
-        description="Every page on the Right Angle Solutions website, in one place."
-        image="/images/partner-mountains.jpg"
+      <LandingHero
         crumbs={[{ label: "Site map" }]}
+        kicker={["Find your way", "Every page."]}
+        title="Site map"
+        text="Every page on the Right Angle Solutions website, in one place."
+        image="/images/partner-mountains.jpg"
+        imageAlt=""
       />
       <section className="section-space bg-background">
-        <div className="site-container grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="site-container grid gap-10 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {groups.map((group) => (
             <nav key={group.title} aria-label={group.title}>
               <h2 className="eyebrow">{group.title}</h2>
@@ -90,7 +103,46 @@ export function SiteMapPage() {
             Careers <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
         </div>
+        <div className="site-container mt-14 border-t border-border pt-10" id="image-credits">
+          <h2 className="eyebrow">Image credits</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            Field photography is Right Angle Solutions’ own. The following third-party photographs
+            are used under the licenses shown.
+          </p>
+          <ul className="mt-5 grid gap-3 text-sm md:grid-cols-2">
+            {imageCredits.map((credit) => (
+              <li key={credit.src} className="rounded-sm border border-border bg-card p-4">
+                <span className="block font-semibold text-brand-ink">{credit.subject}</span>
+                <span className="mt-1 block text-muted-foreground">
+                  {credit.author} ·{" "}
+                  {credit.licenseUrl ? (
+                    <a
+                      href={credit.licenseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-brand hover:underline"
+                    >
+                      {credit.license}
+                    </a>
+                  ) : (
+                    credit.license
+                  )}{" "}
+                  ·{" "}
+                  <a
+                    href={credit.source}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-brand hover:underline"
+                  >
+                    Source
+                  </a>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
+      <PartnerBand />
     </>
   );
 }

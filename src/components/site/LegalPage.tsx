@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, FileText, Mail, Phone } from "lucide-react";
 
-import { privacyPolicy, servicePartnerCta, termsConditions, type LegalBlock } from "@/data/content";
+import { privacyPolicy, termsConditions, type LegalBlock } from "@/data/content";
 import { CONTACT_EMAIL, OFFICE_PHONE, OFFICE_TEL } from "@/data/site";
-import { PageHero, ServicePartnerCta } from "./Shared";
+import { LandingHero, PartnerBand } from "./Landing";
 
 const slug = (text: string) =>
   text
@@ -20,12 +20,13 @@ export function LegalPage({ type }: { type: "privacy" | "terms" }) {
 
   return (
     <>
-      <PageHero
-        eyebrow={doc.eyebrow}
-        title={doc.title}
-        description={`Effective Date: ${doc.effectiveDate}`}
-        image="/images/ras/legal-hero.jpg"
+      <LandingHero
         crumbs={[{ label: doc.title }]}
+        kicker={[doc.eyebrow, `Effective ${doc.effectiveDate}`]}
+        title={doc.title}
+        text="How Right Angle Solutions handles your information and the terms that govern use of this website."
+        image="/images/ras/legal-hero.jpg"
+        imageAlt=""
       />
 
       <section className="bg-background">
@@ -105,11 +106,7 @@ export function LegalPage({ type }: { type: "privacy" | "terms" }) {
           </article>
         </div>
       </section>
-      <ServicePartnerCta
-        text={servicePartnerCta.home}
-        label="Contact"
-        image="/images/ras/legal-partner.jpg"
-      />
+      <PartnerBand />
     </>
   );
 }

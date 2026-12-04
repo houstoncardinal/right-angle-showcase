@@ -15,46 +15,100 @@
     <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/safety-environmental-team.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://www.rightanglesolutionsinc.com/divisions/facility-maintenance-and-construction</loc>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/facility-hero.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://www.rightanglesolutionsinc.com/divisions/water-infrastructure</loc>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities/facility-support-services</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/water-hero.jpg</image:loc></image:image>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.rightanglesolutionsinc.com/divisions/environmental-services</loc>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities/construction-renovation</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/environmental-hero.jpg</image:loc></image:image>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.rightanglesolutionsinc.com/divisions/safety-rescue</loc>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities/civil-utility-infrastructure</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities/stormwater-water-systems</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities/emergency-response</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities/operations-maintenance</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities/expeditionary-oconus-support</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/capabilities/program-project-management</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/divisions/safety</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/safety-hero.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://www.rightanglesolutionsinc.com/divisions/fabrication-welding-and-erection</loc>
+    <loc>https://www.rightanglesolutionsinc.com/divisions/services</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/facility-hero.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/divisions/specialty</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/fabrication-hero.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://www.rightanglesolutionsinc.com/divisions/amusement-park-novel-venue-services</loc>
+    <loc>https://www.rightanglesolutionsinc.com/divisions/strategic</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/about-banner.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/why-hero.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/divisions/support</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/about-environment.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.rightanglesolutionsinc.com/divisions/sustainables</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://www.rightanglesolutionsinc.com/images/ras/environmental-hero.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.rightanglesolutionsinc.com/markets</loc>

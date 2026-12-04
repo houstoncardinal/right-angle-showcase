@@ -5,9 +5,9 @@ import { webPage, itemList } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 import { divisions } from "@/data/site";
 
-const title = "Six Specialized Divisions | Right Angle Solutions";
+const title = "Six Divisions, One Accountable Partner | RAS";
 const description =
-  "Explore six specialized divisions—facility maintenance, water infrastructure, environmental, safety & rescue, fabrication, and amusement venue services.";
+  "Safety, Services, Specialty, Strategic, Support, and Sustainables—six specialized divisions delivering integrated solutions through one accountable partner.";
 
 export const Route = createFileRoute("/divisions/")({
   head: () =>

@@ -1,19 +1,33 @@
 /**
- * Markets served by Right Angle Solutions, Inc.®
+ * Markets served by Right Angle Solutions, Inc.® — the four markets from the
+ * RAS landing page.
  *
- * Each market page is assembled from facts published on the original site
- * (division services, client types, registrations, testimonials). Market
- * introductions are new copy written from those facts.
+ * Every division ↔ market link carries evidence: a verbatim line from the RAS
+ * Capability Statement (or the landing page) and why it applies, shown in the
+ * coverage matrix on /markets.
  */
+import { CAPABILITY_STATEMENT_URL } from "./company";
 import { testimonials } from "./content";
 import type { DivisionPath, MarketPath } from "./site";
+
+export type Evidence = {
+  basis:
+    | "Past performance"
+    | "Core capability"
+    | "Federal registration"
+    | "Operating environment"
+    | "Client base"
+    | "Brand positioning";
+  quote: string;
+  source: { label: string; url?: string };
+};
 
 export type Market = {
   slug: string;
   path: MarketPath;
   title: string;
   tagline: string;
-  /** One-line summary used on cards and in meta descriptions. */
+  /** One-line summary used on cards. */
   description: string;
   image: string;
   imageAlt: string;
@@ -25,26 +39,25 @@ export type Market = {
   sectors: string[];
   /** Divisions that deliver for this market, in order of relevance. */
   divisions: DivisionPath[];
-  /**
-   * Why each division appears in this market — a verbatim quote from that
-   * division's page on the original site (rightanglesolutionsinc.com).
-   */
   evidence: Partial<Record<DivisionPath, Evidence>>;
-  /** Capabilities quoted from the division pages. */
+  /** Capabilities drawn from the divisions above. */
   capabilities: string[];
+  /** Past performance ids (see company.ts) that prove this market. */
+  proof: string[];
   testimonial?: (typeof testimonials)[number] | undefined;
   showRegistrations?: boolean;
 };
 
-export type Evidence = {
-  basis: "Client sector" | "Service scope" | "Regulatory compliance";
-  quote: string;
+const CAPABILITY: Evidence["source"] = {
+  label: "RAS Capability Statement",
+  url: CAPABILITY_STATEMENT_URL,
 };
-
-/** Page on the original site each division's evidence quote comes from. */
-export const sourceUrl = (path: DivisionPath) => `https://www.rightanglesolutionsinc.com${path}/`;
+const LANDING: Evidence["source"] = { label: "RAS landing page" };
 
 const byName = (name: string) => testimonials.find((testimonial) => testimonial.name === name);
+
+const ACTIVE_ENVIRONMENTS =
+  "Our teams routinely perform work in active manufacturing facilities, distribution centers, utility systems, government installations, and mission-critical environments where operations must continue while work is performed.";
 
 export const markets: Market[] = [
   {
@@ -57,53 +70,69 @@ export const markets: Market[] = [
     imageAlt: "Industrial processing facility at sunset",
     metaTitle: "Commercial & Industrial Facility Services | RAS",
     metaDescription:
-      "Turnkey maintenance, construction, and 24/7 emergency response for warehouses, manufacturing plants, retail, and hospitality facilities nationwide.",
+      "Facility operations, maintenance, construction, and multi-site programs for manufacturing, distribution, aerospace, and venue operators—trusted by PepsiCo and Disneyland.",
     intro: [
-      "From distribution centers and manufacturing plants to retail and hospitality properties, Right Angle Solutions Inc.® keeps commercial and industrial facilities safe, compliant, and productive. As a full-service, multi-faceted contractor serving select Fortune 50, 100, and 500 clients, RAS delivers turnkey maintenance, construction, and emergency response through one accountable partner.",
-      "Our teams cover plumbing, electrical, HVAC, roofing, parking lots, concrete, dock equipment, and more—with customized plans built around your site’s needs, budget, and operational requirements, available on a planned or emergency basis.",
+      "Downtime isn’t an option for manufacturing plants, distribution centers, aerospace facilities, and live venues. RAS keeps them safe, compliant, and productive—working inside active operations where the line keeps running while the work gets done.",
+      "Our record speaks for itself: more than $38 million in nationwide facility operations, maintenance, and construction for PepsiCo; 13+ years and $22.6 million-plus at the Disneyland Resort; design-build improvements for General Dynamics Aerospace; and a $7.2 million EV charging program across Frito-Lay manufacturing sites.",
     ],
-    highlights: [
-      "Fortune 50, 100 & 500 clients",
-      "24/7 emergency response",
-      "Self-performing service lines",
-    ],
+    highlights: ["Fortune 50 clients.", "Multi-site programs.", "Active facilities."],
     sectors: [
       "Warehousing & Logistics",
       "Automotive Manufacturing",
       "Commercial & Industrial",
+      "Aerospace & Defense",
       "Retail Facilities",
       "Hospitality",
+      "Amusement & Novel Venues",
       "Commercial Fleet Repair & Service Centers",
     ],
     divisions: [
-      "/divisions/facility-maintenance-and-construction",
-      "/divisions/environmental-services",
-      "/divisions/fabrication-welding-and-erection",
+      "/divisions/services",
+      "/divisions/specialty",
+      "/divisions/strategic",
+      "/divisions/support",
+      "/divisions/safety",
     ],
     evidence: {
-      "/divisions/facility-maintenance-and-construction": {
-        basis: "Client sector",
+      "/divisions/services": {
+        basis: "Past performance",
         quote:
-          "We provide a full range of tenant improvement construction services for commercial, industrial, and retail spaces.",
+          "PepsiCo — Nationwide Facility Operations, Maintenance, Construction Services & Multi-Site Programs",
+        source: CAPABILITY,
       },
-      "/divisions/environmental-services": {
-        basis: "Service scope",
+      "/divisions/specialty": {
+        basis: "Past performance",
         quote:
-          "From biohazard remediation and industrial waste disposal to wastewater system maintenance, RAS offers tailored solutions that keep facilities safe, efficient, and fully compliant with environmental standards.",
+          "General Dynamics Aerospace — Design-Build Facility Improvements, Tenant Improvements & Construction Management Services",
+        source: CAPABILITY,
       },
-      "/divisions/fabrication-welding-and-erection": {
-        basis: "Service scope",
-        quote: "Heavy equipment and machinery support fabrication",
+      "/divisions/strategic": {
+        basis: "Past performance",
+        quote:
+          "Frito-Lay — Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
+        source: CAPABILITY,
+      },
+      "/divisions/support": {
+        basis: "Client base",
+        quote:
+          "RAS supports federal, military, utility, industrial, and commercial clients through a combination of self-performed services, multi-trade expertise, and disciplined project execution.",
+        source: CAPABILITY,
+      },
+      "/divisions/safety": {
+        basis: "Operating environment",
+        quote: ACTIVE_ENVIRONMENTS,
+        source: CAPABILITY,
       },
     },
     capabilities: [
-      "Plumbing, Electrical, HVAC, Millworks, Roofing, Parking Lots, Concrete",
-      "Turnkey facility construction and improvements",
-      "Dock equipment (doors, shelters, levelers)",
-      "Asphalt / Parking lot services (new, maintenance, repair, re-stripe, ADA)",
-      "Structural welding and fabrication",
-      "Emergency and disaster response",
+      "Facility operations & maintenance",
+      "Construction, renovation & tenant improvements",
+      "Design-build facility improvements",
+      "Multi-site program management",
+      "Live-venue & attraction projects",
+      "24/7/365 emergency response",
     ],
+    proof: ["pepsico", "disneyland-resort", "general-dynamics-aerospace", "frito-lay"],
     testimonial: byName("Rudy P."),
   },
   {
@@ -114,48 +143,63 @@ export const markets: Market[] = [
     description: "Accountable execution for mission-critical public-sector facilities.",
     image: "/images/market-federal.webp",
     imageAlt: "The U.S. Capitol at sunrise reflected in the Capitol Reflecting Pool",
-    metaTitle: "Federal, Government & Defense Contractor | RAS",
+    metaTitle: "Federal & Defense Contractor | SAM, CAGE 6BTA7 | RAS",
     metaDescription:
-      "Facility, safety, and environmental compliance services for local, state, and federal agencies and defense contractors. DOT, EPA & MC registered.",
+      "Facility support, construction, emergency response, and OCONUS support for federal agencies and military installations. Active SAM, CAGE 6BTA7, CMMC Level 1, MBE.",
     intro: [
-      "Right Angle Solutions Inc.® supports local, state, and federal government agencies and defense contractors with the safety discipline, documentation, and accountability that public-sector work demands. We are licensed, bonded and insured more than all regulatory requirements, with federal DOT, EPA, and MC registrations on file.",
-      "From EPA, MSHA, DOT, and DOD environmental compliance projects to OSHA-regulated confined space work, facility maintenance, and emergency response, RAS delivers dependable results for mission-critical facilities nationwide.",
+      "Federal agencies and military installations need a contractor that understands the mission. RAS supports federal, military, and defense clients with facility support, construction, emergency response, and expeditionary and OCONUS capability—delivered through a single point of accountability.",
+      "We are contract-ready: active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7), PIEE and SPRS registered, CMMC Level 1 with NIST 800-171 compliance planning, and an NMSDC-certified Minority Business Enterprise. Our past performance includes the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton.",
     ],
-    highlights: [
-      "DOT · EPA · MC registered",
-      "Licensed, bonded & insured",
-      "Local, state & federal agencies",
-    ],
+    highlights: ["SAM active.", "CAGE 6BTA7.", "CMMC Level 1.", "NMSDC MBE."],
     sectors: ["Local, State and Federal Government", "Aerospace & Defense"],
     divisions: [
-      "/divisions/facility-maintenance-and-construction",
-      "/divisions/environmental-services",
-      "/divisions/safety-rescue",
+      "/divisions/services",
+      "/divisions/safety",
+      "/divisions/strategic",
+      "/divisions/support",
+      "/divisions/sustainables",
     ],
     evidence: {
-      "/divisions/facility-maintenance-and-construction": {
-        basis: "Client sector",
+      "/divisions/services": {
+        basis: "Core capability",
         quote:
-          "Right Angle Solutions Inc.® (RAS) is a full-service, multi-faceted contractor offering nationwide services to select Fortune 50, 100, and 500 clients, as well as local, state, and federal government agencies.",
+          "Facility Support Services — O&M, repairs, renovations, sustainment & facility operations support",
+        source: CAPABILITY,
       },
-      "/divisions/environmental-services": {
-        basis: "Regulatory compliance",
+      "/divisions/safety": {
+        basis: "Federal registration",
         quote:
-          "Right Angle Solutions, Inc.®’s Environmental Services provide comprehensive support for facilities managing complex regulatory requirements including state and federal regulations as it pertains to the management of, transportation and spill response mitigation for all types of materials.",
+          "OSHA 10 & 30 · HAZWOPER 40 · Confined Space · TWIC Credential Holders · CPR / First Aid AED · FEMA Incident Mgmt Training",
+        source: CAPABILITY,
       },
-      "/divisions/safety-rescue": {
-        basis: "Regulatory compliance",
-        quote: "Our team is trained to perform technical rescues in compliance with OSHA standards",
+      "/divisions/strategic": {
+        basis: "Federal registration",
+        quote:
+          "Active SAM Registration · PIEE Registered · SPRS Registered · NIST 800-171 Compliance Planning · CMMC Level 1",
+        source: CAPABILITY,
+      },
+      "/divisions/support": {
+        basis: "Core capability",
+        quote:
+          "Expeditionary & OCONUS Support — Remote, contingency, expeditionary and international support",
+        source: CAPABILITY,
+      },
+      "/divisions/sustainables": {
+        basis: "Past performance",
+        quote:
+          "United States Marine Corps — Stormwater Infrastructure Program, Asset Inventory, Master Planning & Design — Camp Pendleton",
+        source: CAPABILITY,
       },
     },
     capabilities: [
-      "EPA, MSHA, DOT, DOD Environmental compliance projects",
-      "OSHA regulated Confined Space projects",
-      "Facility Audits and Inspections",
-      "Confined Space Rescue (Non-Entry and High Angle/Technical)",
-      "Hazardous Material Spill Response and Mitigation",
-      "Emergency and disaster response",
+      "Facility support services & sustainment",
+      "Construction & renovation",
+      "Emergency response & disaster recovery",
+      "Expeditionary & OCONUS support",
+      "Stormwater infrastructure & master planning",
+      "Program & project management",
     ],
+    proof: ["usmc-camp-pendleton", "general-dynamics-aerospace"],
     testimonial: byName("Tom J."),
     showRegistrations: true,
   },
@@ -164,61 +208,52 @@ export const markets: Market[] = [
     path: "/markets/infrastructure",
     title: "Infrastructure",
     tagline: "Building stronger communities.",
-    description: "Resilient water systems, regulatory expertise, and rapid field response.",
+    description: "Resilient water systems, civil work, and rapid field response.",
     image: "/images/market-infrastructure.jpg",
     imageAlt: "Aerial view of a hydroelectric dam releasing water through its spillway",
-    metaTitle: "Water & Infrastructure Services | Right Angle Solutions",
+    metaTitle: "Civil, Utility & Water Infrastructure | Right Angle Solutions",
     metaDescription:
-      "Stormwater, wastewater, pipeline, and lift station services with CCTV inspection, hydro-jetting, and Clean Water Act / NPDES compliance.",
+      "Civil and utility infrastructure, stormwater and water systems, pump stations, pipelines, and infrastructure failure response—from site work to emergency repair.",
     intro: [
-      "Stormwater networks, wastewater systems, pipelines, and lift stations are the backbone of every community and facility. RAS supports the construction, inspection, and operation of a wide range of water systems—from stormwater and potable water to process water and treatment facilities.",
-      "Using advanced inspection technologies such as CCTV pipeline inspection and hydro-jetting, our teams identify and resolve issues before they escalate—keeping facilities in compliance with the Clean Water Act, NPDES, and local permits while minimizing costly disruptions.",
+      "Stormwater networks, water and sewer lines, pump stations, and underground utilities are the backbone of every community and installation. RAS builds, inspects, maintains, and restores them—from site work and grading to CCTV pipeline inspection and repair.",
+      "When infrastructure fails, our 24/7/365 emergency response team mobilizes for infrastructure failure response and disaster recovery, with confined space–qualified crews for vaults, lift stations, and stormwater systems.",
     ],
-    highlights: ["CCTV pipeline inspection", "Clean Water Act / NPDES", "Confined space capable"],
+    highlights: ["Civil & utility.", "Stormwater.", "Pipelines.", "Rapid response."],
     sectors: [
       "Local, State and Federal Government",
       "Commercial & Industrial",
       "Warehousing & Logistics",
     ],
-    divisions: [
-      "/divisions/water-infrastructure",
-      "/divisions/environmental-services",
-      "/divisions/facility-maintenance-and-construction",
-      "/divisions/safety-rescue",
-      "/divisions/fabrication-welding-and-erection",
-    ],
+    divisions: ["/divisions/sustainables", "/divisions/specialty", "/divisions/safety"],
     evidence: {
-      "/divisions/water-infrastructure": {
-        basis: "Service scope",
+      "/divisions/sustainables": {
+        basis: "Core capability",
         quote:
-          "Right Angle Solutions Inc.® (RAS) offers a full spectrum of water infrastructure services designed to help facilities manage, maintain, and optimize their essential systems for reliable operation and regulatory compliance.",
+          "Stormwater & Water Systems — Drainage, stormwater management, pump stations, pipelines",
+        source: CAPABILITY,
       },
-      "/divisions/environmental-services": {
-        basis: "Service scope",
-        quote: "Helping facilities maintain full compliance with evolving regulations by providing expert solutions in wastewater management, stormwater systems, and sustainable practices.",
-      },
-      "/divisions/facility-maintenance-and-construction": {
-        basis: "Service scope",
-        quote: "Water-related infrastructure (domestic, sanitary, storm, natural waterways)",
-      },
-      "/divisions/safety-rescue": {
-        basis: "Service scope",
+      "/divisions/specialty": {
+        basis: "Core capability",
         quote:
-          "Our Confined Space Rescue services are designed to provide fast, reliable support for workers in high-risk, restricted spaces such as tanks, silos, lift stations, and stormwater systems.",
+          "Civil & Utility Infrastructure — Site work, utility systems, underground utilities, earthwork, grading",
+        source: CAPABILITY,
       },
-      "/divisions/fabrication-welding-and-erection": {
-        basis: "Service scope",
-        quote: "Underwater welding and repairs",
+      "/divisions/safety": {
+        basis: "Core capability",
+        quote:
+          "Emergency Response — 24/7/365 response, disaster recovery, infrastructure failure response",
+        source: CAPABILITY,
       },
     },
     capabilities: [
-      "Clean Water Act / NPDES Stormwater Compliance (SWPPP)",
-      "Fats, Oil, Grease (FOG) Compliance",
-      "Water-related infrastructure (domestic, sanitary, storm, natural waterways)",
-      "Underwater welding and repairs",
-      "Industrial Wastewater Discharge",
-      "Confined Space Rescue (Non-Entry and High Angle/Technical)",
+      "Site work, earthwork & grading",
+      "Underground utilities & utility systems",
+      "Drainage, stormwater & pump stations",
+      "CCTV pipeline inspection & repair",
+      "Confined space entry & rescue",
+      "Infrastructure failure response",
     ],
+    proof: ["usmc-camp-pendleton", "disneyland-resort"],
     testimonial: byName("Glenn R."),
   },
   {
@@ -226,56 +261,46 @@ export const markets: Market[] = [
     path: "/markets/sustainability",
     title: "Sustainability",
     tagline: "Resilient solutions for the future.",
-    description: "Environmental compliance and resource stewardship that lasts.",
+    description: "Cleaner energy, protected water, and compliance that lasts.",
     image: "/images/market-sustainability.jpg",
     imageAlt: "Rows of solar panels across a utility-scale photovoltaic array",
-    metaTitle: "Environmental Compliance & Sustainability | RAS",
+    metaTitle: "EV Charging, Water & Environmental Services | RAS",
     metaDescription:
-      "Environmental compliance, water use and reuse, air compliance programs, and hazardous material response for facilities nationwide.",
+      "Design-build EV charging programs, stormwater and water conservation, remediation, and environmental compliance that build resilient, sustainable operations.",
     intro: [
-      "Sustainability starts with compliance and smart resource management. RAS helps facilities navigate evolving state and federal environmental regulations while advancing sustainable practices—optimizing water use, promoting reuse, and enhancing conservation efforts.",
-      "Our environmental teams manage hazardous and non-hazardous materials and wastes, industrial wastewater discharge, air compliance programs, and spill response—protecting personnel, operations, and the environment.",
+      "Resilience starts with protecting critical resources. RAS helps organizations electrify, conserve, and comply—from a $7.2 million design-build EV charging infrastructure program across multiple Frito-Lay manufacturing sites to stormwater programs and water systems that protect watersheds.",
+      "Paired with program management and lifecycle planning, we help clients reduce waste, extend asset life, and build operations ready for what’s next.",
     ],
-    highlights: [
-      "Water use, reuse & conservation",
-      "Air compliance programs",
-      "Hazardous material response",
-    ],
+    highlights: ["EV charging.", "Water stewardship.", "Remediation.", "Compliance."],
     sectors: [
       "Commercial & Industrial",
+      "Automotive Manufacturing",
       "Local, State and Federal Government",
-      "Hospitality",
       "Amusement & Novel Venues",
     ],
-    divisions: [
-      "/divisions/environmental-services",
-      "/divisions/water-infrastructure",
-      "/divisions/amusement-park-novel-venue-services",
-    ],
+    divisions: ["/divisions/sustainables", "/divisions/strategic"],
     evidence: {
-      "/divisions/environmental-services": {
-        basis: "Service scope",
+      "/divisions/sustainables": {
+        basis: "Past performance",
         quote:
-          "With expertise in sustainable practices and regulatory guidance, we help clients navigate the complexities of environmental management with confidence.",
+          "Frito-Lay — Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
+        source: CAPABILITY,
       },
-      "/divisions/water-infrastructure": {
-        basis: "Service scope",
-        quote:
-          "From stormwater and wastewater management to pipeline maintenance, drainage systems, and lift station repair, our team provides end-to-end support for both immediate challenges and long-term sustainability goals.",
-      },
-      "/divisions/amusement-park-novel-venue-services": {
-        basis: "Service scope",
-        quote: "Environmental program formatting, planning and execution",
+      "/divisions/strategic": {
+        basis: "Brand positioning",
+        quote: "Planning for continuity. Designing for resilience.",
+        source: LANDING,
       },
     },
     capabilities: [
-      "Water Use, Reuse and Conservation",
-      "Air Compliance Programs",
-      "Industrial Wastewater Discharge",
-      "Clean Water Act NPDES (Stormwater)",
-      "Hazardous Material Spill Response and Mitigation",
-      "Environmental program formatting, planning and execution",
+      "Design-build EV charging programs",
+      "Water use, reuse & conservation",
+      "Clean Water Act / NPDES compliance",
+      "Remediation & waste management",
+      "Lifecycle & capital planning",
+      "Multi-site program management",
     ],
+    proof: ["frito-lay", "usmc-camp-pendleton"],
   },
 ];
 

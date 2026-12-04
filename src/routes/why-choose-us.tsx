@@ -6,7 +6,7 @@ import { pageHead } from "@/lib/seo";
 
 const title = "Why Choose RAS | Licensed, Bonded & Insured Contractor";
 const description =
-  "Coast to coast coverage, a safety-first culture, DOT, EPA & MC registrations, and partners across nine industries. Licensed, bonded and insured.";
+  "One accountable partner—licensed, bonded, and insured, DOT, EPA & MC registered, with nationwide coverage and a safety-first culture.";
 
 export const Route = createFileRoute("/why-choose-us")({
   head: () =>

@@ -1,296 +1,248 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Clock3, Layers, MapPinned, UsersRound } from "lucide-react";
+import {
+  ArrowRight,
+  CircleDollarSign,
+  Clock3,
+  Handshake,
+  HardHat,
+  Layers,
+  ShieldCheck,
+  Truck,
+  Wrench,
+} from "lucide-react";
 
-import { industries, servicePartnerCta } from "@/data/content";
-import { marketsForDivision } from "@/data/markets";
-import { EMERGENCY_PHONE, EMERGENCY_TEL, SERVICE_REQUEST_URL, divisions } from "@/data/site";
+import { coreCapabilities } from "@/data/company";
+import { markets } from "@/data/markets";
+import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
 import { cn } from "@/lib/utils";
-import { Anchor, HeaderRow, SectionNav } from "./Enterprise";
-import { industryIcon } from "./MarketPage";
-import { ButtonLink, PageHero, Reveal, ServicePartnerCta } from "./Shared";
+import {
+  BandHeading,
+  BandIcon,
+  LandingHero,
+  PanelStrip,
+  PartnerBand,
+  PillarBand,
+  StatBand,
+} from "./Landing";
+import { pillars } from "./pillars";
+import { ButtonLink, Reveal } from "./Shared";
 
 export function DivisionsPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Our specialties"
-        title="Divisions Overview"
-        description="Right Angle Solutions Inc.® offers nationwide services through a lean, qualified team renowned for agility and rapid response to our partners' challenges. Our compact yet highly efficient team delivers exceptional results with minimal resources, ensuring optimal performance and adaptability with our Coast to Coast Services."
+      <LandingHero
+        crumbs={[{ label: "Divisions" }]}
+        kicker={["One relationship.", "Six divisions."]}
+        title={
+          <>
+            Six divisions.
+            <br />
+            One accountable partner.
+          </>
+        }
+        text="Self-performed services, multi-trade expertise, and disciplined execution—organized into six divisions that work as one team for commercial, industrial, and government organizations."
         image="/images/ras/safety-environmental-team.jpg"
-        crumbs={[{ label: "Capabilities" }]}
+        imageAlt="RAS team members in safety vests and protective equipment on an active site"
+        imagePosition="center 30%"
+        statement={["People.", "Expertise.", "Execution.", "One accountable", "partner."]}
         actions={
           <>
-            <ButtonLink to="/contact">Schedule a call</ButtonLink>
+            <ButtonLink href="#division-detail">Explore divisions</ButtonLink>
             <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
               Request Service
             </ButtonLink>
           </>
         }
-        asideTitle="Six specialized divisions"
-        aside={
-          <ul className="-my-1 divide-y divide-border">
-            {divisions.map((division, index) => (
-              <li key={division.path}>
-                <a href={`#${division.slug}`} className="group flex items-center gap-3.5 py-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-brand/8 transition-colors group-hover:bg-brand">
-                    <img src={division.icon.dark} alt="" width={36} height={50} className="h-5 w-auto group-hover:hidden" />
-                    <img src={division.icon.light} alt="" width={36} height={50} className="hidden h-5 w-auto group-hover:block" />
-                  </span>
-                  <span className="min-w-0 flex-1 font-display text-[0.92rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink transition-colors group-hover:text-brand">
-                    {division.title}
-                  </span>
-                  <span className="font-display text-xs font-bold tabular-nums text-muted-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        }
       />
 
-      <SectionNav
-        items={[
-          { id: "divisions", label: "Divisions" },
-          { id: "advantage", label: "One partner" },
-          { id: "who-we-serve", label: "Who we serve" },
-        ]}
-        cta={
-          <a
-            href={EMERGENCY_TEL}
-            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
-          >
-            24/7: {EMERGENCY_PHONE}
-          </a>
-        }
+      <PillarBand
+        id="divisions"
+        eyebrow="One relationship."
+        title="Built to solve complex challenges."
+        lead="A multidisciplinary platform built to solve complex challenges and deliver lasting value."
+        items={pillars.map((pillar) => {
+          const Icon = pillar.icon;
+          return {
+            key: pillar.path,
+            title: pillar.title,
+            lines: pillar.lines,
+            icon: <Icon className="size-14" />,
+            to: pillar.path,
+          };
+        })}
       />
 
-      {/* Division feature rows */}
-      <Anchor id="divisions" label="Divisions" className="bg-background">
-        <div className="site-container py-16 lg:py-24">
-          <HeaderRow
-            eyebrow="One relationship"
-            title="Six divisions. One accountable partner."
-            description="Each division brings specialized, self-performing expertise—coordinated by one team, one point of contact, and one standard of safety."
+      {/* Division detail rows */}
+      <section
+        id="division-detail"
+        aria-labelledby="division-detail-title"
+        className="scroll-mt-28 border-t border-border bg-card"
+      >
+        <div className="site-container py-14 lg:py-20">
+          <BandHeading
+            id="division-detail-title"
+            eyebrow="Inside each division"
+            title="What every division delivers."
+            lead="Each division leads its own capabilities—and draws on the other five whenever the work demands it."
           />
-
-          <div className="divide-y divide-border">
-            {divisions.map((division, index) => {
-              const services = division.serviceGroups.flatMap((group) => group.items);
-              const flip = index % 2 === 1;
-              const served = marketsForDivision(division.path);
-              return (
-                <article
-                  key={division.path}
-                  id={division.slug}
-                  className="grid scroll-mt-[calc(var(--header-h,7.5rem)+4rem)] gap-8 py-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16"
+          <div className="mt-12 space-y-6">
+            {divisions.map((division, index) => (
+              <Reveal
+                as="article"
+                key={division.path}
+                className="overflow-hidden rounded-sm border border-border bg-background"
+              >
+                <div
+                  className={cn(
+                    "grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]",
+                    index % 2 === 1 &&
+                      "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:[&>*:first-child]:order-2",
+                  )}
                 >
-                  <Reveal className={cn("relative", flip && "lg:order-2")}>
-                    <Link
-                      to={division.path}
-                      className="group relative block overflow-hidden rounded-sm bg-navy shadow-card"
-                      tabIndex={-1}
+                  <Link
+                    to={division.path}
+                    className="group relative block min-h-64 overflow-hidden bg-navy lg:min-h-full"
+                    aria-label={`${division.title} division`}
+                  >
+                    <img
+                      src={division.images.hero}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
+                    />
+                    <span
+                      className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_oklab,var(--navy-deep)_85%,transparent))]"
                       aria-hidden="true"
-                    >
+                    />
+                    <span className="absolute bottom-0 left-0 flex items-center gap-4 p-6">
                       <img
-                        src={division.images.card}
+                        src={division.icon.light}
                         alt=""
-                        loading="lazy"
-                        className="aspect-[16/11] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        width={36}
+                        height={50}
+                        className="h-11 w-auto"
                       />
-                      <span className="surface-dark absolute left-0 top-0 flex items-center gap-3 bg-navy-deep/90 py-2.5 pl-3 pr-4 backdrop-blur">
-                        <img
-                          src={division.icon.light}
-                          alt=""
-                          width={36}
-                          height={50}
-                          className="h-7 w-auto"
-                        />
-                        <span className="font-display text-lg font-bold tabular-nums text-on-dark">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
+                      <span className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-on-dark">
+                        Division {String(index + 1).padStart(2, "0")}
                       </span>
-                    </Link>
-                  </Reveal>
-
-                  <Reveal delay={100} className={cn(flip && "lg:order-1")}>
-                    <p className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.22em] text-brand">
-                      Division {String(index + 1).padStart(2, "0")} · {services.length} capabilities
-                    </p>
-                    <h3 className="display-title mt-3 text-[2.1rem] text-brand-ink sm:text-[2.6rem]">
-                      <Link to={division.path} className="transition-colors hover:text-brand">
-                        {division.title}
-                      </Link>
+                    </span>
+                  </Link>
+                  <div className="p-7 sm:p-10">
+                    <p className="eyebrow tracking-[0.22em]">{division.tagline}</p>
+                    <h3 className="display-title mt-2 text-[2.6rem] text-brand-ink sm:text-[3.2rem]">
+                      {division.title}
                     </h3>
-                    <p className="mt-4 text-[1.02rem] leading-relaxed text-muted-foreground">
-                      {division.overview}
+                    <div className="mt-3 h-1 w-12 bg-brand" aria-hidden="true" />
+                    <p className="mt-5 text-[1.05rem] leading-relaxed text-muted-foreground">
+                      {division.heroText}
                     </p>
-                    <ul className="mt-6 grid gap-x-8 border-t border-border sm:grid-cols-2">
-                      {services.slice(0, 6).map((service) => (
-                        <li
-                          key={service}
-                          className="flex items-start gap-3 border-b border-border py-3 text-[0.95rem] leading-snug text-foreground/85"
-                        >
-                          <Check
-                            className="mt-0.5 size-4 shrink-0 text-brand"
-                            strokeWidth={2.5}
-                            aria-hidden="true"
-                          />
-                          {service}
+                    <ul className="mt-6 grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2">
+                      {division.capabilities.map((capability) => (
+                        <li key={capability.id} className="bg-card">
+                          <Link
+                            to={division.path}
+                            hash={capability.id}
+                            className="group flex h-full items-center gap-3 px-4 py-3.5 transition-colors hover:bg-mist-soft/40"
+                          >
+                            <BandIcon icon={capability.icon} className="size-6 shrink-0" />
+                            <span className="font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink group-hover:text-brand">
+                              {capability.title}
+                            </span>
+                          </Link>
                         </li>
                       ))}
                     </ul>
-                    {served.length ? (
-                      <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                        <span className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink">
-                          Markets
-                        </span>
-                        {served.map((market, marketIndex) => (
-                          <span key={market.path} className="inline-flex items-center gap-3">
-                            <Link to={market.path} className="hover:text-brand hover:underline">
-                              {market.title}
-                            </Link>
-                            {marketIndex < served.length - 1 ? (
-                              <span className="text-border">/</span>
-                            ) : null}
-                          </span>
-                        ))}
-                      </p>
-                    ) : null}
-                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                      <ButtonLink to={division.path}>Explore division</ButtonLink>
-                      <ButtonLink href={SERVICE_REQUEST_URL} variant="ghost" icon="external">
-                        Request Service
-                      </ButtonLink>
-                    </div>
-                  </Reveal>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </Anchor>
-
-      {/* One partner */}
-      <Anchor
-        id="advantage"
-        label="One partner"
-        className="surface-dark relative isolate overflow-hidden bg-navy-deep"
-      >
-        <div className="diagonal-lines absolute inset-0 -z-10 opacity-40" aria-hidden="true" />
-        <div className="site-container py-16 lg:py-20">
-          <HeaderRow
-            dark
-            eyebrow="The RAS advantage"
-            title="One partner. Every discipline."
-            description="Consolidate vendors, simplify accountability, and get a team that already knows your facility."
-          />
-          <ul className="mt-10 grid gap-px overflow-hidden rounded-sm bg-on-dark/12 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: Layers,
-                value: "6",
-                label: "Specialized divisions",
-                text: "One accountable partner for every discipline.",
-              },
-              {
-                icon: Clock3,
-                value: "24/7",
-                label: "Emergency response",
-                text: "Planned or emergency basis, any time.",
-              },
-              {
-                icon: MapPinned,
-                value: "Coast",
-                label: "To coast services",
-                text: "Licensed regional offices nationwide.",
-              },
-              {
-                icon: UsersRound,
-                value: "Fortune",
-                label: "50, 100 & 500 clients",
-                text: "Plus local, state, and federal agencies.",
-              },
-            ].map((item, index) => (
-              <Reveal
-                as="li"
-                key={item.label}
-                delay={index * 80}
-                className="flex flex-col gap-4 bg-navy-deep p-7"
-              >
-                <item.icon className="size-8 text-mist" strokeWidth={1.5} aria-hidden="true" />
-                <p>
-                  <span className="block font-display text-4xl font-bold uppercase leading-none text-on-dark">
-                    {item.value}
-                  </span>
-                  <span className="mt-1.5 block font-display text-sm font-semibold uppercase tracking-[0.14em] text-mist">
-                    {item.label}
-                  </span>
-                </p>
-                <p className="text-[0.95rem] text-on-dark/75">{item.text}</p>
+                    <Link
+                      to={division.path}
+                      className="group mt-7 inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand"
+                    >
+                      Explore {division.title}
+                      <ArrowRight
+                        className="size-4 transition-transform group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </div>
+                </div>
               </Reveal>
             ))}
-          </ul>
+          </div>
         </div>
-      </Anchor>
+      </section>
 
-      {/* Who we serve */}
-      <Anchor id="who-we-serve" label="Who we serve" className="bg-background">
-        <div className="site-container grid gap-12 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
-          <Reveal>
-            <p className="eyebrow flex items-center gap-3">
-              <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
-              Partners nationwide
-            </p>
-            <h2 className="display-title mt-3 text-[2.3rem] text-brand-ink sm:text-5xl">
-              Who We Serve
-            </h2>
-            <div className="mt-6 space-y-5 text-[1.05rem] leading-relaxed text-muted-foreground lg:text-lg">
-              <p>
-                Right Angle Solutions Inc.® (“RAS”) proudly serves organizations across the nation
-                that rely on consistent, high-quality professional services to achieve their
-                business goals. We specialize in supporting our partners—whether they are facility
-                managers, corporate offices, or service providers—by delivering reliable,
-                detail-oriented solutions that enhance efficiency and performance.
-              </p>
-              <p>
-                Our trained technicians provide a wide range of services tailored to meet the
-                specific needs of each partner. We prioritize collaboration, consistency, and
-                precision in every task—no matter the size—ensuring exceptional results and building
-                long-term partnerships grounded in trust and integrity.
-              </p>
-            </div>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink to="/why-choose-us">Go Now</ButtonLink>
-              <ButtonLink to="/markets" variant="ghost">
-                Markets we serve
-              </ButtonLink>
-            </div>
-          </Reveal>
-          <Reveal delay={120}>
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-brand-ink">
-              Industries we serve
-            </p>
-            <ul className="mt-3 divide-y divide-border border-y border-border">
-              {industries.map((industry) => {
-                const Icon = industryIcon(industry);
-                return (
-                  <li key={industry} className="flex items-center gap-4 py-3.5">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-brand/8 text-brand">
-                      <Icon className="size-5" strokeWidth={1.7} aria-hidden="true" />
-                    </span>
-                    <span className="font-display text-[1.02rem] font-semibold uppercase leading-tight text-brand-ink">
-                      {industry}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
-        </div>
-      </Anchor>
+      <PanelStrip
+        id="markets"
+        eyebrow="Our markets"
+        title="Where our divisions deliver."
+        lead="From mission-critical government facilities to complex industrial environments, our six divisions combine to serve four markets."
+        label="Markets we serve"
+        panels={markets.map((market) => ({
+          key: market.path,
+          title: market.title,
+          tagline: market.tagline,
+          description: `${market.divisions.length} divisions · ${market.description}`,
+          image: market.image,
+          imageAlt: market.imageAlt,
+          to: market.path,
+          tag: "Market",
+        }))}
+        action={{ label: "View all markets", to: "/markets" }}
+      />
 
-      <ServicePartnerCta text={servicePartnerCta.divisions} label="Contact Us" />
+      <StatBand
+        label="Divisions by the numbers"
+        stats={[
+          { icon: Layers, value: "6", label: "Divisions", caption: "One accountable partner" },
+          {
+            icon: Wrench,
+            value: String(coreCapabilities.length),
+            label: "Capabilities",
+            caption: "From our capability statement",
+          },
+          {
+            icon: CircleDollarSign,
+            value: "$68M+",
+            label: "Combined",
+            caption: "Client program value",
+          },
+          { icon: Clock3, value: "24/7/365", caption: "Response capability" },
+        ]}
+      />
+
+      <PillarBand
+        id="one-partner"
+        eyebrow="Why one partner"
+        title="One contract. Every capability."
+        lead="Fewer handoffs, faster response and clear accountability—the advantages of six divisions under one roof."
+        items={[
+          {
+            key: "accountability",
+            title: "Single point of accountability",
+            text: "One team owns scope, schedule, safety and quality—no finger-pointing.",
+            icon: <BandIcon icon={Handshake} className="size-14" />,
+          },
+          {
+            key: "self-perform",
+            title: "Multi-trade self-performance",
+            text: "Our own crews across the trades, coordinated under one plan.",
+            icon: <BandIcon icon={HardHat} className="size-14" />,
+          },
+          {
+            key: "mobilization",
+            title: "Rapid mobilization",
+            text: "Labor, equipment and resources mobilized fast—nationwide and OCONUS.",
+            icon: <BandIcon icon={Truck} className="size-14" />,
+          },
+          {
+            key: "safety",
+            title: "Safety-driven operations",
+            text: "OSHA 10/30, HAZWOPER 40 and FEMA-trained teams on every site.",
+            icon: <BandIcon icon={ShieldCheck} className="size-14" />,
+          },
+        ]}
+      />
+
+      <PartnerBand />
     </>
   );
 }

@@ -4,9 +4,9 @@ import { AboutPage } from "@/components/site/AboutPage";
 import { webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 
-const title = "About Right Angle Solutions | Mission, Values & Leadership";
+const title = "About Right Angle Solutions | A Long-Term Partner";
 const description =
-  "Right Angle Solutions Inc.® delivers reliable, best-in-class professional services. Meet our leadership, values, and long-term partnership commitment.";
+  "More than a contractor—a long-term partner. Meet the people, values, and leadership behind Right Angle Solutions and our 20+ years of proven performance.";
 
 export const Route = createFileRoute("/about-us")({
   head: () =>

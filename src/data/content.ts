@@ -2,112 +2,48 @@
  * Page copy transcribed verbatim from https://www.rightanglesolutionsinc.com/
  * (Home, About Us, Why Choose Us, Contact, Privacy Policy, Terms & Conditions).
  */
-import type { DivisionPath, SitePath } from "./site";
 
 const img = (name: string) => `/images/ras/${name}.jpg`;
 
 /* ----------------------------------------------------------------- Home -- */
 
-export const homeSlides: {
-  eyebrow: string;
-  title: string;
-  text: string;
-  label: string;
-  path: DivisionPath;
-  image: string;
-}[] = [
-  {
-    eyebrow: "Your Partner in",
-    title: "Facility maintenance solutions",
-    text: "Turnkey emergency services, regulatory compliance and preventive maintenance solutions, all backed by exceptional workmanship, integrity, and safety programs.",
-    label: "facility maintenance & construction",
-    path: "/divisions/facility-maintenance-and-construction",
-    image: img("warehouse-construction"),
-  },
-  {
-    eyebrow: "Your Partner in",
-    title: "Environmental Services",
-    text: "Our trained technicians maintain full compliance with evolving regulation, providing expertise in wastewater management, stormwater systems, and sustainable practices.",
-    label: "Environmental Services",
-    path: "/divisions/environmental-services",
-    image: img("coast-to-coast"),
-  },
-  {
-    eyebrow: "Your Partner in",
-    title: "Amusement Park Maintenance",
-    text: "Tailored maintenance, construction, and facility upgrades for amusement parks, ensuring safe, attractive, and functional spaces for guests and staff.",
-    label: "Amusement Park Solutions",
-    path: "/divisions/amusement-park-novel-venue-services",
-    image: img("amusement-specialty"),
-  },
-];
-
-export const homeIntro: {
-  title: string;
-  text: string;
-  label: string;
-  path: SitePath;
-  image: string;
-}[] = [
-  {
-    title: "About",
-    text: "We deliver exceptional service and build lasting relationships based on trust and integrity.",
-    label: "About Us",
-    path: "/about-us",
-    image: img("safety-environmental-team"),
-  },
-  {
-    title: "Divisions",
-    text: "With 30 years of expertise, we deliver proactive facility improvement services across industries.",
-    label: "Our Specialties",
-    path: "/divisions",
-    image: img("facility-maintenance-7"),
-  },
-];
-
-export const coastToCoast = {
-  title: "Coast to Coast Services",
-  text: "Right Angle Solutions, Inc.® offers nationwide services through a lean, qualified team renowned for agility and rapid response to our partners' challenges. Our compact yet highly efficient team delivers exceptional results with minimal resources, ensuring optimal performance and adaptability across the United States.",
-  label: "Let's Chat",
-};
-
 export const servicePartnerCta = {
-  title: "Become A Service Partner",
-  home: "Interested in becoming a service partner? Schedule a call with our team today!",
+  title: "Partner with RAS.",
+  home: "Complex challenges deserve one accountable partner. Let’s talk about what your operation needs next.",
   about:
-    "Are you interested in becoming a service partner with Right Angle Solutions Inc.®, schedule a call with our team to learn about our tailored turn-key solutions.",
-  why: "Should you be interested in partnering with Right Angle Solutions, Inc.®, please click here.",
+    "Ready for a partner that shows up? Let’s talk about your facilities, your goals, and what’s next.",
+  why: "Licensed, bonded, insured—and built for the long term. Let’s talk about what your operation needs next.",
   divisions:
-    "Interested in becoming a service partner with Right Angle Solutions Inc.®? Schedule a call with our team today!",
+    "Six divisions. One relationship. Let’s talk about the capabilities your operation needs.",
 };
 
 /* ---------------------------------------------------------------- About -- */
 
 export const about = {
-  eyebrow: "Who We Serve",
-  title: "Our mission",
+  eyebrow: "About RAS",
+  title: "More than a contractor. A long-term partner.",
   mission:
-    "Right Angle Solutions Inc.® (“RAS”) strives to provide reliable, best in class, consistent professional services that assist our partners in meeting their business goals. We are committed to delivering exceptional service, sustaining thoroughness in our deliverables, and cultivating lasting partnerships built on trust and integrity.",
+    "Right Angle Solutions delivers integrated construction, technical services, and workforce solutions to the most demanding commercial, industrial, and government organizations—with one accountable partner behind every result.",
   legacy: {
-    title: "15-Year Legacy",
+    title: "Built for the long haul.",
     paragraphs: [
-      "In a world driven by instant gratification and short-term gains, RAS stands apart. With nearly two decades of experience in this industry, we are committed to long-term stability—in our team, our finances, and our operations. That’s how we ensure we’re here for you—not just today, but tomorrow, next year, and well into the future.",
-      "We want to assure you that we are in this for the long haul, and looking to the future through the lens of long term partnership.",
+      "In a world driven by short-term gains, RAS stands apart. For more than two decades we’ve invested in long-term stability—in our team, our finances, and our operations—so we’re here for you today, tomorrow, and well into the future.",
+      "Challenging environments. High expectations. Critical outcomes. That’s where we deliver—and why our partners stay with us across careers, not just projects.",
     ],
   },
   leader: {
     eyebrow: "CEO",
     name: "Duane E. Cook",
-    bio: "Duane Cook, founder of Right Angle Solutions Inc.®, is a seasoned leader in facilities management who established the company with a steadfast commitment to integrity, safety, and practical solutions. Beginning with a hands-on approach, Duane developed RAS into the trusted “easy button” for clients, emphasizing long-term partnerships over quick transactions. Known for his transparency and dedication, he ensures every project meets the highest standards without overcharging, positioning RAS as a reliable partner in the commercial and industrial sectors. His commitment to understanding and aligning with partners’ goals has earned him respect in the industry for his straightforward, results-driven approach and dedication to fostering lasting collaborations.",
+    bio: "Duane E. Cook founded Right Angle Solutions with a steadfast commitment to integrity, safety, and practical solutions. A seasoned leader in facilities management, he built RAS from a hands-on start into the trusted “easy button” for its clients—putting long-term partnerships ahead of quick transactions, pricing transparently, and holding every project to the highest standard. His straightforward, results-driven approach and dedication to understanding each partner’s goals have earned him lasting respect across the industry.",
   },
   community: {
     eyebrow: "Giving back",
-    title: "to our Community",
+    title: "A stronger tomorrow, together.",
     paragraphs: [
-      "Right Angle Solutions, Inc. believes that there is no greater duty than to support those who help enrich our communities and serve as resources to those in need and less fortunate. RAS continues to reinvest financially in our hometowns as well as committing time and energy where needed. We salute those on the front line serving daily to make our world a little better, a little brighter and a whole lot more hopeful!",
-      "We encourage all of our partners, employees, suppliers, friends and family to support and get involved with any organization of your choice.",
+      "There is no greater duty than supporting the people and organizations who enrich our communities. RAS reinvests in our hometowns—financially and with our time and energy—and salutes those on the front line making our world a little better and a lot more hopeful.",
+      "We encourage our partners, employees, suppliers, friends, and families to get involved with the organizations they care about.",
     ],
-    closing: "Together we can and do make a difference!",
+    closing: "Together, we make a difference.",
   },
   images: {
     hero: img("about-environment"),
@@ -119,19 +55,19 @@ export const about = {
 export const values = [
   {
     title: "Serve with Consistency",
-    text: "We deliver dependable, high-quality service every time, providing peace of mind that projects are completed right the first time, and should we fall short of this goal, we will always strive to do what is right and stand behind our work. We believe that consistent performance fosters trust and comfort, ensuring our partners always know they can rely on us. There is no substitute for quality, and our unwavering commitment to it makes all the difference.",
+    text: "Dependable, high-quality work every time—done right the first time. And if we ever fall short, we make it right and stand behind our work. Consistency builds trust, and there is no substitute for quality.",
   },
   {
     title: "Act with Integrity",
-    text: "We uphold honesty and transparency in every aspect of our work, including fair and accurate pricing. While we may not always offer the lowest cost, we are committed to delivering exceptional value and ensuring a “no surprises” experience for our customers. By maintaining this standard, we build trust and foster strong, lasting relationships with our partners.",
+    text: "Honesty and transparency in everything we do, including fair, accurate pricing. We may not always be the lowest cost, but we always deliver exceptional value and a “no surprises” experience.",
   },
   {
     title: "Deliver with Assurance of Safety",
-    text: "We believe that the safety of our team members, partners, and the public is paramount. Through diligent training, education, communication, and reinforcement, risks can be reduced and minimized in all aspects of our business and professional activities. No one has the right to place others at risk; at RAS, such behavior is unacceptable. You can always expect a professional, trained, and safety-conscious team on your projects—every day. Our goal is for everyone to go home healthy and safe.",
+    text: "The safety of our team, our partners, and the public is paramount. Through training, communication, and reinforcement, we reduce risk in everything we do—because our goal is for everyone to go home healthy and safe.",
   },
   {
     title: "Cultivate Lasting Relationships",
-    text: "People. Individuals. The key to everything that is possible. At RAS, we strive to build common connection and goals that allow for the achievement of great things and the fact that is, great things aren’t built overnight. Working to get to know you, your goals, the goals of your organization and then working towards those goals together builds rapport, confidence, trust and ultimately empires! We strive for partners that will last over the span of careers, not just projects.",
+    text: "People make everything possible. We take the time to understand you, your goals, and your organization—then work toward them together. We build partnerships that last across careers, not just projects.",
   },
 ];
 
@@ -172,29 +108,29 @@ export const communityPartners = [
 /* -------------------------------------------------------- Why Choose Us -- */
 
 export const why = {
-  eyebrow: "Why Choose us",
-  title: "Your Partner for Success",
-  text: "We're here to make facility management easier, building lasting partnerships through reliable, tailored solutions and a commitment to your success.",
-  label: "Go Now",
+  eyebrow: "Why choose RAS",
+  title: "One accountable partner.",
+  text: "Licensed, bonded, and insured beyond regulatory requirements—with the people, expertise, and execution to deliver complex work anywhere in the country.",
+  label: "Partner with RAS",
   coast: {
-    title: "Coast to Coast Services",
-    text: "Right Angle Solutions Inc.® delivers nationwide coverage with a skilled, agile team known for rapid response and unwavering reliability. Our highly efficient professionals consistently achieve exceptional results by maximizing available resources, ensuring top-tier performance and adaptability across the country.",
+    title: "Nationwide reach. Rapid response.",
+    text: "A skilled, agile team with regional offices licensed across the country—known for rapid response and unwavering reliability wherever our partners need us.",
   },
   safety: {
-    eyebrow: "Our Values",
-    title: "Safety is our priority",
-    text: "We are licensed, bonded and insured more than all regulatory requirements. We guarantee as a partner, you can always expect a professional, uniformed, trained team member onsite with modernized equipment to deliver superior service to your business.",
+    eyebrow: "Safety first",
+    title: "Everyone goes home safe.",
+    text: "We are licensed, bonded, and insured beyond all regulatory requirements. As our partner, you can always expect professional, uniformed, trained team members on site with modern equipment—every day.",
     registrationsTitle: "Regulatory and Compliance Registration Numbers",
-    promise: "We Promise to Deliver with Assurance of Safety.",
+    promise: "Delivered with assurance of safety.",
   },
   industries: {
     title: "Industries we serve",
-    text: "Our team of trained technicians can deliver a wide array of services to our partners nationwide. We are highly efficient, and collaborate to deliver high quality results, regardless of the task at hand.",
+    text: "From logistics hubs to government facilities, our trained teams deliver high-quality results across nine industries—whatever the task at hand.",
   },
   testimonials: {
-    eyebrow: "Why Choose Us",
-    title: "Testimonials",
-    text: "We believe in cultivating lasting relationships with our partners is a priority. We act with integrity, honesty and transparency, just see what our partners have to say!",
+    eyebrow: "Partner perspectives",
+    title: "Trusted by industry leaders.",
+    text: "We act with integrity, honesty, and transparency—and our partners notice. Here’s what they say.",
   },
   images: {
     hero: img("why-hero"),

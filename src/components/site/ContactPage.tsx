@@ -1,20 +1,21 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   BriefcaseBusiness,
+  Building2,
   CheckCircle2,
   ClipboardCheck,
   Handshake,
   Mail,
   MapPin,
   MessageSquareText,
-  Navigation,
   Phone,
-  PhoneCall,
   Send,
   Siren,
   UserRoundCheck,
+  Earth,
+  Landmark,
 } from "lucide-react";
 
 import { contact, contactForm, offices } from "@/data/content";
@@ -29,8 +30,11 @@ import {
   divisions,
 } from "@/data/site";
 import { cn } from "@/lib/utils";
-import { Anchor, SectionNav } from "./Enterprise";
-import { ButtonLink, PageHero, Reveal, SectionHeading } from "./Shared";
+import { companyInfo } from "@/data/company";
+import { actionPromises } from "./DivisionPage";
+import { Anchor, HeaderRow, SectionNav } from "./Enterprise";
+import { BandIcon, LandingHero, PartnerBand, PillarBand, StatBand } from "./Landing";
+import { ButtonLink, Reveal } from "./Shared";
 
 const labels = contactForm.fields;
 const interestOptions = [
@@ -39,11 +43,52 @@ const interestOptions = [
   "Other",
 ];
 
+const STATE_NAMES: Record<string, string> = {
+  AR: "Arkansas",
+  CA: "California",
+  FL: "Florida",
+  GA: "Georgia",
+  ID: "Idaho",
+  KY: "Kentucky",
+  LA: "Louisiana",
+  MD: "Maryland",
+  MT: "Montana",
+  NE: "Nebraska",
+  NM: "New Mexico",
+  NV: "Nevada",
+  OR: "Oregon",
+  PA: "Pennsylvania",
+  SC: "South Carolina",
+  TN: "Tennessee",
+  TX: "Texas",
+  UT: "Utah",
+  VA: "Virginia",
+  WA: "Washington",
+};
+
 export function ContactPage() {
+  const poc = companyInfo.pointOfContact;
   const [sent, setSent] = useState(false);
   const [interest, setInterest] = useState("");
-  const [office, setOffice] = useState(0);
-  const currentOffice = offices[office] ?? offices[0]!;
+  const [officeIndex, setOfficeIndex] = useState(0);
+  const [state, setState] = useState<string | null>(null);
+
+  const regional = offices.slice(1);
+  const allStates = useMemo(
+    () => [...new Set(regional.flatMap((office) => office.states))].sort(),
+    [regional],
+  );
+  const office = offices[officeIndex] ?? offices[0]!;
+
+  const chooseState = (code: string) => {
+    setState(code);
+    const index = offices.findIndex((item, i) => i > 0 && item.states.includes(code));
+    if (index > 0) setOfficeIndex(index);
+  };
+  const chooseOffice = (index: number) => {
+    setOfficeIndex(index);
+    if (state && !offices[index]?.states.includes(state)) setState(null);
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -67,197 +112,138 @@ export function ContactPage() {
     setSent(true);
   };
 
-  const startPartnerEnquiry = () => {
-    setInterest("Becoming a Service Partner");
-    setSent(false);
-  };
-
   return (
     <>
-      <PageHero
-        eyebrow={contact.eyebrow}
-        title={contact.title}
-        description="Talk with our team about your facility, project, or ongoing service needs—or reach our 24-hour emergency line any time."
-        image={contact.images.hero}
+      <LandingHero
         crumbs={[{ label: "Contact" }]}
-        overlapBelow
+        kicker={["Contact", "24/7 · Nationwide"]}
+        title="Let’s build what’s next."
+        text="Whether it’s a planned project, an ongoing program, or an emergency right now, our team is ready to help—nationwide, 24/7/365."
+        image={contact.images.hero}
+        imageAlt="City skyline at golden hour"
+        statement={["Call.", "Request.", "Message.", "We’ll be there."]}
         actions={
           <>
-            <ButtonLink href="#enquiry" icon="arrow">
-              Send a message
-            </ButtonLink>
+            <ButtonLink href="#enquiry">Send a message</ButtonLink>
             <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
               Request Service
             </ButtonLink>
           </>
         }
-        aside={
-          <>
-            <p className="eyebrow flex items-center gap-2.5">
-              <span className="relative flex size-2.5" aria-hidden="true">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#ff4d5e] opacity-75 motion-reduce:hidden" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-[#ff4d5e]" />
-              </span>
-              {contact.emergency.kicker}
-            </p>
-            <p className="mt-3 font-display text-3xl font-semibold uppercase leading-tight text-on-dark">
-              {contact.emergency.title}
-            </p>
-            <a
-              href={EMERGENCY_TEL}
-              className="mt-6 flex items-center justify-center gap-3 rounded-sm bg-on-dark px-5 py-4 font-display text-2xl font-bold tracking-[0.03em] text-navy-deep transition-colors hover:bg-mist"
-            >
-              <PhoneCall className="size-5" aria-hidden="true" /> {EMERGENCY_PHONE}
-            </a>
-            <a
-              href={SERVICE_REQUEST_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 flex items-center justify-center gap-2 rounded-sm border border-on-dark/30 px-5 py-3 font-display text-sm font-semibold uppercase tracking-[0.14em] text-on-dark transition-colors hover:bg-on-dark/10"
-            >
-              {contact.emergency.label} <ArrowUpRight className="size-4" aria-hidden="true" />
-            </a>
-            <dl className="mt-6 divide-y divide-on-dark/12 border-t border-on-dark/12 text-sm">
-              <div className="flex items-center justify-between gap-4 py-3">
-                <dt className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-on-dark-muted">
-                  Office
-                </dt>
-                <dd>
-                  <a href={OFFICE_TEL} className="font-semibold text-on-dark hover:text-mist">
-                    {OFFICE_PHONE}
-                  </a>
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4 py-3">
-                <dt className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-on-dark-muted">
-                  Email
-                </dt>
-                <dd className="min-w-0">
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="block truncate font-semibold text-on-dark hover:text-mist"
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                </dd>
-              </div>
-            </dl>
-          </>
+      >
+        <dl className="mt-10 grid max-w-xl gap-px overflow-hidden rounded-sm border border-on-dark/15 bg-on-dark/15 animate-in fade-in delay-700 duration-700 fill-mode-both sm:grid-cols-2">
+          {[
+            { label: "24/7 Emergency", value: EMERGENCY_PHONE, href: EMERGENCY_TEL },
+            { label: "Office", value: OFFICE_PHONE, href: OFFICE_TEL },
+          ].map((item) => (
+            <div key={item.label} className="bg-navy-deep/70 backdrop-blur-md">
+              <dt className="sr-only">{item.label}</dt>
+              <dd>
+                <a
+                  href={item.href}
+                  className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-on-dark/10"
+                >
+                  <span>
+                    <span className="block font-display text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                      {item.label}
+                    </span>
+                    <span className="mt-0.5 block font-display text-lg font-bold tracking-[0.03em] text-on-dark">
+                      {item.value}
+                    </span>
+                  </span>
+                  <Phone className="size-4 text-mist" aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </LandingHero>
+
+      <SectionNav
+        items={[
+          { id: "connect", label: "Ways to connect" },
+          { id: "enquiry", label: "Send a message" },
+          { id: "offices", label: "Regional offices" },
+          { id: "careers", label: "Careers" },
+        ]}
+        cta={
+          <a
+            href={EMERGENCY_TEL}
+            className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
+          >
+            <Phone className="size-3.5" aria-hidden="true" /> 24/7: {EMERGENCY_PHONE}
+          </a>
         }
       />
 
-      {/* Quick actions */}
-      <section aria-label="How can we help" className="relative z-10 bg-background">
-        <div className="site-container -mt-px grid gap-4 pt-10 sm:grid-cols-2 lg:-mt-16 lg:grid-cols-4 lg:pt-0">
-          {[
-            {
-              icon: Siren,
-              title: "Emergency service",
-              text: "Call our 24-hour team for immediate response.",
-              action: EMERGENCY_PHONE,
-              href: EMERGENCY_TEL,
-            },
-            {
-              icon: ClipboardCheck,
-              title: "Request service",
-              text: "Submit a work request through our client hub.",
-              action: "Open request form",
-              href: SERVICE_REQUEST_URL,
-              external: true,
-            },
-            {
-              icon: Handshake,
-              title: "Become a partner",
-              text: "Interested in becoming a service partner? Schedule a call with our team today!",
-              action: "Start enquiry",
-              href: "#enquiry",
-              onClick: startPartnerEnquiry,
-            },
-            {
-              icon: BriefcaseBusiness,
-              title: contact.careers.title,
-              text: contact.careers.text,
-              action: contact.careers.label,
-              href: CAREERS_URL,
-              external: true,
-            },
-          ].map((card, index) => (
-            <Reveal key={card.title} delay={index * 80} className="h-full">
-              <a
-                href={card.href}
-                onClick={card.onClick}
-                {...(card.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                className={cn(
-                  "group flex h-full flex-col rounded-sm border bg-card p-6 shadow-card transition-[transform,border-color] duration-300 hover:-translate-y-1",
-                  index === 0 ? "border-brand/50" : "border-border hover:border-brand/40",
-                )}
-              >
-                <span className="flex items-center justify-between">
-                  <span
-                    className={cn(
-                      "grid size-12 place-items-center rounded-sm transition-colors",
-                      index === 0
-                        ? "bg-brand text-primary-foreground"
-                        : "bg-brand/8 text-brand group-hover:bg-brand group-hover:text-primary-foreground",
-                    )}
-                  >
-                    <card.icon className="size-6" strokeWidth={1.7} aria-hidden="true" />
-                  </span>
-                  <span className="font-display text-xs font-bold tabular-nums text-brand/40">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </span>
-                <span className="mt-5 font-display text-xl font-semibold uppercase leading-tight text-brand-ink">
-                  {card.title}
-                </span>
-                <span className="mt-2 flex-1 text-[0.95rem] leading-relaxed text-muted-foreground">
-                  {card.text}
-                </span>
-                <span className="mt-5 flex items-center justify-between border-t border-border pt-4 font-display text-sm font-semibold uppercase tracking-[0.12em] text-brand">
-                  {card.action}
-                  {card.external ? (
-                    <ArrowUpRight
-                      className="size-4 transition-transform group-hover:-translate-y-px group-hover:translate-x-px"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <ArrowRight
-                      className="size-4 transition-transform group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  )}
-                </span>
-              </a>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <div className="mt-12 lg:mt-16">
-        <SectionNav
-          items={[
-            { id: "enquiry", label: "Send a message" },
-            { id: "offices", label: "Offices" },
-            { id: "careers", label: "Careers" },
-          ]}
-          cta={
-            <a
-              href={EMERGENCY_TEL}
-              className="inline-flex items-center gap-2 rounded-sm bg-brand px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
-            >
-              <Phone className="size-3.5" aria-hidden="true" /> 24/7: {EMERGENCY_PHONE}
-            </a>
-          }
-        />
-      </div>
+      {/* Ways to connect */}
+      <PillarBand
+        id="connect"
+        eyebrow="Ways to connect"
+        title="How can we help you?"
+        lead="Choose the fastest path for what you need—our team routes every request to the right division."
+        items={[
+          {
+            key: "emergency",
+            title: "Emergency service",
+            text: `Immediate response from our 24-hour team at ${EMERGENCY_PHONE}.`,
+            icon: <BandIcon icon={Siren} className="size-14" />,
+            href: EMERGENCY_TEL,
+            cta: "Call now",
+          },
+          {
+            key: "request",
+            title: "Request service",
+            text: "Submit a work request through our client hub and track it to completion.",
+            icon: <BandIcon icon={ClipboardCheck} className="size-14" />,
+            href: SERVICE_REQUEST_URL,
+            cta: "Open request form",
+          },
+          {
+            key: "partner",
+            title: "Partner with RAS",
+            text: "Explore a long-term partnership across our six divisions.",
+            icon: <BandIcon icon={Handshake} className="size-14" />,
+            href: "#enquiry",
+            cta: "Start a conversation",
+          },
+          {
+            key: "government",
+            title: "Government contracting",
+            text: `${poc.title}: ${poc.name} · ${poc.phone}`,
+            icon: <BandIcon icon={Landmark} className="size-14" />,
+            href: `mailto:${poc.email}`,
+            cta: "Email our POC",
+          },
+          {
+            key: "office",
+            title: "Call the office",
+            text: `Every RAS office is reached at ${OFFICE_PHONE}.`,
+            icon: <BandIcon icon={Building2} className="size-14" />,
+            href: OFFICE_TEL,
+            cta: "Call now",
+          },
+          {
+            key: "careers",
+            title: "Join our team",
+            text: "Build your career with a team that shows up—explore current openings.",
+            icon: <BandIcon icon={BriefcaseBusiness} className="size-14" />,
+            href: CAREERS_URL,
+            cta: "View openings",
+          },
+        ]}
+      />
 
       {/* Enquiry */}
-      <Anchor id="enquiry" label="Send a message" className="bg-background">
-        <div className="site-container grid grid-cols-[minmax(0,1fr)] gap-8 py-16 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10 lg:py-20">
-          <Reveal className="rounded-sm border border-border border-t-4 border-t-brand bg-card p-7 shadow-card sm:p-10">
-            <p className="eyebrow">Start a conversation</p>
-            <h2 className="display-title mt-3 text-4xl text-brand-ink sm:text-[2.8rem]">
-              Send us a message
+      <Anchor id="enquiry" label="Send a message" className="border-y border-border bg-card">
+        <div className="site-container grid grid-cols-[minmax(0,1fr)] gap-10 py-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16 lg:py-20">
+          <Reveal className="min-w-0">
+            <p className="eyebrow flex items-center gap-3">
+              <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
+              Start a conversation
+            </p>
+            <h2 className="display-title mt-3 text-[2.3rem] text-brand-ink sm:text-5xl">
+              Send us a message.
             </h2>
             {sent ? (
               <div className="mt-8 rounded-sm border border-brand/30 bg-brand/5 p-6" role="status">
@@ -267,9 +253,9 @@ export function ContactPage() {
                 </p>
                 <p className="mt-3 text-muted-foreground">
                   We opened your email app with your details filled in—just press send. If nothing
-                  opened, email us directly at{" "}
+                  opened, email{" "}
                   <a
-                    className="font-semibold text-brand underline-offset-4 hover:underline"
+                    className="font-semibold text-brand hover:underline"
                     href={`mailto:${CONTACT_EMAIL}`}
                   >
                     {CONTACT_EMAIL}
@@ -308,21 +294,14 @@ export function ContactPage() {
                   autoComplete="email"
                   required
                 />
+                <Field name="phone" label={labels.phone} type="tel" autoComplete="tel" required />
                 <Field
                   name="business"
                   label={labels.business}
                   autoComplete="organization"
                   required
-                />
-                <Field
-                  name="phone"
-                  label={labels.phone}
-                  type="tel"
-                  autoComplete="tel"
-                  required
                   className="sm:col-span-2"
                 />
-
                 <fieldset className="min-w-0 sm:col-span-2">
                   <legend className="mb-3">
                     <FieldLabel label={labels.interest} required />
@@ -338,7 +317,7 @@ export function ContactPage() {
                             "flex cursor-pointer items-center gap-3 rounded-sm border px-4 py-3 transition-colors",
                             selected
                               ? "border-brand bg-brand/8 ring-1 ring-brand"
-                              : "border-input bg-card hover:border-brand/50",
+                              : "border-input bg-background hover:border-brand/50",
                           )}
                         >
                           <input
@@ -354,18 +333,17 @@ export function ContactPage() {
                             <img
                               src={icon.dark}
                               alt=""
-                              width={36}
-                              height={50}
-                              className="h-6 w-auto shrink-0"
+                              width={20}
+                              height={20}
+                              className="size-5 shrink-0"
+                            />
+                          ) : option === "Other" ? (
+                            <MessageSquareText
+                              className="size-5 shrink-0 text-brand"
+                              aria-hidden="true"
                             />
                           ) : (
-                            <span className="grid h-6 w-[1.1rem] shrink-0 place-items-center text-brand">
-                              {option === "Other" ? (
-                                <MessageSquareText className="size-4" />
-                              ) : (
-                                <Handshake className="size-4" />
-                              )}
-                            </span>
+                            <Handshake className="size-5 shrink-0 text-brand" aria-hidden="true" />
                           )}
                           <span className="flex-1 text-[0.95rem] font-medium leading-snug text-foreground">
                             {option}
@@ -386,7 +364,6 @@ export function ContactPage() {
                     })}
                   </div>
                 </fieldset>
-
                 <label className="grid gap-2 sm:col-span-2">
                   <FieldLabel label={labels.message} />
                   <textarea
@@ -420,9 +397,11 @@ export function ContactPage() {
           </Reveal>
 
           <Reveal delay={120} className="flex min-w-0 flex-col gap-5">
-            <div className="rounded-sm border border-border bg-card p-7 sm:p-9">
-              <p className="eyebrow">What happens next</p>
-              <ol className="mt-6 space-y-0">
+            <div className="rounded-sm border border-border bg-background p-7">
+              <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                What happens next
+              </p>
+              <ol className="mt-6">
                 {[
                   {
                     icon: Send,
@@ -447,7 +426,7 @@ export function ContactPage() {
                         aria-hidden="true"
                       />
                     ) : null}
-                    <span className="relative grid size-12 shrink-0 place-items-center rounded-full border border-brand/30 bg-brand/8 text-brand">
+                    <span className="relative grid size-12 shrink-0 place-items-center rounded-full border border-brand/30 bg-card text-brand">
                       <step.icon className="size-5" aria-hidden="true" />
                     </span>
                     <span className="pt-1">
@@ -470,205 +449,219 @@ export function ContactPage() {
                 value={CONTACT_EMAIL}
                 href={`mailto:${CONTACT_EMAIL}`}
               />
-              <ContactTile
-                icon={MapPin}
-                label="Corporate Headquarters"
-                value="3818 E Coronado Street, Anaheim CA"
-                href={offices[0]?.href ?? "#"}
-                external
-              />
             </div>
           </Reveal>
         </div>
       </Anchor>
 
-      {/* Offices */}
-      <Anchor id="offices" label="Offices" className="border-y border-border bg-card">
+      {/* Regional offices */}
+      <Anchor id="offices" label="Regional offices" className="bg-background">
         <div className="site-container py-16 lg:py-24">
-          <Reveal className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
-            <SectionHeading
-              eyebrow="Regional presence"
-              title="Corporate headquarters & regional offices."
-            />
-            <p className="text-lg leading-relaxed text-muted-foreground lg:pb-2">
-              Licensed to serve across the West, Southwest, Midwest, Southeast and Northeast—with a
-              single number that reaches our team: {OFFICE_PHONE}.
-            </p>
-          </Reveal>
+          <HeaderRow
+            eyebrow="Regional presence"
+            title="Coast to coast. One number."
+            description={`Corporate headquarters in Anaheim, California, with regional offices licensed to serve ${allStates.length} states. Every office is reached at ${OFFICE_PHONE}.`}
+          />
 
-          {/* Desktop: office selector + detail over map */}
-          <Reveal
-            delay={120}
-            className="mt-12 hidden overflow-hidden rounded-sm border border-border shadow-card lg:grid lg:grid-cols-[22rem_minmax(0,1fr)]"
-          >
-            <div
-              role="tablist"
-              aria-label="Offices"
-              aria-orientation="vertical"
-              className="flex flex-col bg-background"
-            >
-              {offices.map((item, index) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  role="tab"
-                  aria-selected={index === office}
-                  aria-controls="office-panel"
-                  onClick={() => setOffice(index)}
-                  className={cn(
-                    "group relative flex flex-1 items-center gap-4 border-b border-border px-6 py-5 text-left transition-colors last:border-b-0",
-                    index === office ? "bg-card" : "hover:bg-card/70",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "absolute inset-y-0 left-0 w-1",
-                      index === office ? "bg-brand" : "bg-transparent",
-                    )}
-                    aria-hidden="true"
-                  />
-                  <MapPin
-                    className={cn(
-                      "size-5 shrink-0",
-                      index === office ? "text-brand" : "text-brand/40",
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0">
-                    <span
-                      className={cn(
-                        "block font-display text-lg font-semibold uppercase leading-tight",
-                        index === office
-                          ? "text-brand-ink"
-                          : "text-muted-foreground group-hover:text-brand-ink",
-                      )}
-                    >
-                      {item.name}
-                    </span>
-                    <span className="mt-0.5 block text-xs tracking-wide text-muted-foreground">
-                      {item.states.length ? item.states.join(" · ") : "Anaheim, California"}
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div
-              id="office-panel"
-              role="tabpanel"
-              className="surface-dark relative isolate flex min-h-[30rem] items-end overflow-hidden bg-navy-deep p-10"
-            >
-              <div
-                className="diagonal-lines absolute inset-0 -z-10 opacity-40"
-                aria-hidden="true"
-              />
-              <img
-                src={contact.images.map}
-                alt="Map of Right Angle Solutions service coverage"
-                className="absolute inset-x-10 top-8 -z-10 mx-auto w-[calc(100%-5rem)] max-w-3xl opacity-90"
-              />
-              <div
-                key={currentOffice.name}
-                className="w-full max-w-md animate-in fade-in slide-in-from-bottom-2 rounded-sm border border-on-dark/15 bg-navy-deep/85 p-7 backdrop-blur-md duration-300"
-              >
-                <p className="eyebrow">{office === 0 ? "Headquarters" : "Regional office"}</p>
-                <p className="mt-2 font-display text-3xl font-semibold uppercase leading-tight text-on-dark">
-                  {currentOffice.name}
+          <div className="mt-10 grid gap-6 lg:grid-cols-12">
+            {/* Finder */}
+            <Reveal className="flex min-w-0 flex-col gap-6 lg:col-span-5">
+              <div className="rounded-sm border border-border bg-card p-6">
+                <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-brand-ink">
+                  Find your office by state
                 </p>
-                <div className="mt-3 text-on-dark/85">
-                  {currentOffice.lines.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </div>
-                {currentOffice.states.length ? (
-                  <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="States served">
-                    {currentOffice.states.map((state) => (
-                      <li
-                        key={state}
-                        className="rounded-sm bg-mist/15 px-2.5 py-1 font-display text-sm font-semibold tracking-[0.08em] text-mist"
-                      >
-                        {state}
+                <ul className="mt-4 grid grid-cols-5 gap-1.5" aria-label="States served">
+                  {allStates.map((code) => {
+                    const active = state === code;
+                    const inOffice = office.states.includes(code);
+                    return (
+                      <li key={code}>
+                        <button
+                          type="button"
+                          title={STATE_NAMES[code] ?? code}
+                          aria-pressed={active}
+                          onClick={() => chooseState(code)}
+                          className={cn(
+                            "w-full rounded-sm border py-2 font-display text-sm font-semibold tracking-[0.08em] transition-colors",
+                            active
+                              ? "border-brand bg-brand text-primary-foreground"
+                              : inOffice
+                                ? "border-brand/40 bg-brand/10 text-brand"
+                                : "border-border bg-background text-brand-ink hover:border-brand/50",
+                          )}
+                        >
+                          {code}
+                        </button>
                       </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <div className="mt-6 grid grid-cols-2 gap-3">
-                  <a
-                    href={OFFICE_TEL}
-                    className="flex items-center justify-center gap-2 rounded-sm bg-on-dark px-4 py-3 font-display text-sm font-bold tracking-[0.04em] text-navy-deep hover:bg-mist"
-                  >
-                    <Phone className="size-4" aria-hidden="true" /> {OFFICE_PHONE}
-                  </a>
-                  <a
-                    href={currentOffice.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-sm border border-on-dark/30 px-4 py-3 font-display text-sm font-semibold uppercase tracking-[0.12em] text-on-dark hover:bg-on-dark/10"
-                  >
-                    <Navigation className="size-4" aria-hidden="true" /> Map
-                  </a>
+                    );
+                  })}
+                </ul>
+              </div>
+              <ul
+                role="tablist"
+                aria-label="Offices"
+                className="divide-y divide-border overflow-hidden rounded-sm border border-border bg-card"
+              >
+                {offices.map((item, index) => {
+                  const active = index === officeIndex;
+                  return (
+                    <li key={item.name}>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-controls="office-detail"
+                        onClick={() => chooseOffice(index)}
+                        className={cn(
+                          "relative flex w-full items-center gap-4 px-5 py-4 text-left transition-colors",
+                          active ? "bg-mist-soft/50" : "hover:bg-mist-soft/30",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "absolute inset-y-0 left-0 w-1",
+                            active ? "bg-brand" : "bg-transparent",
+                          )}
+                          aria-hidden="true"
+                        />
+                        {index === 0 ? (
+                          <Building2
+                            className={cn(
+                              "size-5 shrink-0",
+                              active ? "text-brand" : "text-brand/40",
+                            )}
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <MapPin
+                            className={cn(
+                              "size-5 shrink-0",
+                              active ? "text-brand" : "text-brand/40",
+                            )}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span
+                            className={cn(
+                              "block font-display text-[1.02rem] font-semibold uppercase leading-tight",
+                              active ? "text-brand-ink" : "text-muted-foreground",
+                            )}
+                          >
+                            {item.name}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {item.states.length
+                              ? `${item.states.length} states · ${item.states.join(" · ")}`
+                              : "Anaheim, California"}
+                          </span>
+                        </span>
+                        <ArrowRight
+                          className={cn(
+                            "size-4 shrink-0",
+                            active ? "text-brand" : "text-transparent",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Reveal>
+
+            {/* Detail */}
+            <Reveal delay={120} className="lg:col-span-7">
+              <div
+                id="office-detail"
+                role="tabpanel"
+                className="flex h-full flex-col overflow-hidden rounded-sm border border-border bg-card shadow-card"
+              >
+                <div className="surface-dark relative flex min-h-64 items-center justify-center bg-navy-deep px-6 py-8 sm:px-10">
+                  <div className="diagonal-lines absolute inset-0 opacity-40" aria-hidden="true" />
+                  <img
+                    src={contact.images.map}
+                    alt="Map of the United States showing Right Angle Solutions service coverage"
+                    loading="lazy"
+                    className="relative w-full max-w-xl"
+                  />
+                </div>
+                <div
+                  key={office.name}
+                  className="flex flex-1 flex-col p-7 animate-in fade-in duration-300 sm:p-8"
+                >
+                  <span className="inline-flex w-fit rounded-sm bg-brand/10 px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand">
+                    {officeIndex === 0 ? "Corporate headquarters" : "Regional office"}
+                  </span>
+                  <h3 className="mt-3 font-display text-3xl font-semibold uppercase leading-tight text-brand-ink">
+                    {office.name}
+                  </h3>
+                  {office.states.length ? (
+                    <>
+                      <p className="mt-3 text-muted-foreground">Licensed to serve:</p>
+                      <ul className="mt-2 flex flex-wrap gap-2">
+                        {office.states.map((code) => (
+                          <li
+                            key={code}
+                            className={cn(
+                              "rounded-sm border px-3 py-1.5 text-sm font-medium transition-colors",
+                              code === state
+                                ? "border-brand bg-brand text-primary-foreground"
+                                : "border-border bg-background text-brand-ink",
+                            )}
+                          >
+                            {STATE_NAMES[code] ?? code}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <address className="mt-3 not-italic text-lg leading-relaxed text-muted-foreground">
+                      {office.lines.map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </address>
+                  )}
+                  <div className="mt-auto grid gap-3 pt-7 sm:grid-cols-2">
+                    <a
+                      href={OFFICE_TEL}
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-display font-semibold tracking-[0.04em] text-primary-foreground transition-colors hover:bg-primary-hover"
+                    >
+                      <Phone className="size-4" aria-hidden="true" /> Call {OFFICE_PHONE}
+                    </a>
+                    <a
+                      href={SERVICE_REQUEST_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-sm border border-brand/40 px-5 font-display text-sm font-semibold uppercase tracking-[0.12em] text-brand transition-colors hover:bg-brand/5"
+                    >
+                      Request Service <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-          </Reveal>
-
-          {/* Mobile / tablet: office cards */}
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:hidden">
-            {offices.map((item, index) => (
-              <li
-                key={item.name}
-                className={cn(
-                  "flex flex-col rounded-sm border bg-background p-6",
-                  index === 0 ? "border-brand/40" : "border-border",
-                )}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <h3 className="font-display text-xl font-semibold uppercase leading-tight text-brand-ink">
-                    {item.name}
-                  </h3>
-                  <MapPin className="size-5 shrink-0 text-brand" aria-hidden="true" />
-                </div>
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 flex-1 text-muted-foreground hover:text-brand"
-                >
-                  {item.lines.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </a>
-                <a
-                  href={OFFICE_TEL}
-                  className="mt-4 inline-flex items-center gap-2 border-t border-border pt-3 font-display font-semibold text-brand-ink"
-                >
-                  <Phone className="size-4 text-brand" aria-hidden="true" /> {OFFICE_PHONE}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <img
-            src={contact.images.map}
-            alt="Map of Right Angle Solutions service coverage"
-            loading="lazy"
-            className="mt-6 w-full rounded-sm bg-navy-deep p-6 lg:hidden"
-          />
+            </Reveal>
+          </div>
         </div>
       </Anchor>
 
       {/* Careers */}
-      <Anchor id="careers" label="Careers" className="bg-background">
+      <Anchor id="careers" label="Careers" className="border-t border-border bg-card">
         <div className="site-container py-16 lg:py-20">
           <Reveal className="surface-dark relative isolate grid overflow-hidden rounded-sm bg-navy-deep lg:grid-cols-2">
             <div className="flex flex-col justify-center p-8 sm:p-12">
               <p className="eyebrow">Careers</p>
-              <h2 className="display-title mt-3 text-5xl text-on-dark">{contact.careers.title}</h2>
+              <h2 className="display-title mt-3 text-4xl text-on-dark sm:text-5xl">
+                A team that shows up.
+              </h2>
               <p className="mt-4 max-w-md text-lg leading-relaxed text-on-dark/85">
-                {contact.careers.text}
+                Join the people behind every project. Explore current openings and build what’s next
+                with RAS.
               </p>
               <ButtonLink href={CAREERS_URL} icon="external" className="mt-8 self-start">
-                {contact.careers.label}
+                View openings
               </ButtonLink>
             </div>
             <img
@@ -680,6 +673,39 @@ export function ContactPage() {
           </Reveal>
         </div>
       </Anchor>
+
+      <StatBand
+        label="RAS coverage by the numbers"
+        stats={[
+          {
+            icon: Building2,
+            value: String(offices.length),
+            label: "Locations",
+            caption: "Headquarters & regional offices",
+          },
+          {
+            icon: MapPin,
+            value: String(allStates.length),
+            label: "States",
+            caption: "Licensed regional coverage",
+          },
+          { icon: Earth, value: "OCONUS", caption: "& nationwide deployment" },
+          { icon: Siren, value: "24/7/365", caption: "Emergency response" },
+        ]}
+      />
+
+      <PartnerBand
+        eyebrow="Get help now"
+        title="We’re ready when you are."
+        text={
+          <>
+            Planned project or emergency right now—call {EMERGENCY_PHONE}, request service online,
+            or send us a message.
+          </>
+        }
+        primary={{ label: "Send a message", href: "#enquiry" }}
+        promises={actionPromises}
+      />
     </>
   );
 }

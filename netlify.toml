@@ -1,3 +1,33 @@
 [build]
   command = "bun run build"
   publish = "dist/client"
+
+[[redirects]]
+  from = "/divisions/facility-maintenance-and-construction"
+  to = "/divisions/services"
+  status = 301
+
+[[redirects]]
+  from = "/divisions/water-infrastructure"
+  to = "/divisions/sustainables"
+  status = 301
+
+[[redirects]]
+  from = "/divisions/environmental-services"
+  to = "/divisions/sustainables"
+  status = 301
+
+[[redirects]]
+  from = "/divisions/safety-rescue"
+  to = "/divisions/safety"
+  status = 301
+
+[[redirects]]
+  from = "/divisions/fabrication-welding-and-erection"
+  to = "/divisions/specialty"
+  status = 301
+
+[[redirects]]
+  from = "/divisions/amusement-park-novel-venue-services"
+  to = "/divisions/specialty"
+  status = 301

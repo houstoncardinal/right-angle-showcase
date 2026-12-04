@@ -5,9 +5,9 @@ import { webPage, itemList } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 import { divisions } from "@/data/site";
 
-const title = "Right Angle Solutions | Facility Maintenance & Construction";
+const title = "Construction, Technical & Workforce Solutions | RAS";
 const description =
-  "Turnkey facility maintenance, construction, water infrastructure, environmental, safety & rescue, and fabrication services nationwide. 24/7: (855) 218-0440.";
+  "Right Angle Solutions delivers integrated construction, technical services, and workforce solutions nationwide. Built for what’s next. 24/7: (855) 218-0440.";
 
 export const Route = createFileRoute("/")({
   head: () =>

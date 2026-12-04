@@ -16,12 +16,27 @@ import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as SiteMapRouteImport } from './routes/site-map'
 import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as WhyChooseUsRouteImport } from './routes/why-choose-us'
+import { Route as CapabilitiesIndexRouteImport } from './routes/capabilities.index'
+import { Route as CapabilitiesCivilUtilityInfrastructureRouteImport } from './routes/capabilities.civil-utility-infrastructure'
+import { Route as CapabilitiesConstructionRenovationRouteImport } from './routes/capabilities.construction-renovation'
+import { Route as CapabilitiesEmergencyResponseRouteImport } from './routes/capabilities.emergency-response'
+import { Route as CapabilitiesExpeditionaryOconusSupportRouteImport } from './routes/capabilities.expeditionary-oconus-support'
+import { Route as CapabilitiesFacilitySupportServicesRouteImport } from './routes/capabilities.facility-support-services'
+import { Route as CapabilitiesOperationsMaintenanceRouteImport } from './routes/capabilities.operations-maintenance'
+import { Route as CapabilitiesProgramProjectManagementRouteImport } from './routes/capabilities.program-project-management'
+import { Route as CapabilitiesStormwaterWaterSystemsRouteImport } from './routes/capabilities.stormwater-water-systems'
 import { Route as DivisionsIndexRouteImport } from './routes/divisions.index'
 import { Route as DivisionsAmusementParkNovelVenueServicesRouteImport } from './routes/divisions.amusement-park-novel-venue-services'
 import { Route as DivisionsEnvironmentalServicesRouteImport } from './routes/divisions.environmental-services'
 import { Route as DivisionsFabricationWeldingAndErectionRouteImport } from './routes/divisions.fabrication-welding-and-erection'
 import { Route as DivisionsFacilityMaintenanceAndConstructionRouteImport } from './routes/divisions.facility-maintenance-and-construction'
+import { Route as DivisionsSafetyRouteImport } from './routes/divisions.safety'
 import { Route as DivisionsSafetyRescueRouteImport } from './routes/divisions.safety-rescue'
+import { Route as DivisionsServicesRouteImport } from './routes/divisions.services'
+import { Route as DivisionsSpecialtyRouteImport } from './routes/divisions.specialty'
+import { Route as DivisionsStrategicRouteImport } from './routes/divisions.strategic'
+import { Route as DivisionsSupportRouteImport } from './routes/divisions.support'
+import { Route as DivisionsSustainablesRouteImport } from './routes/divisions.sustainables'
 import { Route as DivisionsWaterInfrastructureRouteImport } from './routes/divisions.water-infrastructure'
 import { Route as MarketsIndexRouteImport } from './routes/markets.index'
 import { Route as MarketsCommercialIndustrialRouteImport } from './routes/markets.commercial-industrial'
@@ -64,6 +79,59 @@ const WhyChooseUsRoute = WhyChooseUsRouteImport.update({
   path: '/why-choose-us',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CapabilitiesIndexRoute = CapabilitiesIndexRouteImport.update({
+  id: '/capabilities/',
+  path: '/capabilities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CapabilitiesCivilUtilityInfrastructureRoute =
+  CapabilitiesCivilUtilityInfrastructureRouteImport.update({
+    id: '/capabilities/civil-utility-infrastructure',
+    path: '/capabilities/civil-utility-infrastructure',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CapabilitiesConstructionRenovationRoute =
+  CapabilitiesConstructionRenovationRouteImport.update({
+    id: '/capabilities/construction-renovation',
+    path: '/capabilities/construction-renovation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CapabilitiesEmergencyResponseRoute =
+  CapabilitiesEmergencyResponseRouteImport.update({
+    id: '/capabilities/emergency-response',
+    path: '/capabilities/emergency-response',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CapabilitiesExpeditionaryOconusSupportRoute =
+  CapabilitiesExpeditionaryOconusSupportRouteImport.update({
+    id: '/capabilities/expeditionary-oconus-support',
+    path: '/capabilities/expeditionary-oconus-support',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CapabilitiesFacilitySupportServicesRoute =
+  CapabilitiesFacilitySupportServicesRouteImport.update({
+    id: '/capabilities/facility-support-services',
+    path: '/capabilities/facility-support-services',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CapabilitiesOperationsMaintenanceRoute =
+  CapabilitiesOperationsMaintenanceRouteImport.update({
+    id: '/capabilities/operations-maintenance',
+    path: '/capabilities/operations-maintenance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CapabilitiesProgramProjectManagementRoute =
+  CapabilitiesProgramProjectManagementRouteImport.update({
+    id: '/capabilities/program-project-management',
+    path: '/capabilities/program-project-management',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CapabilitiesStormwaterWaterSystemsRoute =
+  CapabilitiesStormwaterWaterSystemsRouteImport.update({
+    id: '/capabilities/stormwater-water-systems',
+    path: '/capabilities/stormwater-water-systems',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DivisionsIndexRoute = DivisionsIndexRouteImport.update({
   id: '/divisions/',
   path: '/divisions/',
@@ -93,9 +161,39 @@ const DivisionsFacilityMaintenanceAndConstructionRoute =
     path: '/divisions/facility-maintenance-and-construction',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DivisionsSafetyRoute = DivisionsSafetyRouteImport.update({
+  id: '/divisions/safety',
+  path: '/divisions/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DivisionsSafetyRescueRoute = DivisionsSafetyRescueRouteImport.update({
   id: '/divisions/safety-rescue',
   path: '/divisions/safety-rescue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DivisionsServicesRoute = DivisionsServicesRouteImport.update({
+  id: '/divisions/services',
+  path: '/divisions/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DivisionsSpecialtyRoute = DivisionsSpecialtyRouteImport.update({
+  id: '/divisions/specialty',
+  path: '/divisions/specialty',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DivisionsStrategicRoute = DivisionsStrategicRouteImport.update({
+  id: '/divisions/strategic',
+  path: '/divisions/strategic',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DivisionsSupportRoute = DivisionsSupportRouteImport.update({
+  id: '/divisions/support',
+  path: '/divisions/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DivisionsSustainablesRoute = DivisionsSustainablesRouteImport.update({
+  id: '/divisions/sustainables',
+  path: '/divisions/sustainables',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DivisionsWaterInfrastructureRoute =
@@ -139,16 +237,31 @@ export interface FileRoutesByFullPath {
   '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
+  '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
+  '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
+  '/capabilities/expeditionary-oconus-support': typeof CapabilitiesExpeditionaryOconusSupportRoute
+  '/capabilities/facility-support-services': typeof CapabilitiesFacilitySupportServicesRoute
+  '/capabilities/operations-maintenance': typeof CapabilitiesOperationsMaintenanceRoute
+  '/capabilities/program-project-management': typeof CapabilitiesProgramProjectManagementRoute
+  '/capabilities/stormwater-water-systems': typeof CapabilitiesStormwaterWaterSystemsRoute
   '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
   '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
   '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
   '/divisions/facility-maintenance-and-construction': typeof DivisionsFacilityMaintenanceAndConstructionRoute
+  '/divisions/safety': typeof DivisionsSafetyRoute
   '/divisions/safety-rescue': typeof DivisionsSafetyRescueRoute
+  '/divisions/services': typeof DivisionsServicesRoute
+  '/divisions/specialty': typeof DivisionsSpecialtyRoute
+  '/divisions/strategic': typeof DivisionsStrategicRoute
+  '/divisions/support': typeof DivisionsSupportRoute
+  '/divisions/sustainables': typeof DivisionsSustainablesRoute
   '/divisions/water-infrastructure': typeof DivisionsWaterInfrastructureRoute
   '/markets/commercial-industrial': typeof MarketsCommercialIndustrialRoute
   '/markets/federal-defense': typeof MarketsFederalDefenseRoute
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
+  '/capabilities/': typeof CapabilitiesIndexRoute
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
 }
@@ -160,16 +273,31 @@ export interface FileRoutesByTo {
   '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
+  '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
+  '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
+  '/capabilities/expeditionary-oconus-support': typeof CapabilitiesExpeditionaryOconusSupportRoute
+  '/capabilities/facility-support-services': typeof CapabilitiesFacilitySupportServicesRoute
+  '/capabilities/operations-maintenance': typeof CapabilitiesOperationsMaintenanceRoute
+  '/capabilities/program-project-management': typeof CapabilitiesProgramProjectManagementRoute
+  '/capabilities/stormwater-water-systems': typeof CapabilitiesStormwaterWaterSystemsRoute
   '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
   '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
   '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
   '/divisions/facility-maintenance-and-construction': typeof DivisionsFacilityMaintenanceAndConstructionRoute
+  '/divisions/safety': typeof DivisionsSafetyRoute
   '/divisions/safety-rescue': typeof DivisionsSafetyRescueRoute
+  '/divisions/services': typeof DivisionsServicesRoute
+  '/divisions/specialty': typeof DivisionsSpecialtyRoute
+  '/divisions/strategic': typeof DivisionsStrategicRoute
+  '/divisions/support': typeof DivisionsSupportRoute
+  '/divisions/sustainables': typeof DivisionsSustainablesRoute
   '/divisions/water-infrastructure': typeof DivisionsWaterInfrastructureRoute
   '/markets/commercial-industrial': typeof MarketsCommercialIndustrialRoute
   '/markets/federal-defense': typeof MarketsFederalDefenseRoute
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
+  '/capabilities': typeof CapabilitiesIndexRoute
   '/divisions': typeof DivisionsIndexRoute
   '/markets': typeof MarketsIndexRoute
 }
@@ -182,16 +310,31 @@ export interface FileRoutesById {
   '/site-map': typeof SiteMapRoute
   '/terms-conditions': typeof TermsConditionsRoute
   '/why-choose-us': typeof WhyChooseUsRoute
+  '/capabilities/civil-utility-infrastructure': typeof CapabilitiesCivilUtilityInfrastructureRoute
+  '/capabilities/construction-renovation': typeof CapabilitiesConstructionRenovationRoute
+  '/capabilities/emergency-response': typeof CapabilitiesEmergencyResponseRoute
+  '/capabilities/expeditionary-oconus-support': typeof CapabilitiesExpeditionaryOconusSupportRoute
+  '/capabilities/facility-support-services': typeof CapabilitiesFacilitySupportServicesRoute
+  '/capabilities/operations-maintenance': typeof CapabilitiesOperationsMaintenanceRoute
+  '/capabilities/program-project-management': typeof CapabilitiesProgramProjectManagementRoute
+  '/capabilities/stormwater-water-systems': typeof CapabilitiesStormwaterWaterSystemsRoute
   '/divisions/amusement-park-novel-venue-services': typeof DivisionsAmusementParkNovelVenueServicesRoute
   '/divisions/environmental-services': typeof DivisionsEnvironmentalServicesRoute
   '/divisions/fabrication-welding-and-erection': typeof DivisionsFabricationWeldingAndErectionRoute
   '/divisions/facility-maintenance-and-construction': typeof DivisionsFacilityMaintenanceAndConstructionRoute
+  '/divisions/safety': typeof DivisionsSafetyRoute
   '/divisions/safety-rescue': typeof DivisionsSafetyRescueRoute
+  '/divisions/services': typeof DivisionsServicesRoute
+  '/divisions/specialty': typeof DivisionsSpecialtyRoute
+  '/divisions/strategic': typeof DivisionsStrategicRoute
+  '/divisions/support': typeof DivisionsSupportRoute
+  '/divisions/sustainables': typeof DivisionsSustainablesRoute
   '/divisions/water-infrastructure': typeof DivisionsWaterInfrastructureRoute
   '/markets/commercial-industrial': typeof MarketsCommercialIndustrialRoute
   '/markets/federal-defense': typeof MarketsFederalDefenseRoute
   '/markets/infrastructure': typeof MarketsInfrastructureRoute
   '/markets/sustainability': typeof MarketsSustainabilityRoute
+  '/capabilities/': typeof CapabilitiesIndexRoute
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
 }
@@ -205,16 +348,31 @@ export interface FileRouteTypes {
     | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/capabilities/civil-utility-infrastructure'
+    | '/capabilities/construction-renovation'
+    | '/capabilities/emergency-response'
+    | '/capabilities/expeditionary-oconus-support'
+    | '/capabilities/facility-support-services'
+    | '/capabilities/operations-maintenance'
+    | '/capabilities/program-project-management'
+    | '/capabilities/stormwater-water-systems'
     | '/divisions/amusement-park-novel-venue-services'
     | '/divisions/environmental-services'
     | '/divisions/fabrication-welding-and-erection'
     | '/divisions/facility-maintenance-and-construction'
+    | '/divisions/safety'
     | '/divisions/safety-rescue'
+    | '/divisions/services'
+    | '/divisions/specialty'
+    | '/divisions/strategic'
+    | '/divisions/support'
+    | '/divisions/sustainables'
     | '/divisions/water-infrastructure'
     | '/markets/commercial-industrial'
     | '/markets/federal-defense'
     | '/markets/infrastructure'
     | '/markets/sustainability'
+    | '/capabilities/'
     | '/divisions/'
     | '/markets/'
   fileRoutesByTo: FileRoutesByTo
@@ -226,16 +384,31 @@ export interface FileRouteTypes {
     | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/capabilities/civil-utility-infrastructure'
+    | '/capabilities/construction-renovation'
+    | '/capabilities/emergency-response'
+    | '/capabilities/expeditionary-oconus-support'
+    | '/capabilities/facility-support-services'
+    | '/capabilities/operations-maintenance'
+    | '/capabilities/program-project-management'
+    | '/capabilities/stormwater-water-systems'
     | '/divisions/amusement-park-novel-venue-services'
     | '/divisions/environmental-services'
     | '/divisions/fabrication-welding-and-erection'
     | '/divisions/facility-maintenance-and-construction'
+    | '/divisions/safety'
     | '/divisions/safety-rescue'
+    | '/divisions/services'
+    | '/divisions/specialty'
+    | '/divisions/strategic'
+    | '/divisions/support'
+    | '/divisions/sustainables'
     | '/divisions/water-infrastructure'
     | '/markets/commercial-industrial'
     | '/markets/federal-defense'
     | '/markets/infrastructure'
     | '/markets/sustainability'
+    | '/capabilities'
     | '/divisions'
     | '/markets'
   id:
@@ -247,16 +420,31 @@ export interface FileRouteTypes {
     | '/site-map'
     | '/terms-conditions'
     | '/why-choose-us'
+    | '/capabilities/civil-utility-infrastructure'
+    | '/capabilities/construction-renovation'
+    | '/capabilities/emergency-response'
+    | '/capabilities/expeditionary-oconus-support'
+    | '/capabilities/facility-support-services'
+    | '/capabilities/operations-maintenance'
+    | '/capabilities/program-project-management'
+    | '/capabilities/stormwater-water-systems'
     | '/divisions/amusement-park-novel-venue-services'
     | '/divisions/environmental-services'
     | '/divisions/fabrication-welding-and-erection'
     | '/divisions/facility-maintenance-and-construction'
+    | '/divisions/safety'
     | '/divisions/safety-rescue'
+    | '/divisions/services'
+    | '/divisions/specialty'
+    | '/divisions/strategic'
+    | '/divisions/support'
+    | '/divisions/sustainables'
     | '/divisions/water-infrastructure'
     | '/markets/commercial-industrial'
     | '/markets/federal-defense'
     | '/markets/infrastructure'
     | '/markets/sustainability'
+    | '/capabilities/'
     | '/divisions/'
     | '/markets/'
   fileRoutesById: FileRoutesById
@@ -269,16 +457,31 @@ export interface RootRouteChildren {
   SiteMapRoute: typeof SiteMapRoute
   TermsConditionsRoute: typeof TermsConditionsRoute
   WhyChooseUsRoute: typeof WhyChooseUsRoute
+  CapabilitiesCivilUtilityInfrastructureRoute: typeof CapabilitiesCivilUtilityInfrastructureRoute
+  CapabilitiesConstructionRenovationRoute: typeof CapabilitiesConstructionRenovationRoute
+  CapabilitiesEmergencyResponseRoute: typeof CapabilitiesEmergencyResponseRoute
+  CapabilitiesExpeditionaryOconusSupportRoute: typeof CapabilitiesExpeditionaryOconusSupportRoute
+  CapabilitiesFacilitySupportServicesRoute: typeof CapabilitiesFacilitySupportServicesRoute
+  CapabilitiesOperationsMaintenanceRoute: typeof CapabilitiesOperationsMaintenanceRoute
+  CapabilitiesProgramProjectManagementRoute: typeof CapabilitiesProgramProjectManagementRoute
+  CapabilitiesStormwaterWaterSystemsRoute: typeof CapabilitiesStormwaterWaterSystemsRoute
   DivisionsAmusementParkNovelVenueServicesRoute: typeof DivisionsAmusementParkNovelVenueServicesRoute
   DivisionsEnvironmentalServicesRoute: typeof DivisionsEnvironmentalServicesRoute
   DivisionsFabricationWeldingAndErectionRoute: typeof DivisionsFabricationWeldingAndErectionRoute
   DivisionsFacilityMaintenanceAndConstructionRoute: typeof DivisionsFacilityMaintenanceAndConstructionRoute
+  DivisionsSafetyRoute: typeof DivisionsSafetyRoute
   DivisionsSafetyRescueRoute: typeof DivisionsSafetyRescueRoute
+  DivisionsServicesRoute: typeof DivisionsServicesRoute
+  DivisionsSpecialtyRoute: typeof DivisionsSpecialtyRoute
+  DivisionsStrategicRoute: typeof DivisionsStrategicRoute
+  DivisionsSupportRoute: typeof DivisionsSupportRoute
+  DivisionsSustainablesRoute: typeof DivisionsSustainablesRoute
   DivisionsWaterInfrastructureRoute: typeof DivisionsWaterInfrastructureRoute
   MarketsCommercialIndustrialRoute: typeof MarketsCommercialIndustrialRoute
   MarketsFederalDefenseRoute: typeof MarketsFederalDefenseRoute
   MarketsInfrastructureRoute: typeof MarketsInfrastructureRoute
   MarketsSustainabilityRoute: typeof MarketsSustainabilityRoute
+  CapabilitiesIndexRoute: typeof CapabilitiesIndexRoute
   DivisionsIndexRoute: typeof DivisionsIndexRoute
   MarketsIndexRoute: typeof MarketsIndexRoute
 }
@@ -334,6 +537,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WhyChooseUsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/capabilities/': {
+      id: '/capabilities/'
+      path: '/capabilities'
+      fullPath: '/capabilities/'
+      preLoaderRoute: typeof CapabilitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/civil-utility-infrastructure': {
+      id: '/capabilities/civil-utility-infrastructure'
+      path: '/capabilities/civil-utility-infrastructure'
+      fullPath: '/capabilities/civil-utility-infrastructure'
+      preLoaderRoute: typeof CapabilitiesCivilUtilityInfrastructureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/construction-renovation': {
+      id: '/capabilities/construction-renovation'
+      path: '/capabilities/construction-renovation'
+      fullPath: '/capabilities/construction-renovation'
+      preLoaderRoute: typeof CapabilitiesConstructionRenovationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/emergency-response': {
+      id: '/capabilities/emergency-response'
+      path: '/capabilities/emergency-response'
+      fullPath: '/capabilities/emergency-response'
+      preLoaderRoute: typeof CapabilitiesEmergencyResponseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/expeditionary-oconus-support': {
+      id: '/capabilities/expeditionary-oconus-support'
+      path: '/capabilities/expeditionary-oconus-support'
+      fullPath: '/capabilities/expeditionary-oconus-support'
+      preLoaderRoute: typeof CapabilitiesExpeditionaryOconusSupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/facility-support-services': {
+      id: '/capabilities/facility-support-services'
+      path: '/capabilities/facility-support-services'
+      fullPath: '/capabilities/facility-support-services'
+      preLoaderRoute: typeof CapabilitiesFacilitySupportServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/operations-maintenance': {
+      id: '/capabilities/operations-maintenance'
+      path: '/capabilities/operations-maintenance'
+      fullPath: '/capabilities/operations-maintenance'
+      preLoaderRoute: typeof CapabilitiesOperationsMaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/program-project-management': {
+      id: '/capabilities/program-project-management'
+      path: '/capabilities/program-project-management'
+      fullPath: '/capabilities/program-project-management'
+      preLoaderRoute: typeof CapabilitiesProgramProjectManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/stormwater-water-systems': {
+      id: '/capabilities/stormwater-water-systems'
+      path: '/capabilities/stormwater-water-systems'
+      fullPath: '/capabilities/stormwater-water-systems'
+      preLoaderRoute: typeof CapabilitiesStormwaterWaterSystemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/divisions/': {
       id: '/divisions/'
       path: '/divisions'
@@ -369,11 +635,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DivisionsFacilityMaintenanceAndConstructionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/divisions/safety': {
+      id: '/divisions/safety'
+      path: '/divisions/safety'
+      fullPath: '/divisions/safety'
+      preLoaderRoute: typeof DivisionsSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/divisions/safety-rescue': {
       id: '/divisions/safety-rescue'
       path: '/divisions/safety-rescue'
       fullPath: '/divisions/safety-rescue'
       preLoaderRoute: typeof DivisionsSafetyRescueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/services': {
+      id: '/divisions/services'
+      path: '/divisions/services'
+      fullPath: '/divisions/services'
+      preLoaderRoute: typeof DivisionsServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/specialty': {
+      id: '/divisions/specialty'
+      path: '/divisions/specialty'
+      fullPath: '/divisions/specialty'
+      preLoaderRoute: typeof DivisionsSpecialtyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/strategic': {
+      id: '/divisions/strategic'
+      path: '/divisions/strategic'
+      fullPath: '/divisions/strategic'
+      preLoaderRoute: typeof DivisionsStrategicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/support': {
+      id: '/divisions/support'
+      path: '/divisions/support'
+      fullPath: '/divisions/support'
+      preLoaderRoute: typeof DivisionsSupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/divisions/sustainables': {
+      id: '/divisions/sustainables'
+      path: '/divisions/sustainables'
+      fullPath: '/divisions/sustainables'
+      preLoaderRoute: typeof DivisionsSustainablesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/divisions/water-infrastructure': {
@@ -429,6 +737,21 @@ const rootRouteChildren: RootRouteChildren = {
   SiteMapRoute: SiteMapRoute,
   TermsConditionsRoute: TermsConditionsRoute,
   WhyChooseUsRoute: WhyChooseUsRoute,
+  CapabilitiesCivilUtilityInfrastructureRoute:
+    CapabilitiesCivilUtilityInfrastructureRoute,
+  CapabilitiesConstructionRenovationRoute:
+    CapabilitiesConstructionRenovationRoute,
+  CapabilitiesEmergencyResponseRoute: CapabilitiesEmergencyResponseRoute,
+  CapabilitiesExpeditionaryOconusSupportRoute:
+    CapabilitiesExpeditionaryOconusSupportRoute,
+  CapabilitiesFacilitySupportServicesRoute:
+    CapabilitiesFacilitySupportServicesRoute,
+  CapabilitiesOperationsMaintenanceRoute:
+    CapabilitiesOperationsMaintenanceRoute,
+  CapabilitiesProgramProjectManagementRoute:
+    CapabilitiesProgramProjectManagementRoute,
+  CapabilitiesStormwaterWaterSystemsRoute:
+    CapabilitiesStormwaterWaterSystemsRoute,
   DivisionsAmusementParkNovelVenueServicesRoute:
     DivisionsAmusementParkNovelVenueServicesRoute,
   DivisionsEnvironmentalServicesRoute: DivisionsEnvironmentalServicesRoute,
@@ -436,12 +759,19 @@ const rootRouteChildren: RootRouteChildren = {
     DivisionsFabricationWeldingAndErectionRoute,
   DivisionsFacilityMaintenanceAndConstructionRoute:
     DivisionsFacilityMaintenanceAndConstructionRoute,
+  DivisionsSafetyRoute: DivisionsSafetyRoute,
   DivisionsSafetyRescueRoute: DivisionsSafetyRescueRoute,
+  DivisionsServicesRoute: DivisionsServicesRoute,
+  DivisionsSpecialtyRoute: DivisionsSpecialtyRoute,
+  DivisionsStrategicRoute: DivisionsStrategicRoute,
+  DivisionsSupportRoute: DivisionsSupportRoute,
+  DivisionsSustainablesRoute: DivisionsSustainablesRoute,
   DivisionsWaterInfrastructureRoute: DivisionsWaterInfrastructureRoute,
   MarketsCommercialIndustrialRoute: MarketsCommercialIndustrialRoute,
   MarketsFederalDefenseRoute: MarketsFederalDefenseRoute,
   MarketsInfrastructureRoute: MarketsInfrastructureRoute,
   MarketsSustainabilityRoute: MarketsSustainabilityRoute,
+  CapabilitiesIndexRoute: CapabilitiesIndexRoute,
   DivisionsIndexRoute: DivisionsIndexRoute,
   MarketsIndexRoute: MarketsIndexRoute,
 }

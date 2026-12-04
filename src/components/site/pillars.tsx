@@ -1,21 +1,20 @@
 import { ChessKnight, Hammer, HardHat, Leaf, Plus, Shield, UsersRound, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 
-import type { DivisionPath } from "@/data/site";
+import { divisions, type DivisionPath } from "@/data/site";
 import { cn } from "@/lib/utils";
 
 /**
- * The six RAS pillars shown on the homepage and in the header's Divisions menu.
- * Each maps to the division page that delivers it.
+ * The six RAS divisions as landing-page pillars: title, two-line tagline and
+ * the landing-page icon. Copy comes from the division data.
  */
 export type Pillar = {
   title: string;
   lines: [string, string];
-  division: string;
+  overview: string;
   path: DivisionPath;
   icon: (props: { className?: string }) => ReactNode;
 };
-
 const two = {
   strokeWidth: 1.6,
   fill: "var(--mist-soft)",
@@ -40,47 +39,19 @@ function ToolsIcon({ className }: { className?: string }) {
   );
 }
 
-export const pillars: Pillar[] = [
-  {
-    title: "Safety",
-    lines: ["Protecting people.", "Protecting operations."],
-    division: "Safety & Rescue",
-    path: "/divisions/safety-rescue",
-    icon: SafetyIcon,
-  },
-  {
-    title: "Services",
-    lines: ["Building. Maintaining.", "Executing."],
-    division: "Facility Maintenance & Construction",
-    path: "/divisions/facility-maintenance-and-construction",
-    icon: ToolsIcon,
-  },
-  {
-    title: "Specialty",
-    lines: ["When ordinary", "construction isn’t enough."],
-    division: "Fabrication, Welding & Erection",
-    path: "/divisions/fabrication-welding-and-erection",
-    icon: ({ className }) => <HardHat className={cn("text-brand", className)} {...two} />,
-  },
-  {
-    title: "Strategic",
-    lines: ["Planning for continuity.", "Designing for resilience."],
-    division: "Water Infrastructure",
-    path: "/divisions/water-infrastructure",
-    icon: ({ className }) => <ChessKnight className={cn("text-brand", className)} {...two} />,
-  },
-  {
-    title: "Support",
-    lines: ["Specialized people.", "Deployed where they’re needed."],
-    division: "Amusement Park & Novel Venue Services",
-    path: "/divisions/amusement-park-novel-venue-services",
-    icon: ({ className }) => <UsersRound className={cn("text-brand", className)} {...two} />,
-  },
-  {
-    title: "Sustainables",
-    lines: ["Critical resources.", "Resilient infrastructure."],
-    division: "Environmental Services",
-    path: "/divisions/environmental-services",
-    icon: ({ className }) => <Leaf className={cn("text-brand", className)} {...two} />,
-  },
-];
+export const pillarIcons: Record<string, Pillar["icon"]> = {
+  safety: SafetyIcon,
+  services: ToolsIcon,
+  specialty: ({ className }) => <HardHat className={cn("text-brand", className)} {...two} />,
+  strategic: ({ className }) => <ChessKnight className={cn("text-brand", className)} {...two} />,
+  support: ({ className }) => <UsersRound className={cn("text-brand", className)} {...two} />,
+  sustainables: ({ className }) => <Leaf className={cn("text-brand", className)} {...two} />,
+};
+
+export const pillars: Pillar[] = divisions.map((division) => ({
+  title: division.title,
+  lines: division.lines,
+  overview: division.overview,
+  path: division.path,
+  icon: pillarIcons[division.slug] ?? SafetyIcon,
+}));

@@ -5,7 +5,16 @@
  * emitted once from the root route; page-level graphs reference those nodes by
  * @id so search engines see one connected entity.
  */
+import {
+  capabilityStatement,
+  coreCapabilities,
+  credentialNames,
+  companyInfo,
+  governmentRegistrations,
+  naicsCodes,
+} from "@/data/company";
 import { about, offices } from "@/data/content";
+import type { Capability } from "@/data/capabilities";
 import type { Faq } from "@/data/faqs";
 import type { Market } from "@/data/markets";
 import {
@@ -70,6 +79,9 @@ const address: Node = {
 
 const ref = (id: string) => ({ "@id": id });
 
+/** Descriptive service name for a division, e.g. "Safety & Confined Space Rescue". */
+const serviceName = (division: Division) => division.metaTitle.split(" | ")[0] ?? division.title;
+
 const emergencyContact: Node = {
   "@type": "ContactPoint",
   "@id": ids.emergency,
@@ -103,10 +115,10 @@ function offerCatalog(): Node {
     name: "Right Angle Solutions services",
     itemListElement: divisions.map((division) => ({
       "@type": "OfferCatalog",
-      name: division.title,
+      name: serviceName(division),
       url: canonicalUrl(division.path),
-      itemListElement: division.serviceGroups.flatMap((group) =>
-        group.items.map((item) => serviceOffer(item, division.title)),
+      itemListElement: division.capabilities.map((capability) =>
+        serviceOffer(capability.title, division.title),
       ),
     })),
   };
@@ -138,9 +150,8 @@ export function siteGraph(): Node[] {
         absoluteUrl("/images/hero-site-lead.jpg"),
         absoluteUrl("/images/ras/safety-environmental-team.jpg"),
       ],
-      description:
-        "Right Angle Solutions, Inc.® is a full-service, multi-faceted contractor offering nationwide facility maintenance & construction, water infrastructure, environmental, safety & rescue, fabrication & welding, and amusement park & novel venue services to Fortune 50, 100, and 500 clients and local, state, and federal government agencies.",
-      slogan: "People. Solutions. A stronger tomorrow.",
+      description: `${capabilityStatement.introduction[0]} RAS delivers through six divisions: Safety, Services, Specialty, Strategic, Support, and Sustainables.`,
+      slogan: "Understand the mission. Remove obstacles. Execute with precision. Deliver results.",
       email: CONTACT_EMAIL,
       telephone: "+1-951-934-3081",
       address,
@@ -154,6 +165,15 @@ export function siteGraph(): Node[] {
       },
       contactPoint: [
         emergencyContact,
+        {
+          "@type": "ContactPoint",
+          contactType: "government contracting",
+          name: `${companyInfo.pointOfContact.title}: ${companyInfo.pointOfContact.name}`,
+          telephone: "+1-951-532-8607",
+          email: companyInfo.pointOfContact.email,
+          areaServed: "US",
+          availableLanguage: "English",
+        },
         {
           "@type": "ContactPoint",
           contactType: "customer service",
@@ -171,23 +191,27 @@ export function siteGraph(): Node[] {
           url: canonicalUrl("/contact"),
         },
       ],
-      identifier: registrations.map((registration) => ({
-        "@type": "PropertyValue",
-        propertyID: { DOT: "USDOT Number", EPA: "EPA ID Number", MC: "FMCSA MC Number" }[
-          registration.label
-        ],
-        value: registration.value,
+      identifier: [
+        { "@type": "PropertyValue", propertyID: "UEI", value: companyInfo.uei },
+        { "@type": "PropertyValue", propertyID: "CAGE Code", value: companyInfo.cage },
+        ...registrations.map((registration) => ({
+          "@type": "PropertyValue",
+          propertyID: { DOT: "USDOT Number", EPA: "EPA ID Number", MC: "FMCSA MC Number" }[
+            registration.label
+          ],
+          value: registration.value,
+        })),
+      ],
+      naics: naicsCodes.map((naics) => naics.code),
+      hasCredential: [...credentialNames, ...governmentRegistrations].map((name) => ({
+        "@type": "EducationalOccupationalCredential",
+        name,
       })),
       founder: ref(ids.ceo),
       knowsAbout: [
-        ...divisions.map((division) => division.title),
-        "Preventive maintenance programs",
-        "Confined space entry and rescue",
-        "Clean Water Act / NPDES stormwater compliance",
-        "Biohazard remediation",
-        "Structural welding and fabrication",
-        "Emergency and disaster response",
-      ],
+        ...coreCapabilities.map((capability) => capability.title),
+        ...divisions.flatMap((division) => division.capabilities.map((item) => item.title)),
+      ].filter((item, index, list) => list.indexOf(item) === index),
       hasOfferCatalog: offerCatalog(),
       potentialAction: {
         "@type": "OrderAction",
@@ -206,7 +230,8 @@ export function siteGraph(): Node[] {
       url: `${SITE_URL}/`,
       name: SITE_NAME,
       alternateName: "Right Angle Solutions",
-      description: "Turnkey Facility Maintenance Solutions",
+      description:
+        "Integrated construction, technical services, and workforce solutions. Built for what’s next.",
       inLanguage: "en-US",
       publisher: ref(ids.organization),
     },
@@ -215,6 +240,8 @@ export function siteGraph(): Node[] {
       "@id": ids.ceo,
       name: about.leader.name,
       jobTitle: "Founder & CEO",
+      email: companyInfo.pointOfContact.email,
+      telephone: "+1-951-532-8607",
       worksFor: ref(ids.organization),
       description: about.leader.bio,
       knowsAbout: [
@@ -305,8 +332,9 @@ export function divisionService(division: Division): Node {
   return {
     "@type": "Service",
     "@id": `${url}#service`,
-    name: division.title,
-    serviceType: division.title,
+    name: serviceName(division),
+    alternateName: `${division.title} — ${division.tagline}`,
+    serviceType: serviceName(division),
     description: division.heroText,
     url,
     image: absoluteUrl(division.images.hero),
@@ -326,11 +354,42 @@ export function divisionService(division: Division): Node {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: `${division.title} services`,
-      itemListElement: division.serviceGroups.map((group) => ({
+      itemListElement: division.capabilities.map((capability) => ({
         "@type": "OfferCatalog",
-        name: group.title,
-        itemListElement: group.items.map((item) => serviceOffer(item, division.title)),
+        name: capability.title,
+        url: `${url}#${capability.id}`,
+        itemListElement: capability.items.map((item) => serviceOffer(item, division.title)),
       })),
+    },
+    subjectOf: ref(`${url}#webpage`),
+  };
+}
+
+export function capabilityService(capability: Capability): Node {
+  const url = canonicalUrl(capability.path);
+  return {
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name: capability.title,
+    serviceType: capability.title,
+    description: capability.heroText,
+    disambiguatingDescription: capability.summary,
+    url,
+    image: absoluteUrl(capability.images.hero.src),
+    provider: ref(ids.organization),
+    brand: ref(ids.organization),
+    areaServed: { "@type": "Country", name: "United States" },
+    category: capability.naics.map((code) => `NAICS ${code}`),
+    availableChannel: {
+      "@type": "ServiceChannel",
+      serviceUrl: SERVICE_REQUEST_URL,
+      servicePhone: ref(ids.emergency),
+      availableLanguage: "English",
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `${capability.title} scope`,
+      itemListElement: capability.scope.map((item) => serviceOffer(item.title, capability.title)),
     },
     subjectOf: ref(`${url}#webpage`),
   };

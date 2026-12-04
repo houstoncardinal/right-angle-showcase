@@ -1,10 +1,48 @@
 /**
  * Company facts and division content for Right Angle Solutions, Inc.®
  *
- * Copy is transcribed verbatim from https://www.rightanglesolutionsinc.com/
- * (crawled Dec 2026). Only unambiguous typos were corrected; client
- * testimonials are reproduced exactly as published.
+ * The six divisions are the six capabilities on the RAS landing page (Safety,
+ * Services, Specialty, Strategic, Support, Sustainables). Division content is
+ * grounded in the RAS Capability Statement (see ./company.ts) and the services
+ * RAS has published; copy is for client review.
  */
+import {
+  BadgeCheck,
+  Biohazard,
+  Building2,
+  CalendarDays,
+  ChartLine,
+  CircleDollarSign,
+  ClipboardList,
+  Clock3,
+  Cog,
+  Construction,
+  DraftingCompass,
+  Droplets,
+  Earth,
+  EvCharger,
+  FerrisWheel,
+  Flame,
+  GraduationCap,
+  HardHat,
+  Landmark,
+  Leaf,
+  LifeBuoy,
+  ListChecks,
+  Map as MapIcon,
+  MapPinned,
+  ShieldCheck,
+  Shovel,
+  Siren,
+  Truck,
+  UsersRound,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+
+import { capabilities, type CapabilityPath } from "./capabilities";
+import type { Faq } from "./faqs";
+import { markets } from "./markets";
 
 export const COMPANY = "Right Angle Solutions, Inc.®";
 
@@ -39,26 +77,39 @@ export const registrations = [
   { label: "MC", value: "78899" },
 ] as const;
 
+/** The six divisions — the six capabilities from the RAS landing page. */
 export type DivisionPath =
-  | "/divisions/facility-maintenance-and-construction"
-  | "/divisions/water-infrastructure"
-  | "/divisions/environmental-services"
-  | "/divisions/safety-rescue"
-  | "/divisions/fabrication-welding-and-erection"
-  | "/divisions/amusement-park-novel-venue-services";
+  | "/divisions/safety"
+  | "/divisions/services"
+  | "/divisions/specialty"
+  | "/divisions/strategic"
+  | "/divisions/support"
+  | "/divisions/sustainables";
+
+/** Division URLs from the previous website, permanently redirected to their new home. */
+export const legacyDivisionRedirects = {
+  "facility-maintenance-and-construction": "/divisions/services",
+  "water-infrastructure": "/divisions/sustainables",
+  "environmental-services": "/divisions/sustainables",
+  "safety-rescue": "/divisions/safety",
+  "fabrication-welding-and-erection": "/divisions/specialty",
+  "amusement-park-novel-venue-services": "/divisions/specialty",
+} as const satisfies Record<string, DivisionPath>;
 
 export type SitePath =
   | "/"
   | "/about-us"
   | "/why-choose-us"
   | "/divisions"
+  | "/capabilities"
   | "/contact"
   | "/privacy-policy"
   | "/terms-conditions"
   | "/site-map"
   | "/markets"
   | MarketPath
-  | DivisionPath;
+  | DivisionPath
+  | CapabilityPath;
 
 export type MarketPath =
   | "/markets/commercial-industrial"
@@ -69,467 +120,940 @@ export type MarketPath =
 /** Canonical origin used for canonical URLs, Open Graph, sitemap and structured data. */
 export const SITE_URL = "https://www.rightanglesolutionsinc.com";
 
-export type ServiceGroup = {
+export type DivisionCapability = {
+  /** In-page anchor, e.g. "confined-space". */
+  id: string;
   title: string;
-  intro?: string;
+  /** Two short lines for the capability band (landing-page style). */
+  lines: [string, string];
+  paragraphs: string[];
   items: string[];
+  image: string;
+  icon: LucideIcon;
 };
 
-export type DivisionSection = {
-  title: string;
-  paragraphs: string[];
-  itemsTitle?: string;
-  items?: string[];
-  image?: string;
-};
+export type DivisionStat = { value: string; label: string; caption: string; icon: LucideIcon };
 
 export type Division = {
   slug: string;
   path: DivisionPath;
-  /** Display title, as used in the original navigation. */
   title: string;
   shortTitle: string;
-  /** Verbatim <title> of the original page. */
+  /** The landing-page tagline, e.g. "Protecting people. Protecting operations." */
+  tagline: string;
+  /** The tagline split in two for display. */
+  lines: [string, string];
+  /** Stacked statement beside the hero, as on the homepage. */
+  statement: string[];
   metaTitle: string;
-  /** Original meta description where the page had one; otherwise the hero copy is used. */
-  metaDescription?: string;
-  /** Hero sub-heading under "Your Partner In". */
+  metaDescription: string;
   heroText: string;
-  /** Card copy from the Divisions Overview page. */
+  /** One-paragraph summary used on cards, menus and search. */
   overview: string;
-  specialty: string[];
-  serviceGroups: ServiceGroup[];
-  sections: DivisionSection[];
-  cta: { text: string; label: string };
-  images: { hero: string; specialty: string; card: string; gallery: string[] };
-  /** Official RAS division icons (water-drop marks) from the original site. */
+  /** Experience & expertise narrative. */
+  intro: { title: string; paragraphs: string[] };
+  capabilities: DivisionCapability[];
+  /** Understand the mission → Remove obstacles → Execute with precision → Deliver results. */
+  approach: [string, string, string, string];
+  stats: DivisionStat[];
+  faqs: Faq[];
+  cta: { title: string; text: string; label: string };
+  images: { hero: string; feature: string; card: string };
+  /** Landing-page capability icon (light for dark backgrounds, dark for light). */
   icon: { light: string; dark: string };
-  /** Short, scannable capability highlights for the division hero. */
+  /** Short, scannable highlights for cards and menus. */
   highlights: string[];
 };
-
-import { markets } from "./markets";
 
 const img = (name: string) => `/images/ras/${name}.jpg`;
 
 export const divisions: Division[] = [
+  /* ------------------------------------------------------------ Safety -- */
   {
-    slug: "facility-maintenance-and-construction",
-    icon: { light: "/images/icons/facility-white.png", dark: "/images/icons/facility-blue.png" },
-    path: "/divisions/facility-maintenance-and-construction",
-    title: "Facility Maintenance & Construction",
-    shortTitle: "Facility Maintenance",
-    metaTitle: "Facility Maintenance & Construction | Right Angle Solutions",
+    slug: "safety",
+    path: "/divisions/safety",
+    title: "Safety",
+    shortTitle: "Safety",
+    tagline: "Protecting people. Protecting operations.",
+    lines: ["Protecting people.", "Protecting operations."],
+    statement: ["Trained.", "Credentialed.", "Ready.", "Every shift.", "Every site."],
+    metaTitle: "Safety & Emergency Response | Right Angle Solutions",
     metaDescription:
-      "Right Angle Solutions Inc.® provides turnkey facility maintenance solutions for commercial, industrial and retail spaces across the county.",
+      "Safety-driven operations, confined space entry and rescue, safety audits, and 24/7/365 emergency response by OSHA 10/30, HAZWOPER 40 and FEMA-trained crews.",
     heroText:
-      "Your trusted resource for 24/7 emergency services, planned projects, facility maintenance, and preventive solutions—all backed by exceptional workmanship, strong business ethics, and a world-class safety program.",
+      "Safety-driven operations for high-consequence environments—credentialed crews, confined space capability, and 24/7/365 emergency response that protect your people and keep your operation running.",
     overview:
-      "We are your single point of contact for 24/7 turnkey emergency services, planned projects, regulatory compliance and preventive maintenance, all backed by exceptional work quality, business ethics, and a world-class safety program",
-    specialty: [
-      "Right Angle Solutions Inc.® (RAS) is a full-service, multi-faceted contractor offering nationwide services to select Fortune 50, 100, and 500 clients, as well as local, state, and federal government agencies. RAS is dedicated to delivering high-quality projects on time, emphasizing attention to detail, operational efficiency, and safety. Each project is approached with a spirit of partnership, with RAS collaborating closely with project management teams to meet—and exceed—expectations in all aspects of execution.",
-    ],
-    serviceGroups: [
-      {
-        title: "Turnkey Facility Services",
-        items: [
-          "Plumbing, Electrical, HVAC, Millworks, Roofing, Parking Lots, Concrete",
-          "Turnkey facility construction and improvements",
-          "Water-related infrastructure (domestic, sanitary, storm, natural waterways)",
-          "OSHA regulated Confined Space projects",
-          "EPA, MSHA, DOT, DOD Environmental compliance projects",
-          "Structural welding and fabrication",
-          "Emergency and disaster response",
-          "Numerous service line verticals for self-performing capabilities",
-        ],
-      },
-      {
-        title: "Facility Maintenance Programs",
-        intro:
-          "RAS works with you and your team to establish systems and procedures that better help in maximizing your facilities and assets. Our programs help establish key aspects of management such as:",
-        items: [
-          "Preventive Maintenance schedules and planning",
-          "Life cycle analysis",
-          "Predictive failure analysis",
-          "Capital investment strategies",
-          "Expense spend reduction",
-          "Financial planning and forecasting",
-          "Summaries and synopsis for executive level communications",
-        ],
-      },
-    ],
-    sections: [
-      {
-        title: "Preventive Maintenance Services",
-        paragraphs: [
-          "Our team provides your business with time proven, customized preventive maintenance programs and strategies that ensure your building will run efficiently, while proactively addressing areas such as plumbing, electrical, mechanical, and environmental needs before they become a problem. As your partner in facility maintenance, we are dedicated to supporting your building with on-call staff and a 24/7 emergency response team.",
-        ],
-        image: img("facility-maintenance-2"),
-      },
-      {
-        title: "Confined Space Entry Projects",
-        paragraphs: [
-          "RAS offers comprehensive confined space entry services designed to meet the unique needs and strict safety requirements of hazardous work environments. Our trained professionals are equipped to handle all types of confined spaces, including tanks, silos, sewage lift stations, and stormwater systems, ensuring safe and efficient entry with full OSHA compliance. From cleaning and inspections to decontamination and repairs, RAS provides a complete range of confined space services, tailored to minimize risk and maximize operational safety. With both permit-required and non-permit-required entry capabilities, as well as on-site rescue support, our team delivers reliable solutions that allow facilities to operate securely and efficiently in even the most challenging spaces.",
-        ],
-        image: img("water-environment"),
-      },
-      {
-        title: "Facility Repair Services",
-        paragraphs: [
-          "The RAS team is trained and specialized in keeping your facility in optimal condition through regular maintenance and repairs based on manufacturer and industry standards. Customized plans are available based on your site’s needs, budget and unique operational requirements, and since problems don’t arise on a schedule, all of our services are available on a planned or emergency basis.",
-        ],
-        itemsTitle: "Preventive Maintenance Programs:",
-        items: [
-          "Plumbing",
-          "Electrical",
-          "Mechanical (HVAC)",
-          "Fire / Life Safety",
-          "Engineering Services (Structural, Mechanical, Hydraulic, Civil, Electrical)",
-          "Asphalt / Parking lot services (new, maintenance, repair, re-stripe, ADA)",
-          "Civil (earthwork, grading, excavation)",
-          "Concrete / Masonry",
-          "Dock equipment (doors, shelters, levelers)",
-          "Doors and windows",
-          "Drywall and Paint",
-          "Electrical (troubleshooting, addition and repair)",
-          "Fencing and Gates",
-          "Flood response / remediation (water/mold mitigation and repair)",
-        ],
-        image: img("facility-maintenance-6"),
-      },
-      {
-        title: "Facility Operations",
-        paragraphs: [
-          "RAS Partners with you and your team to leverage the intimate knowledge of your facility within your organization with the programs and processes RAS implements on a daily basis across numerous business lines to assure that your facility operates at peak efficiency while maintaining financial viability and longevity. Working together, we can take your facility to new heights.",
-        ],
-        image: img("facility-maintenance-7"),
-      },
-      {
-        title: "New Construction & Tenant Improvement Services",
-        paragraphs: [
-          "We provide a full range of tenant improvement construction services for commercial, industrial, and retail spaces. No matter the size of your project, our skilled team is equipped to support every phase—from entitlement and engineering to architecture, permitting, and construction. With a strong focus on safety, timeliness, and budget adherence, we ensure each project is delivered with excellence. As your partner, we are committed to delivering results that not only meet but exceed your expectations and operational requirements.",
-        ],
-        image: img("warehouse-construction"),
-      },
-    ],
-    cta: {
-      text: "Are you interested in partnering with Right Angle Solutions Inc.® as your turnkey facility maintenance resource? Click here to schedule a consultation with our team!",
-      label: "Contact Us",
-    },
-    images: {
-      hero: img("facility-hero"),
-      specialty: img("facility-specialty"),
-      card: img("div-facility-card"),
-      gallery: [
-        img("facility-maintenance-8"),
-        img("facility-maintenance-6"),
-        img("warehouse-construction"),
+      "Safety-driven operations, confined space entry and rescue, audits and training, and 24/7/365 emergency response for high-consequence environments.",
+    intro: {
+      title: "Safety is how we work—not a line item.",
+      paragraphs: [
+        "RAS teams routinely work inside active manufacturing facilities, distribution centers, utility systems, and government installations—environments where operations continue while work is performed and a single lapse carries real consequences. Safety-driven operations are the reason federal and commercial clients trust us there.",
+        "Our crews carry OSHA 10 and OSHA 30 training, 40-hour HAZWOPER certification, confined space qualification, CPR / First Aid / AED certification, and FEMA incident management training, and our team includes TWIC credential holders for secure and port facilities. Every task is planned around the hazards, the people, and the operation that has to keep running.",
+        "When something does go wrong, the same accountable team responds. Our 24/7/365 emergency response capability covers disaster recovery and infrastructure failure response—so you are never left searching for help in the middle of an event.",
       ],
     },
-    highlights: [
-      "24/7 emergency response",
-      "Fortune 50, 100 & 500 clients",
-      "Local, state & federal agencies",
-    ],
-  },
-  {
-    slug: "water-infrastructure",
-    icon: { light: "/images/icons/water-white.png", dark: "/images/icons/water-blue.png" },
-    path: "/divisions/water-infrastructure",
-    title: "Water Infrastructure",
-    shortTitle: "Water Infrastructure",
-    metaTitle: "Water Infrastructure Solutions | Right Angle Solutions",
-    metaDescription:
-      "Comprehensive water infrastructure services to ensure your facility remains compliant, efficient, and protected from costly disruptions.",
-    heroText:
-      "Delivering comprehensive water infrastructure services that ensure your facility remains compliant, efficient, and protected from costly disruptions.",
-    overview:
-      "We have the expertise to support the construction, inspection, and operation of a wide range of water systems—from stormwater and potable water to process water and treatment facilities. Our team holds numerous certifications and qualifications, enabling you to keep data flowing efficiently while reducing costs and minimizing risk.",
-    specialty: [
-      "Right Angle Solutions Inc.® (RAS) offers a full spectrum of water infrastructure services designed to help facilities manage, maintain, and optimize their essential systems for reliable operation and regulatory compliance. From stormwater and wastewater management to pipeline maintenance, drainage systems, and lift station repair, our team provides end-to-end support for both immediate challenges and long-term sustainability goals.",
-      "Utilizing advanced inspection technologies such as CCTV pipeline inspection and hydro-jetting, we proactively identify and resolve issues before they escalate—minimizing costly disruptions, downtime, and environmental compliance risks. With proven expertise in water system optimization, infrastructure rehabilitation, and preventive maintenance, RAS empowers facilities to operate safely, efficiently, and with confidence in every drop.",
-    ],
-    serviceGroups: [
+    capabilities: [
       {
-        title: "Pipeline Maintenance and Repair",
+        id: "confined-space",
+        title: "Confined Space Entry & Rescue",
+        lines: ["Restricted spaces.", "Rescue-ready crews."],
+        paragraphs: [
+          "Tanks, silos, vaults, lift stations, and stormwater systems demand more than a permit. Our confined space teams provide entry supervision and rescue standby—including non-entry, high-angle, and technical rescue—performed in compliance with OSHA standards, so expert help is on site before anyone goes in.",
+        ],
         items: [
-          "Clean Water Act / NPDES Stormwater Compliance (SWPPP)",
-          "Fats, Oil, Grease (FOG) Compliance",
-          "On-site welding repairs",
-          "Metal reinforcement and retrofitting",
-          "Assembly and erection of structural components",
-          "Construction and installation of safety railings, barriers, staircases, and platforms",
-          "Fabrication support for heavy equipment and machinery",
+          "Permit-required entry supervision",
+          "Non-permit confined space entry",
+          "Non-entry, high-angle & technical rescue",
+          "Rescue standby for high-risk entries",
+          "Tanks, silos, vaults & lift stations",
+          "Stormwater & underground systems",
         ],
+        image: img("div-safety-card"),
+        icon: LifeBuoy,
       },
-    ],
-    sections: [
       {
-        title: "Pipe Repair Solutions",
+        id: "emergency-response",
+        title: "Emergency Response",
+        lines: ["24/7/365 response.", "Disaster recovery."],
         paragraphs: [
-          "Right Angle Solutions Inc.® specializes in repairing and maintaining all types of pipe materials, including PVC, ABS, steel, stainless steel, transite, and cast iron. Our team expertly handles pipe fitting, welding, and advanced techniques such as epoxy coatings and slip lining (CIPP) to deliver durable, minimally disruptive repairs. By tailoring solutions to each system, we ensure long-lasting repairs that strengthen infrastructure and prevent future issues.",
+          "Failures don’t wait for business hours. Our emergency response capability mobilizes labor, equipment, and resources around the clock for disaster recovery and infrastructure failure response—stabilizing the situation, protecting people and property, and restoring operations.",
         ],
-        image: img("water-pipe"),
-      },
-      {
-        title: "Stormwater and Wastewater Compliance Solutions",
-        paragraphs: [
-          "Proper management of stormwater and wastewater is essential for environmental compliance and operational safety. Right Angle Solutions Inc.® brings specialized expertise in wastewater discharge, stormwater system maintenance, and regulatory documentation to keep your facility in full compliance with standards like the Clean Water Act of 1972, NPDES, and local permits. Our services help you avoid costly penalties and ensure your water systems operate sustainably, securely, and in line with all regulatory requirements.",
-        ],
-        image: img("water-stormwater"),
-      },
-    ],
-    cta: {
-      text: "Are you in need of our expertise to support the construction, inspection, and operation of a wide range of water systems for your facility? Contact us today!",
-      label: "Contact Us",
-    },
-    images: {
-      hero: img("water-hero"),
-      specialty: img("water-specialty"),
-      card: img("div-water-card"),
-      gallery: [img("water-pipe"), img("water-stormwater"), img("water-environment")],
-    },
-    highlights: ["CCTV pipeline inspection", "Hydro-jetting", "Clean Water Act / NPDES compliance"],
-  },
-  {
-    slug: "environmental-services",
-    icon: {
-      light: "/images/icons/environmental-white.png",
-      dark: "/images/icons/environmental-blue.png",
-    },
-    path: "/divisions/environmental-services",
-    title: "Environmental Services",
-    shortTitle: "Environmental Services",
-    metaTitle: "Environmental Remediation & Compliance | Right Angle Solutions",
-    metaDescription:
-      "Environmental solutions for wastewater management, stormwater systems, mitigation of biohazardous risks and sustainable practices.",
-    heroText:
-      "Helping facilities maintain full compliance with evolving regulations by providing expert solutions in wastewater management, stormwater systems, and sustainable practices. Our environmental services also include proactive measures to identify, manage, and mitigate biohazardous risks—ensuring the safety of your workforce, the integrity of your operations, and the protection of the environment.",
-    overview:
-      "Helping facilities maintain full compliance with evolving regulations by providing expert solutions in wastewater management, stormwater systems, and sustainable practices. Our environmental services also include proactive measures to identify, manage, and mitigate biohazardous risks—ensuring the safety of your workforce, the integrity of your operations, and the protection of the environment.",
-    specialty: [
-      "Right Angle Solutions, Inc.®’s Environmental Services provide comprehensive support for facilities managing complex regulatory requirements including state and federal regulations as it pertains to the management of, transportation and spill response mitigation for all types of materials.",
-      "Our team is equipped to handle both hazardous and non hazardous materials and wastes ensuring safe and compliant programs and processes that protect both personnel and the environment. From biohazard remediation and industrial waste disposal to wastewater system maintenance, RAS offers tailored solutions that keep facilities safe, efficient, and fully compliant with environmental standards. With expertise in sustainable practices and regulatory guidance, we help clients navigate the complexities of environmental management with confidence.",
-    ],
-    serviceGroups: [
-      {
-        title: "Environmental Services",
         items: [
-          "Clean Water Act NPDES (Stormwater)",
-          "Fats, Oils, Grease (FOG) Program",
-          "Industrial Wastewater Discharge",
-          "Site Surveys",
-          "Water Use, Reuse and Conservation",
-          "Emergency Response",
-          "Air Compliance Programs",
-          "Trauma Scene, Hoarding and Bio-Hazardous Response",
-          "Hazardous Material Spill Response and Mitigation",
-        ],
-      },
-    ],
-    sections: [
-      {
-        title: "Biohazard Remediation",
-        paragraphs: [
-          "RAS provides essential support for facilities managing hazardous biological materials, ensuring safe, compliant cleanup processes. These services include trauma and crime scene cleanup, hoarding and mold remediation. Through comprehensive site surveys, our team assesses the type and extent of the hazard and then work to plan and safely remediate the site while effectively communicating with you, leadership and regulatory agencies.",
-        ],
-        image: img("safety-environmental-team"),
-      },
-      {
-        title: "Wastewater Management",
-        paragraphs: [
-          "We provide dependable solutions to help facilities manage industrial wastewater discharge while maintaining compliance with Clean Water Act and NPDES (Stormwater) regulations. Our team conducts thorough site assessments to identify discharge sources and develop effective wastewater management strategies that align with environmental standards. We also support clients in optimizing water use, promoting reuse, and enhancing conservation efforts—reducing waste and advancing sustainable operations.",
+          "24/7/365 emergency response",
+          "Disaster recovery",
+          "Infrastructure failure response",
+          "Flood response & water / mold mitigation",
+          "Hazardous material spill response",
+          "FEMA incident management–trained staff",
         ],
         image: img("environment-crew"),
+        icon: Siren,
       },
-    ],
-    cta: {
-      text: "Let us provide tailored solutions to mitigate your environmental disposal needs. Schedule a call with our team today!",
-      label: "Schedule A Call",
-    },
-    images: {
-      hero: img("environmental-hero"),
-      specialty: img("environmental-specialty"),
-      card: img("div-environmental-card"),
-      gallery: [img("environment-crew"), img("coast-to-coast"), img("safety-environmental-team")],
-    },
-    highlights: [
-      "Hazardous & non-hazardous materials",
-      "Spill response & mitigation",
-      "Biohazard remediation",
-    ],
-  },
-  {
-    slug: "safety-rescue",
-    icon: { light: "/images/icons/safety-white.png", dark: "/images/icons/safety-blue.png" },
-    path: "/divisions/safety-rescue",
-    title: "Safety & Rescue",
-    shortTitle: "Safety & Rescue",
-    metaTitle: "Safety & Confined Space Rescue | Right Angle Solutions",
-    metaDescription:
-      "Confined space entry, technical and high-angle rescue, fall protection, facility audits, and safety training to keep your team compliant and safe.",
-    heroText:
-      "We proactively navigate ever-changing safety regulations, partnering with stakeholders to ensure compliance and drive practical, impactful changes that benefit your operation and bottom line.",
-    overview:
-      "We proactively navigate ever-changing safety regulations, partnering with stakeholders to ensure compliance while driving practical, impactful changes that benefit your operation and bottom line. Our Confined Space Rescue and Entry Supervisor services ensure that your team remains safe and compliant at all times when conducting high risk confined space entry projects",
-    specialty: [
-      "Right Angle Solutions Inc.® prioritizes safety and readiness in every aspect of our operations, offering specialized safety and rescue services to protect workers and facilities during high-risk projects. Our team is fully trained and equipped to handle confined space entry, technical rescues, and emergency response, ensuring that all tasks are conducted according to the highest safety standards. With expertise in non-entry, high-angle, and technical rescues, we support our clients in maintaining a secure work environment, giving them peace of mind and reliable support in even the most challenging conditions.",
-    ],
-    serviceGroups: [
       {
-        title: "Safety is a Priority",
-        items: [
-          "Facility Audits and Inspections",
-          "Fall Protection Systems and Implementation",
-          "Non-Permit Required Confined Space Entry (NPRCS)",
-          "General Training Programs",
-          "Confined Space Rescue (Non-Entry and High Angle/Technical)",
-        ],
-      },
-    ],
-    sections: [
-      {
-        title: "Confined Space Rescue",
+        id: "audits-fall-protection",
+        title: "Safety Audits & Fall Protection",
+        lines: ["Find the risk early.", "Close the gaps."],
         paragraphs: [
-          "Our Confined Space Rescue services are designed to provide fast, reliable support for workers in high-risk, restricted spaces such as tanks, silos, lift stations, and stormwater systems. Our team is trained to perform technical rescues in compliance with OSHA standards, ensuring that any incident within a confined space is handled with the utmost care and expertise. Equipped with specialized rescue equipment and experienced personnel, we’re prepared to respond quickly, minimizing risk and ensuring the safety of everyone involved. By offering on-site rescue support, RAS helps facilities maintain a secure work environment, providing peace of mind that expert help is immediately available when confined space challenges arise.",
+          "Facility audits and inspections identify hazards and compliance gaps before they become incidents. From fall protection systems to safety railings and platforms, we design and implement practical controls that protect your workforce every day.",
+        ],
+        items: [
+          "Facility audits & inspections",
+          "Fall protection systems & implementation",
+          "Safety railings, barriers & platforms",
+          "Regulatory compliance support",
+        ],
+        image: img("safety-specialty"),
+        icon: ListChecks,
+      },
+      {
+        id: "training",
+        title: "Training & Credentials",
+        lines: ["Qualified people.", "On every site."],
+        paragraphs: [
+          "Credentials matter on secure and high-consequence sites. RAS maintains a trained, credentialed workforce and delivers general safety training programs that build a culture where everyone goes home healthy and safe.",
+        ],
+        items: [
+          "OSHA 10 & OSHA 30",
+          "HAZWOPER 40",
+          "Confined space qualified",
+          "CPR / First Aid / AED",
+          "FEMA incident management training",
+          "TWIC credential holders",
         ],
         image: img("safety-rescue"),
+        icon: GraduationCap,
+      },
+    ],
+    approach: [
+      "We assess the site, the hazards, and the operation that has to keep running while work is performed.",
+      "Permits, entry plans, rescue standby, and credentialed crews are in place before work begins.",
+      "Trained teams work to OSHA standards with clear communication at every step.",
+      "Everyone goes home safe—and your operation keeps moving.",
+    ],
+    stats: [
+      { value: "24/7/365", label: "Response", caption: "Emergency capability", icon: Siren },
+      { value: "OSHA", label: "10 & 30", caption: "Trained crews", icon: ShieldCheck },
+      { value: "40-Hour", label: "HAZWOPER", caption: "Certified personnel", icon: Biohazard },
+      { value: "FEMA", label: "Incident Mgmt", caption: "Trained leadership", icon: BadgeCheck },
+    ],
+    faqs: [
+      {
+        question: "What safety certifications do RAS crews hold?",
+        answer:
+          "RAS crews are trained and certified in OSHA 10 and OSHA 30, HAZWOPER 40, confined space, CPR / First Aid / AED, and FEMA incident management, and our team includes TWIC credential holders for secure facilities.",
+      },
+      {
+        question: "Does RAS provide confined space rescue standby?",
+        answer:
+          "Yes. We provide permit-required and non-permit confined space entry supervision and rescue standby, including non-entry, high-angle, and technical rescue performed in compliance with OSHA standards.",
+      },
+      {
+        question: "What does RAS emergency response cover?",
+        answer:
+          "Our 24/7/365 emergency response covers disaster recovery and infrastructure failure response, including flood response, water and mold mitigation, and hazardous material spill response.",
       },
     ],
     cta: {
-      text: "Choose Right Angle Solutions Inc.® to be your partner in safety operations for your facility. Schedule a consultation with our team to learn more about our expertise in safety and compliance.",
+      title: "Make safety your advantage.",
+      text: "Schedule a safety assessment or put a credentialed rescue team on standby for your next high-risk entry.",
       label: "Schedule an Assessment",
     },
     images: {
-      hero: img("safety-hero"),
-      specialty: img("safety-specialty"),
+      hero: img("safety-environmental-team"),
+      feature: img("safety-hero"),
       card: img("div-safety-card"),
-      gallery: [img("safety-rescue"), img("div-safety-card"), img("safety-environmental-team")],
     },
+    icon: { light: "/images/pillars/safety-light.svg", dark: "/images/pillars/safety-dark.svg" },
     highlights: [
-      "OSHA-compliant technical rescue",
-      "Confined space entry supervision",
-      "High-angle & non-entry rescue",
+      "Confined space entry & rescue",
+      "24/7/365 emergency response",
+      "OSHA · HAZWOPER · FEMA",
     ],
   },
+
+  /* ---------------------------------------------------------- Services -- */
   {
-    slug: "fabrication-welding-and-erection",
-    icon: {
-      light: "/images/icons/fabrication-white.png",
-      dark: "/images/icons/fabrication-blue.png",
-    },
-    path: "/divisions/fabrication-welding-and-erection",
-    title: "Fabrication, Welding & Erection",
-    shortTitle: "Fabrication & Welding",
-    metaTitle: "Fabrication, Welding & Erection | Right Angle Solutions",
+    slug: "services",
+    path: "/divisions/services",
+    title: "Services",
+    shortTitle: "Services",
+    tagline: "Building. Maintaining. Executing.",
+    lines: ["Building. Maintaining.", "Executing."],
+    statement: ["Self-performed.", "Multi-trade.", "One team.", "One point of", "accountability."],
+    metaTitle: "Facility Support, O&M & Construction | Right Angle Solutions",
     metaDescription:
-      "Full-service metal welding, fabrication, and erection building services to repair metal structures and assets.",
+      "Facility support services, operations and maintenance, and commercial construction and renovation—self-performed by multi-trade crews for Fortune 50 and federal clients.",
     heroText:
-      "We offer reliable, precision-driven fabrication, welding, and erection services that scale from building and equipment erection to small scale prototyping, pipe fitting welding and beyond.",
+      "Facility support, operations and maintenance, and construction and renovation—self-performed by multi-trade crews and delivered through a single point of accountability.",
     overview:
-      "We offer full-service metal welding and fabrication services including building erection, prototyping, and general maintenance and repair of metal structures and assets. Various certified (AWS, ASME, API) and non-certified welding available as well as AWS CWI inspectors.",
-    specialty: [
-      "Right Angle Solutions Inc.® provides top-tier fabrication and welding services that embody our commitment to precision, safety, and adaptability. With expertise in custom metal fabrication, structural welding repairs and metal building erection. RAS offers both in-house and mobile services to better suit the needs of the project. Our team is uniquely suited to take on the most challenging of projects in the most challenging places!",
-    ],
-    serviceGroups: [
+      "Facility support services, operations and maintenance, and construction and renovation—self-performed by multi-trade crews.",
+    intro: {
+      title: "Facilities that perform—because one team owns the outcome.",
+      paragraphs: [
+        "For more than a decade RAS has supported facility operations at the Disneyland Resort, and our nationwide facility operations, maintenance, and construction programs for PepsiCo have generated more than $38 million in work. Clients like these stay because our crews keep critical facilities running while the business around them never stops.",
+        "We self-perform across the major building trades—plumbing, electrical, mechanical (HVAC), roofing, concrete, paving, doors, and dock equipment—and coordinate every specialty under one contract. That means fewer handoffs, faster response, and a single point of accountability for quality, schedule, and safety.",
+        "From preventive and reactive maintenance to design-build improvements and tenant improvements, every service is available on a planned or emergency basis, backed by 24/7/365 response.",
+      ],
+    },
+    capabilities: [
       {
-        title: "Fabrication & Welding Services",
+        id: "facility-support",
+        title: "Facility Support Services",
+        lines: ["O&M, repairs &", "sustainment support."],
+        paragraphs: [
+          "Comprehensive facility support that keeps buildings, campuses, and installations mission-ready: operations support, repairs, renovations, and sustainment—planned around your operation so work never becomes the disruption.",
+        ],
         items: [
-          "Custom metal fabrication",
-          "Structural steel, pipe and duct welding",
-          "On-site welding repairs",
-          "Underwater welding and repairs",
-          "Metal reinforcement and retrofitting",
-          "Assembly and erection of structural components",
-          "Safety railing, barrier, staircase, and platform construction & installation",
-          "CNC Plasma cutting",
-          "Metal building erection",
-          "Heavy equipment and machinery support fabrication",
+          "Facility operations support",
+          "Repairs & renovations",
+          "Sustainment programs",
+          "Multi-site facility programs",
+          "On-call facility staff",
+          "Planned or emergency service",
         ],
+        image: img("div-facility-card"),
+        icon: Building2,
+      },
+      {
+        id: "operations-maintenance",
+        title: "Operations & Maintenance",
+        lines: ["Preventive. Reactive.", "Reliable."],
+        paragraphs: [
+          "Customized preventive maintenance programs address plumbing, electrical, mechanical, and environmental needs before they become failures. When something breaks, reactive maintenance crews restore service fast—improving reliability across your portfolio.",
+        ],
+        items: [
+          "Preventive maintenance programs",
+          "Reactive & on-call maintenance",
+          "Facility reliability",
+          "Electrical troubleshooting & repair",
+          "Mechanical (HVAC) & plumbing",
+          "Fire / life safety systems",
+        ],
+        image: img("water-pipe"),
+        icon: Cog,
+      },
+      {
+        id: "construction-renovation",
+        title: "Construction & Renovation",
+        lines: ["Commercial. Institutional.", "Design-build."],
+        paragraphs: [
+          "Commercial and institutional construction, design-build delivery, and tenant improvements—from entitlement, engineering, and permitting through construction and closeout—with relentless attention to safety, schedule, and budget.",
+        ],
+        items: [
+          "Commercial & institutional construction",
+          "Design-build delivery",
+          "Tenant improvements",
+          "Construction management",
+          "Engineering coordination (structural, MEP, civil)",
+          "Work in occupied, active facilities",
+        ],
+        image: img("warehouse-construction"),
+        icon: Construction,
+      },
+      {
+        id: "multi-trade",
+        title: "Multi-Trade Self-Performance",
+        lines: ["Every major trade.", "One contract."],
+        paragraphs: [
+          "Self-performing crews across the trades your facilities depend on—coordinated by one team, so scope gaps and finger-pointing disappear.",
+        ],
+        items: [
+          "Roofing & millwork",
+          "Concrete & masonry",
+          "Asphalt, parking lots & ADA",
+          "Dock equipment, doors & windows",
+          "Drywall, paint, fencing & gates",
+          "Civil: earthwork, grading & excavation",
+        ],
+        image: img("facility-maintenance-8"),
+        icon: Wrench,
       },
     ],
-    sections: [
+    approach: [
+      "We learn how your facility operates, what it can’t afford to lose, and where it’s underperforming.",
+      "One contract, one schedule, and self-performing crews eliminate handoffs and scope gaps.",
+      "Uniformed, trained technicians execute to manufacturer and industry standards.",
+      "Reliable facilities, transparent reporting, and work done right the first time.",
+    ],
+    stats: [
       {
-        title: "Fabrication Services",
-        paragraphs: [
-          "We provide custom metalwork solutions designed to meet your unique structural and operational building needs. From creating specialized parts to reinforcing critical infrastructure, our team delivers high-quality, durable fabrication that can stand the test of time. We use top-grade materials and precise engineering to ensure each project meets stringent safety and performance standards, reducing long-term maintenance costs. With quick turnaround times and a commitment to excellence, our fabrication services offer reliable support for both planned projects and unexpected needs.",
-        ],
-        image: img("div-fabrication-card"),
+        value: "$38M+",
+        label: "PepsiCo",
+        caption: "Nationwide program revenue",
+        icon: CircleDollarSign,
       },
       {
-        title: "Welding Services",
-        paragraphs: [
-          "We offer specialized, high-precision welding to support the structural integrity and functionality of critical facility components. Our skilled welders handle a wide range of projects, from minor repairs to complex installations, ensuring each weld meets rigorous safety and quality standards. We work with various materials and configurations to provide durable, reliable welding solutions that reduce the risk of future breakdowns and costly repairs. With a focus on safety and responsiveness, our team is equipped to address both scheduled maintenance and urgent welding needs, helping facilities run smoothly and efficiently.",
-        ],
-        image: img("fabrication-detail"),
+        value: "13+",
+        label: "Years",
+        caption: "Supporting the Disneyland Resort",
+        icon: CalendarDays,
+      },
+      { value: "Fortune 50", label: "", caption: "Trusted by industry leaders", icon: UsersRound },
+      { value: "24/7/365", label: "Service", caption: "Planned or emergency", icon: Clock3 },
+    ],
+    faqs: [
+      {
+        question: "Which trades does RAS self-perform?",
+        answer:
+          "RAS self-performs plumbing, electrical, mechanical (HVAC), fire / life safety, roofing and millwork, concrete and masonry, asphalt and parking lots, dock equipment, doors and windows, drywall and paint, fencing and gates, and civil work—coordinated under one contract.",
       },
       {
-        title: "Erection Services",
-        paragraphs: [
-          "Our erection services focus on safely and efficiently assembling and installing structural components to meet the specific needs of any facility project. Our team manages every phase of the erection process, from planning and material handling to precise assembly, ensuring that each structure is built to last and complies with all safety regulations. We understand the importance of timely and secure installations in minimizing disruption, which is why we prioritize streamlined processes and detailed oversight on every project. With our experience and commitment to quality, RAS provides dependable erection services that enhance structural stability and help facilities operate with confidence.",
-        ],
-        image: img("construction-tall"),
+        question: "Does RAS deliver design-build and tenant improvement projects?",
+        answer:
+          "Yes. RAS delivers commercial and institutional construction, design-build facility improvements, tenant improvements, and construction management—including for General Dynamics Aerospace.",
+      },
+      {
+        question: "Can RAS support facilities across multiple sites?",
+        answer:
+          "Yes. RAS runs nationwide multi-site facility operations, maintenance, and construction programs, including programs for PepsiCo that have generated more than $38 million in work.",
       },
     ],
     cta: {
-      text: "Ensure the safety and integrity of your fabrication, welding and erection projects, partner with Right Angle Solutions Inc.®. Fill out our contact form to discuss your next project with us!",
-      label: "Contact Us",
+      title: "One partner for your facilities.",
+      text: "Consolidate maintenance, repairs, and construction under one accountable team. Let’s talk about your portfolio.",
+      label: "Schedule a Consultation",
+    },
+    images: {
+      hero: img("facility-hero"),
+      feature: img("facility-maintenance-6"),
+      card: img("div-facility-card"),
+    },
+    icon: {
+      light: "/images/pillars/services-light.svg",
+      dark: "/images/pillars/services-dark.svg",
+    },
+    highlights: [
+      "Facility support & O&M",
+      "Construction & renovation",
+      "Multi-trade self-performance",
+    ],
+  },
+
+  /* --------------------------------------------------------- Specialty -- */
+  {
+    slug: "specialty",
+    path: "/divisions/specialty",
+    title: "Specialty",
+    shortTitle: "Specialty",
+    tagline: "When ordinary construction isn’t enough.",
+    lines: ["When ordinary", "construction isn’t enough."],
+    statement: ["Complex sites.", "Live operations.", "Precision", "execution."],
+    metaTitle: "Specialty, Civil & Design-Build | Right Angle Solutions",
+    metaDescription:
+      "Civil and utility infrastructure, design-build projects, live-venue construction, and certified welding and fabrication for work ordinary contractors can’t deliver.",
+    heroText:
+      "Civil and utility infrastructure, design-build projects, live-venue work, and certified welding and fabrication—for projects that demand more than an ordinary contractor.",
+    overview:
+      "Civil and utility infrastructure, design-build and special projects, live-venue construction, and certified welding and fabrication.",
+    intro: {
+      title: "Built for the projects others pass on.",
+      paragraphs: [
+        "Some work happens where timelines are compressed, information is incomplete, and the operation can’t stop. For more than 13 years RAS has delivered infrastructure management, water systems, and special projects at the Disneyland Resort—a program valued at more than $22.6 million—where every task is planned around millions of guests.",
+        "We bring the same discipline to civil and utility infrastructure, design-build facility improvements for aerospace clients like General Dynamics, and certified welding and fabrication. Certified (AWS, ASME, API) welding, AWS CWI inspection, and in-house and mobile fabrication let us solve problems in place.",
+        "Every specialty project is assessed from a mission perspective: operational impact, stakeholders, safety, schedule, regulatory obligations, and long-term consequences—before the first shovel goes in the ground.",
+      ],
+    },
+    capabilities: [
+      {
+        id: "civil-utility",
+        title: "Civil & Utility Infrastructure",
+        lines: ["Site work, utilities,", "earthwork & grading."],
+        paragraphs: [
+          "Site work, utility systems, underground utilities, earthwork, and grading that prepare and protect the ground your operation stands on—delivered with the equipment and crews to self-perform.",
+        ],
+        items: [
+          "Site work & site preparation",
+          "Utility systems",
+          "Underground utilities",
+          "Earthwork, grading & excavation",
+          "Paving, streets & parking",
+          "Heavy & civil construction",
+        ],
+        image: img("facility-maintenance-7"),
+        icon: Shovel,
+      },
+      {
+        id: "design-build",
+        title: "Design-Build & Special Projects",
+        lines: ["One team from", "design to delivery."],
+        paragraphs: [
+          "Design-build facility improvements, tenant improvements, and construction management for complex, high-consequence facilities—one contract that carries a project from concept and engineering through construction.",
+        ],
+        items: [
+          "Design-build facility improvements",
+          "Construction management",
+          "Special projects in active facilities",
+          "Phased work around live operations",
+          "Aerospace & industrial environments",
+        ],
+        image: img("facility-specialty"),
+        icon: DraftingCompass,
+      },
+      {
+        id: "live-venues",
+        title: "Live Venues & Attractions",
+        lines: ["Guest-facing work.", "Zero disruption."],
+        paragraphs: [
+          "Theme parks, attractions, and novel venues need a partner who understands that the guest experience comes first. We deliver facility operations, infrastructure management, water systems, and special projects planned around guests, shows, and operating hours.",
+        ],
+        items: [
+          "Facility operations & infrastructure management",
+          "Attraction & venue construction and renovation",
+          "Water features & water systems",
+          "Emergency response for live venues",
+          "Work scheduled around guests",
+        ],
+        image: "/images/projects/disneyland-resort.jpg",
+        icon: FerrisWheel,
+      },
+      {
+        id: "welding-fabrication",
+        title: "Certified Welding & Fabrication",
+        lines: ["AWS · ASME · API", "certified welding."],
+        paragraphs: [
+          "Custom fabrication, structural, pipe, and duct welding, and structural erection—certified (AWS, ASME, API) and non-certified, with AWS CWI inspectors, in-house and mobile capability, and underwater welding and repairs.",
+        ],
+        items: [
+          "AWS, ASME & API certified welding",
+          "AWS CWI inspection",
+          "Custom & structural fabrication",
+          "Structural steel & metal building erection",
+          "Underwater welding & repairs",
+          "In-house & mobile capability",
+        ],
+        image: img("fabrication-specialty"),
+        icon: Flame,
+      },
+    ],
+    approach: [
+      "We evaluate operational impacts, stakeholders, constraints, and the root cause behind the request.",
+      "Engineering, permitting, sequencing, and logistics are solved before crews mobilize.",
+      "Specialized crews and certified tradespeople deliver in live, high-consequence settings.",
+      "Durable, lasting solutions—not temporary fixes.",
+    ],
+    stats: [
+      { value: "$22.6M+", label: "Program", caption: "Disneyland Resort", icon: CircleDollarSign },
+      { value: "13+", label: "Years", caption: "Of live-venue support", icon: CalendarDays },
+      { value: "AWS · ASME", label: "· API", caption: "Certified welding", icon: Flame },
+      {
+        value: "Design-Build",
+        label: "",
+        caption: "Single-source delivery",
+        icon: DraftingCompass,
+      },
+    ],
+    faqs: [
+      {
+        question: "What makes Specialty different from general construction?",
+        answer:
+          "Specialty projects happen in live, high-consequence environments—theme parks, aerospace facilities, utility systems—where operations continue during the work. RAS plans these projects around operational impacts, stakeholders, safety, and schedule, and self-performs civil, design-build, and certified welding scopes.",
+      },
+      {
+        question: "Does RAS provide certified welding?",
+        answer:
+          "Yes. RAS provides certified (AWS, ASME, API) and non-certified welding, AWS CWI inspection, custom and structural fabrication, and underwater welding and repairs, with in-house and mobile capability.",
+      },
+      {
+        question: "What civil and utility work does RAS perform?",
+        answer:
+          "RAS performs site work, utility systems, underground utilities, earthwork, and grading, and is registered under NAICS 237990 (Other Heavy & Civil Engineering Construction) and 237310 (Highway, Street & Bridge Construction).",
+      },
+    ],
+    cta: {
+      title: "Bring us the hard one.",
+      text: "Have a project ordinary construction can’t handle? Tell us about the site, the constraints, and the mission.",
+      label: "Discuss Your Project",
     },
     images: {
       hero: img("fabrication-hero"),
-      specialty: img("fabrication-specialty"),
+      feature: img("facility-maintenance-6"),
       card: img("div-fabrication-card"),
-      gallery: [img("fabrication-detail"), img("div-fabrication-card"), img("construction-tall")],
+    },
+    icon: {
+      light: "/images/pillars/specialty-light.svg",
+      dark: "/images/pillars/specialty-dark.svg",
     },
     highlights: [
-      "AWS, ASME & API certified welding",
-      "AWS CWI inspectors",
-      "In-house & mobile services",
+      "Civil & utility infrastructure",
+      "Design-build & live venues",
+      "Certified welding & fabrication",
     ],
   },
+
+  /* --------------------------------------------------------- Strategic -- */
   {
-    slug: "amusement-park-novel-venue-services",
-    icon: { light: "/images/icons/amusement-white.png", dark: "/images/icons/amusement-blue.png" },
-    path: "/divisions/amusement-park-novel-venue-services",
-    title: "Amusement Park & Novel Venue Services",
-    shortTitle: "Amusement & Novel Venues",
-    metaTitle: "Amusement Park & Venue Services | Right Angle Solutions",
+    slug: "strategic",
+    path: "/divisions/strategic",
+    title: "Strategic",
+    shortTitle: "Strategic",
+    tagline: "Planning for continuity. Designing for resilience.",
+    lines: ["Planning for continuity.", "Designing for resilience."],
+    statement: ["Plan.", "Coordinate.", "Control.", "Deliver."],
+    metaTitle: "Program Management & Planning | Right Angle Solutions",
     metaDescription:
-      "Tailored maintenance, construction, and facility upgrades for amusement parks and venues—safe, attractive, functional spaces for guests and staff.",
+      "Program and project management, master planning and asset inventory, lifecycle and capital planning, and federal-ready compliance for multi-site operations.",
     heroText:
-      "Tailored maintenance, construction, and facility upgrades for amusement parks, ensuring safe, attractive, and functional spaces for guests and staff.",
+      "Program and project management, master planning, and lifecycle and capital strategy that turn complex, multi-site requirements into controlled schedules and budgets.",
     overview:
-      "We provide a tailored suite of services designed specifically to meet the unique and challenging requirements of customer centric amusement parks and venues, focused on mitigating the impact of projects and maintenance on your guests’ experience. With a 35-year track record in this capacity, RAS remains the clear choice as a long-term partner.",
-    specialty: [
-      "Your park or venue is unique—and the programs and team that support it should be, too. Don’t settle for mediocrity when it comes to the level of service your facility deserves and your guests expect.",
-      "Right Angle Solutions Inc.® (RAS) provides comprehensive services tailored specifically to the distinct needs of amusement parks and specialty venues. From large-scale facility refreshes and improvement projects to specialized trade work, RAS ensures that buildings and guest areas are safe, updated, compliant, and aligned with your venue’s standards. With a strong focus on safety, functionality, and visual appeal, we deliver reliable solutions that enhance the guest experience and help your operations run smoothly.",
-    ],
-    serviceGroups: [
+      "Program and project management, master planning and asset inventory, and lifecycle and capital planning for multi-site operations.",
+    intro: {
+      title: "Resilience is planned—not improvised.",
+      paragraphs: [
+        "Large programs fail in the gaps: between sites, between stakeholders, between the budget and the field. RAS closes those gaps with program and project management built on multi-site experience—coordinating stakeholders and controlling schedule and budget from planning through closeout.",
+        "Our record includes the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton (asset inventory, master planning, and design), a $7.2 million design-build EV charging program across multiple Frito-Lay manufacturing sites, and nationwide multi-site programs for PepsiCo. Together our client programs total more than $68 million.",
+        "Because we also execute the work, our plans are grounded in what it really takes in the field—lifecycle and predictive failure analysis, capital investment strategy, and clear, executive-level reporting that keeps leadership informed.",
+      ],
+    },
+    capabilities: [
       {
-        title: "Our Services",
-        items: [
-          "Overall facility maintenance programs and execution",
-          "Water attraction maintenance, safety and operations",
-          "Facility and attraction construction, renovation and maintenance",
-          "Parking lot engineering, construction and maintenance",
-          "Environmental program formatting, planning and execution",
+        id: "program-management",
+        title: "Program & Project Management",
+        lines: ["Multi-site programs.", "Schedule & budget control."],
+        paragraphs: [
+          "One accountable team to plan, coordinate, and control multi-site programs—aligning stakeholders, sequencing work across locations, and holding schedule and budget from kickoff to closeout.",
         ],
+        items: [
+          "Multi-site program management",
+          "Stakeholder coordination",
+          "Schedule & budget control",
+          "Construction management",
+          "Executive-level reporting",
+        ],
+        image: img("facility-specialty"),
+        icon: ClipboardList,
+      },
+      {
+        id: "master-planning",
+        title: "Master Planning & Asset Inventory",
+        lines: ["Know what you have.", "Plan what’s next."],
+        paragraphs: [
+          "Asset inventory, site surveys, master planning, and design that give installations and campuses a clear picture of their infrastructure—and a roadmap for investing in it.",
+        ],
+        items: [
+          "Asset inventory",
+          "Site surveys & condition assessment",
+          "Master planning & design",
+          "Infrastructure program planning",
+        ],
+        image: img("water-stormwater"),
+        icon: MapIcon,
+      },
+      {
+        id: "lifecycle-capital",
+        title: "Lifecycle & Capital Planning",
+        lines: ["Invest before", "failures happen."],
+        paragraphs: [
+          "Lifecycle and predictive failure analysis inform capital investment strategies, expense reduction, and financial planning and forecasting—so you fund what matters before it becomes an emergency.",
+        ],
+        items: [
+          "Life cycle analysis",
+          "Predictive failure analysis",
+          "Capital investment strategies",
+          "Financial planning & forecasting",
+          "Expense spend reduction",
+          "Preventive maintenance planning",
+        ],
+        image: img("water-specialty"),
+        icon: ChartLine,
+      },
+      {
+        id: "federal-readiness",
+        title: "Federal Contracting Readiness",
+        lines: ["Registered, compliant,", "ready to engage."],
+        paragraphs: [
+          "RAS maintains the registrations federal programs require—so contracting officers and prime contractors can engage us without delay.",
+        ],
+        items: [
+          "Active SAM registration",
+          "PIEE & SPRS registered",
+          "NIST 800-171 compliance planning",
+          "CMMC Level 1",
+          "UEI TZGZZKMX8T44 · CAGE 6BTA7",
+          "NMSDC certified MBE",
+        ],
+        image: "/images/market-federal.webp",
+        icon: Landmark,
       },
     ],
-    sections: [],
+    approach: [
+      "We define the mission, the stakeholders, the constraints, and what success looks like at every site.",
+      "Clear scopes, sequencing, and controls remove ambiguity before it becomes cost.",
+      "Disciplined coordination keeps every site, trade, and stakeholder aligned.",
+      "Programs delivered on schedule and on budget—with the data to prove it.",
+    ],
+    stats: [
+      {
+        value: "$68M+",
+        label: "Combined",
+        caption: "Client program value",
+        icon: CircleDollarSign,
+      },
+      { value: "$7.2M", label: "Program", caption: "Frito-Lay EV charging", icon: ChartLine },
+      { value: "Multi-site", label: "", caption: "Nationwide programs", icon: MapPinned },
+      { value: "CMMC", label: "Level 1", caption: "NIST 800-171 planning", icon: ShieldCheck },
+    ],
+    faqs: [
+      {
+        question: "What does RAS program management include?",
+        answer:
+          "RAS program and project management covers multi-site programs, stakeholder coordination, and schedule and budget control, supported by construction management and executive-level reporting.",
+      },
+      {
+        question: "Has RAS supported federal planning programs?",
+        answer:
+          "Yes. RAS delivered the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton, including asset inventory, master planning, and design.",
+      },
+      {
+        question: "Is RAS registered for federal contracting?",
+        answer:
+          "Yes. RAS has an active SAM registration (UEI TZGZZKMX8T44, CAGE 6BTA7), is PIEE and SPRS registered, is CMMC Level 1, maintains NIST 800-171 compliance planning, and is an NMSDC-certified Minority Business Enterprise.",
+      },
+    ],
     cta: {
-      text: "Ready to elevate your park or venue? Contact us today to discuss how Right Angle Solutions Inc.® can support your next project or on-going maintenance needs.",
-      label: "Contact Us",
+      title: "Plan for what’s next.",
+      text: "Build a program designed for continuity—across every site, stakeholder, and budget cycle.",
+      label: "Schedule a Planning Session",
     },
     images: {
-      hero: img("about-banner"),
-      specialty: img("amusement-specialty"),
-      card: img("div-amusement-card"),
-      gallery: [img("amusement-specialty"), img("about-banner"), img("facility-maintenance-8")],
+      hero: img("why-hero"),
+      feature: "/images/hero-site-lead.jpg",
+      card: img("facility-specialty"),
     },
-    highlights: ["35-year track record", "Guest-first scheduling", "Water attractions & parking"],
+    icon: {
+      light: "/images/pillars/strategic-light.svg",
+      dark: "/images/pillars/strategic-dark.svg",
+    },
+    highlights: [
+      "Program & project management",
+      "Master planning & asset inventory",
+      "Lifecycle & capital planning",
+    ],
+  },
+
+  /* ----------------------------------------------------------- Support -- */
+  {
+    slug: "support",
+    path: "/divisions/support",
+    title: "Support",
+    shortTitle: "Support",
+    tagline: "Specialized people. Deployed where they’re needed.",
+    lines: ["Specialized people.", "Deployed where they’re needed."],
+    statement: ["The right people.", "The right place.", "Right now."],
+    metaTitle: "Workforce & OCONUS Support | Right Angle Solutions",
+    metaDescription:
+      "Rapid mobilization of labor, equipment and resources; expeditionary and OCONUS support; and skilled, credentialed personnel deployed nationwide, 24/7/365.",
+    heroText:
+      "Rapid mobilization of labor, equipment, and resources—skilled, credentialed people deployed nationwide and abroad, wherever the mission needs them.",
+    overview:
+      "Rapid mobilization, expeditionary and OCONUS support, and skilled, credentialed personnel deployed nationwide.",
+    intro: {
+      title: "The right people make everything possible.",
+      paragraphs: [
+        "RAS is structured to rapidly assess complex challenges, mobilize resources, and execute in active operational environments. When a client needs labor, equipment, and expertise on site—across the country or outside the continental United States—we deploy a team that arrives ready to work.",
+        "Our people are uniformed, trained, and credentialed: multi-trade technicians, certified welders and inspectors, confined space specialists, and TWIC credential holders, backed by OSHA 10/30 and HAZWOPER 40 training. That’s how we’ve supported the Disneyland Resort for more than 13 years and nationwide programs for PepsiCo.",
+        "Remote, contingency, and expeditionary requirements are part of our capability, too—with a single point of accountability from mobilization to demobilization.",
+      ],
+    },
+    capabilities: [
+      {
+        id: "rapid-mobilization",
+        title: "Rapid Mobilization",
+        lines: ["Labor, equipment", "& resources—fast."],
+        paragraphs: [
+          "When timelines are compressed, we mobilize labor, equipment, and resources quickly and coordinate them under one team—so work starts sooner and stays on track.",
+        ],
+        items: [
+          "Labor mobilization",
+          "Equipment & resource deployment",
+          "Compressed-timeline starts",
+          "24/7/365 availability",
+          "Single point of accountability",
+        ],
+        image: img("environment-crew"),
+        icon: Truck,
+      },
+      {
+        id: "oconus",
+        title: "Expeditionary & OCONUS Support",
+        lines: ["Remote. Contingency.", "International."],
+        paragraphs: [
+          "Remote, contingency, expeditionary, and international support for missions that extend beyond the continental United States—planned, staffed, and executed with the same discipline we bring at home.",
+        ],
+        items: [
+          "Remote site support",
+          "Contingency operations support",
+          "Expeditionary support",
+          "International (OCONUS) deployment",
+          "Nationwide deployment capability",
+        ],
+        image: img("coast-to-coast"),
+        icon: Earth,
+      },
+      {
+        id: "workforce",
+        title: "Skilled & Credentialed Workforce",
+        lines: ["Trained. Uniformed.", "Credentialed."],
+        paragraphs: [
+          "Professional, uniformed, trained team members across the trades and specialties your operation depends on—with the credentials secure and high-consequence sites require.",
+        ],
+        items: [
+          "Multi-trade technicians",
+          "Certified welders & CWI inspectors",
+          "Confined space entry supervisors",
+          "TWIC credential holders",
+          "OSHA 10/30 & HAZWOPER 40 trained",
+        ],
+        image: img("safety-environmental-team"),
+        icon: HardHat,
+      },
+      {
+        id: "operations-support",
+        title: "Installation & Operations Support",
+        lines: ["Keeping operations", "running every day."],
+        paragraphs: [
+          "Day-to-day support for installations, campuses, and facilities—on-call staff and support services that keep operations running while your team focuses on the mission.",
+        ],
+        items: [
+          "Installation operations support",
+          "On-call facility staff",
+          "Facility support services",
+          "Emergency response crews",
+        ],
+        image: img("water-environment"),
+        icon: UsersRound,
+      },
+    ],
+    approach: [
+      "We confirm the mission, the location, the timeline, and the people and credentials it requires.",
+      "Labor, equipment, logistics, and access are arranged before boots hit the ground.",
+      "Trained, uniformed teams arrive ready to work under one point of accountability.",
+      "Mission support that scales up—or down—as your needs change.",
+    ],
+    stats: [
+      { value: "Nationwide", label: "", caption: "Deployment capability", icon: MapPinned },
+      { value: "OCONUS", label: "", caption: "Expeditionary support", icon: Earth },
+      { value: "24/7/365", label: "Mobilization", caption: "Response capability", icon: Clock3 },
+      { value: "TWIC", label: "", caption: "Credential holders", icon: BadgeCheck },
+    ],
+    faqs: [
+      {
+        question: "Can RAS support work outside the United States?",
+        answer:
+          "Yes. RAS provides expeditionary and OCONUS support—remote, contingency, expeditionary, and international—alongside nationwide deployment capability.",
+      },
+      {
+        question: "How quickly can RAS mobilize?",
+        answer:
+          "RAS is structured for rapid mobilization of labor, equipment, and resources, with 24/7/365 response capability for emergencies.",
+      },
+      {
+        question: "What kinds of personnel does RAS deploy?",
+        answer:
+          "RAS deploys multi-trade technicians, certified welders and CWI inspectors, confined space entry supervisors and rescue teams, TWIC credential holders, and on-call facility staff—trained in OSHA 10/30 and HAZWOPER 40.",
+      },
+    ],
+    cta: {
+      title: "Need people on site?",
+      text: "Tell us where, when, and what the mission requires—we’ll mobilize the right team.",
+      label: "Request Personnel",
+    },
+    images: {
+      hero: img("about-environment"),
+      feature: img("coast-to-coast"),
+      card: img("safety-environmental-team"),
+    },
+    icon: { light: "/images/pillars/support-light.svg", dark: "/images/pillars/support-dark.svg" },
+    highlights: ["Rapid mobilization", "Expeditionary & OCONUS support", "Credentialed workforce"],
+  },
+
+  /* ------------------------------------------------------ Sustainables -- */
+  {
+    slug: "sustainables",
+    path: "/divisions/sustainables",
+    title: "Sustainables",
+    shortTitle: "Sustainables",
+    tagline: "Critical resources. Resilient infrastructure.",
+    lines: ["Critical resources.", "Resilient infrastructure."],
+    statement: ["Protect resources.", "Strengthen", "infrastructure.", "Build what lasts."],
+    metaTitle: "Stormwater & Environmental Services | Right Angle Solutions",
+    metaDescription:
+      "Stormwater and water systems, EV charging infrastructure, remediation and waste management, and environmental compliance from an EPA-registered contractor.",
+    heroText:
+      "Stormwater and water systems, EV charging infrastructure, remediation, and environmental compliance that protect critical resources and build resilient infrastructure.",
+    overview:
+      "Stormwater and water systems, EV charging infrastructure, remediation and waste management, and environmental compliance.",
+    intro: {
+      title: "Protecting the resources every operation depends on.",
+      paragraphs: [
+        "Water, energy, and environmental systems are the quiet backbone of every facility. RAS designs, builds, maintains, and restores them—from the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton to water systems at the Disneyland Resort and a $7.2 million design-build EV charging program across multiple Frito-Lay manufacturing sites.",
+        "Our teams handle drainage, stormwater management, pump stations, and pipelines, using CCTV pipeline inspection and hydro-jetting to find problems before they become failures. As an EPA-registered contractor (EPA ID CAR000276337) with 40-hour HAZWOPER-certified personnel, we also deliver remediation and waste management services.",
+        "We help facilities stay compliant with the Clean Water Act, NPDES, and local permits while advancing water conservation, reuse, and cleaner energy—resilient infrastructure built to last.",
+      ],
+    },
+    capabilities: [
+      {
+        id: "stormwater-water",
+        title: "Stormwater & Water Systems",
+        lines: ["Drainage, pump stations", "& pipelines."],
+        paragraphs: [
+          "Drainage, stormwater management, pump stations, and pipelines—inspected with CCTV, cleaned with hydro-jetting, and repaired with pipe fitting, welding, epoxy coatings, and slip lining (CIPP).",
+        ],
+        items: [
+          "Drainage & stormwater management",
+          "Pump & lift stations",
+          "Pipelines: inspection & repair",
+          "CCTV pipeline inspection & hydro-jetting",
+          "Epoxy coatings & slip lining (CIPP)",
+          "Water & sewer line construction",
+        ],
+        image: img("water-stormwater"),
+        icon: Droplets,
+      },
+      {
+        id: "ev-energy",
+        title: "EV Charging Infrastructure",
+        lines: ["Design-build charging", "across multiple sites."],
+        paragraphs: [
+          "Design-build EV charging infrastructure delivered as a coordinated program across multiple manufacturing sites—planning, civil and electrical work, and installation under one accountable partner.",
+        ],
+        items: [
+          "Design-build EV charging programs",
+          "Multi-site deployment",
+          "Site, civil & electrical work",
+          "Program & schedule management",
+        ],
+        image: "/images/projects/ev-charging.jpg",
+        icon: EvCharger,
+      },
+      {
+        id: "remediation",
+        title: "Remediation & Waste Management",
+        lines: ["Safe cleanup.", "Clear communication."],
+        paragraphs: [
+          "Remediation and waste management by HAZWOPER-certified teams—assessing, planning, and safely remediating while communicating clearly with you, your leadership, and regulators.",
+        ],
+        items: [
+          "Remediation services",
+          "Hazardous & non-hazardous waste management",
+          "Hazardous material spill response",
+          "Biohazard & trauma scene response",
+          "Water & mold mitigation",
+        ],
+        image: img("environmental-specialty"),
+        icon: Biohazard,
+      },
+      {
+        id: "compliance-conservation",
+        title: "Compliance & Conservation",
+        lines: ["Stay compliant.", "Use less. Reuse more."],
+        paragraphs: [
+          "Environmental programs that keep facilities in compliance with the Clean Water Act, NPDES, and local permits—while optimizing water use, promoting reuse, and enhancing conservation.",
+        ],
+        items: [
+          "Clean Water Act / NPDES stormwater (SWPPP)",
+          "Fats, oil & grease (FOG) compliance",
+          "Industrial wastewater discharge",
+          "Water use, reuse & conservation",
+          "Air compliance programs",
+        ],
+        image: img("water-specialty"),
+        icon: Leaf,
+      },
+    ],
+    approach: [
+      "We assess the system, the regulatory requirements, and the resources at stake.",
+      "Inspection data, permits, and sequencing are in hand before work starts.",
+      "Certified crews and advanced inspection technology deliver durable repairs.",
+      "Compliant, resilient systems—and resources protected for the long term.",
+    ],
+    stats: [
+      { value: "$7.2M", label: "Program", caption: "Frito-Lay EV charging", icon: EvCharger },
+      { value: "USMC", label: "", caption: "Camp Pendleton stormwater", icon: Droplets },
+      { value: "EPA", label: "Registered", caption: "CAR000276337", icon: Leaf },
+      { value: "40-Hour", label: "HAZWOPER", caption: "Certified personnel", icon: Biohazard },
+    ],
+    faqs: [
+      {
+        question: "What stormwater and water system work does RAS perform?",
+        answer:
+          "RAS handles drainage, stormwater management, pump and lift stations, and pipelines—including CCTV pipeline inspection, hydro-jetting, and pipe repair with epoxy coatings and slip lining (CIPP). RAS delivered the U.S. Marine Corps stormwater infrastructure program at Camp Pendleton.",
+      },
+      {
+        question: "Does RAS build EV charging infrastructure?",
+        answer:
+          "Yes. RAS delivered a $7.2 million design-build EV charging infrastructure program across multiple Frito-Lay manufacturing sites.",
+      },
+      {
+        question: "Is RAS registered for environmental work?",
+        answer:
+          "Yes. RAS holds EPA ID CAR000276337, its personnel are HAZWOPER 40 certified, and it is registered under NAICS 562910 (Remediation Services) and 562998 (All Other Miscellaneous Waste Management Services).",
+      },
+    ],
+    cta: {
+      title: "Protect what matters most.",
+      text: "Keep your water, energy, and environmental systems compliant and resilient. Let’s talk about your site.",
+      label: "Schedule a Call",
+    },
+    images: {
+      hero: img("water-hero"),
+      feature: img("environmental-specialty"),
+      card: img("div-water-card"),
+    },
+    icon: {
+      light: "/images/pillars/sustainables-light.svg",
+      dark: "/images/pillars/sustainables-dark.svg",
+    },
+    highlights: [
+      "Stormwater & water systems",
+      "EV charging infrastructure",
+      "Remediation & compliance",
+    ],
   },
 ];
+
+/** Every capability item a division lists, flattened. */
+export const divisionItems = (division: Division) =>
+  division.capabilities.flatMap((capability) => capability.items);
 
 export const divisionBySlug = Object.fromEntries(
   divisions.map((division) => [division.slug, division]),
@@ -553,23 +1077,45 @@ export const searchItems: { title: string; description: string; path: SitePath }
   { title: "Home", description: "People. Solutions. A stronger tomorrow.", path: "/" },
   {
     title: "Who We Are",
-    description: "Our mission, 15-year legacy, values, leadership, and community.",
+    description: "Who we are, our values, leadership, and community.",
     path: "/about-us",
   },
   {
     title: "Why Choose Us",
-    description: "Coast to coast services, safety, registrations, industries, and testimonials.",
+    description:
+      "Why federal and commercial clients choose RAS: safety, certifications, coverage, and testimonials.",
     path: "/why-choose-us",
   },
   {
-    title: "Divisions Overview",
-    description: "All six specialized RAS divisions.",
+    title: "Divisions",
+    description: "Six divisions. One accountable partner.",
     path: "/divisions",
   },
   ...divisions.map((division) => ({
     title: division.title,
-    description: division.heroText,
+    description: `${division.tagline} ${division.overview}`,
     path: division.path as SitePath,
+  })),
+  {
+    title: "Capabilities",
+    description:
+      "Core capabilities, past performance, NAICS codes, certifications, UEI and CAGE code — the RAS capability statement.",
+    path: "/capabilities",
+  },
+  ...capabilities.map((capability) => ({
+    title: capability.title,
+    description: `Core capability: ${capability.summary}. ${capability.heroText}`,
+    path: capability.path as SitePath,
+  })),
+  {
+    title: "Markets",
+    description: "Commercial & industrial, federal & defense, infrastructure, and sustainability.",
+    path: "/markets",
+  },
+  ...markets.map((market) => ({
+    title: market.title,
+    description: `${market.tagline} ${market.description}`,
+    path: market.path as SitePath,
   })),
   {
     title: "Contact",

@@ -16,6 +16,7 @@ import {
   divisions,
   registrations,
 } from "@/data/site";
+import { CAPABILITY_STATEMENT_URL, companyInfo, coreCapabilities } from "@/data/company";
 
 const linkClass =
   "group inline-flex items-center gap-2 text-[0.95rem] text-muted-foreground transition-colors hover:text-brand";
@@ -27,7 +28,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border bg-card text-foreground">
-      <div className="site-container grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10 lg:py-16">
+      <div className="site-container grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.1fr_1.1fr_1.1fr] lg:gap-8 lg:py-16 xl:gap-10">
         <div>
           <Link to="/" aria-label="Right Angle Solutions home" className="inline-block">
             <img
@@ -43,11 +44,15 @@ export function Footer() {
             People. Solutions. A stronger tomorrow.
           </p>
           <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-foreground">
-            Right Angle Solutions, Inc.® offers nationwide services through a lean, qualified team
-            renowned for agility and rapid response to our partners&apos; challenges.
+            Integrated construction, technical services, and workforce solutions for the most
+            demanding commercial, industrial, and government organizations. Built for what’s next.
           </p>
           <ul className="mt-5 flex flex-wrap gap-2" aria-label="Federal registrations">
-            {registrations.map((registration) => (
+            {[
+              { label: "UEI", value: companyInfo.uei },
+              { label: "CAGE", value: companyInfo.cage },
+              ...registrations,
+            ].map((registration) => (
               <li
                 key={registration.label}
                 className="rounded-sm border border-border bg-background px-2.5 py-1 font-display text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink"
@@ -56,6 +61,14 @@ export function Footer() {
               </li>
             ))}
           </ul>
+          <a
+            href={CAPABILITY_STATEMENT_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 inline-flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-[0.16em] text-brand hover:text-brand-ink"
+          >
+            Capability statement (PDF) <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
         </div>
 
         <nav aria-label="Quick links">
@@ -78,7 +91,12 @@ export function Footer() {
             </li>
             <li>
               <Link to="/divisions" className={linkClass}>
-                Division Overview
+                Divisions
+              </Link>
+            </li>
+            <li>
+              <Link to="/capabilities" className={linkClass}>
+                Capabilities
               </Link>
             </li>
             <li>
@@ -112,7 +130,25 @@ export function Footer() {
                     height={50}
                     className="h-5 w-auto shrink-0"
                   />
-                  {division.title}
+                  <span>
+                    {division.title}
+                    <span className="block text-xs text-muted-foreground/80">
+                      {division.tagline}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Capabilities">
+          <h2 className={headingClass}>Capabilities</h2>
+          <ul className="mt-5 space-y-3">
+            {coreCapabilities.map((capability) => (
+              <li key={capability.id}>
+                <Link to={capability.path} className={linkClass}>
+                  {capability.title}
                 </Link>
               </li>
             ))}
