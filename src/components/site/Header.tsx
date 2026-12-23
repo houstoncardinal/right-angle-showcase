@@ -461,7 +461,7 @@ export function Header() {
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <Link
               to="/why-choose-us"
-              className="mr-3 hidden border-l-2 border-brand/70 py-1 pl-5 font-display text-[0.78rem] font-semibold uppercase leading-[1.3] tracking-[0.06em] text-foreground transition-colors hover:text-brand 2xl:block"
+              className="mr-3 hidden border-l-2 border-brand/70 py-1 pl-5 font-display text-[0.86rem] font-semibold uppercase leading-[1.3] tracking-[0.06em] text-foreground transition-colors hover:text-brand 2xl:block"
             >
               People.
               <br />
@@ -482,7 +482,7 @@ export function Header() {
               href={SERVICE_REQUEST_URL}
               target="_blank"
               rel="noreferrer"
-              className="group ml-2 hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-sm bg-brand px-5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground shadow-[0_10px_24px_-14px_var(--brand)] transition-colors hover:bg-primary-hover xl:inline-flex"
+              className="group ml-2 hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-sm bg-brand px-5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground shadow-[0_10px_24px_-14px_var(--brand)] transition-colors hover:bg-primary-hover xl:inline-flex"
             >
               Request Service
               <ArrowUpRight
@@ -726,7 +726,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
                           {link.label}
                         </span>
                         {link.meta ? (
-                          <span className="mt-0.5 block truncate text-[0.88rem] text-foreground">
+                          <span className="mt-0.5 block truncate text-[0.95rem] text-foreground">
                             {link.meta}
                           </span>
                         ) : null}
@@ -741,11 +741,6 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
           <div className="site-container flex h-full flex-col animate-in fade-in duration-200">
             <ul className="flex min-h-0 flex-1 flex-col divide-y divide-border py-1">
               {primary.map((item, index) => {
-                const number = (
-                  <span className="w-7 shrink-0 font-display text-xs font-semibold tabular-nums tracking-[0.1em] text-brand/50">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                );
                 const active =
                   item.kind === "group"
                     ? item.active
@@ -758,7 +753,6 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
                         onClick={() => setGroup(item.id)}
                         className={cn(rowClass, active && "text-brand")}
                       >
-                        {number}
                         <span className="flex-1">{item.label}</span>
                         <ChevronRight
                           className="size-5 shrink-0 text-brand/60"
@@ -772,12 +766,10 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
                         aria-current={active ? "page" : undefined}
                         className={cn(rowClass, active && "text-brand")}
                       >
-                        {number}
                         <span className="flex-1">{item.label}</span>
                       </Link>
                     ) : (
                       <a href={item.href} target="_blank" rel="noreferrer" className={rowClass}>
-                        {number}
                         <span className="flex-1">{item.label}</span>
                       </a>
                     )}
@@ -793,7 +785,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
                 onClick={onClose}
                 className="mb-4 mt-2 hidden shrink-0 rounded-sm border border-border bg-tint px-4 py-3.5 [@media(min-height:780px)]:block"
               >
-                <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-brand">
+                <span className="block font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-brand">
                   Licensed &amp; trained · 17+ years · 24/7/365
                 </span>
                 <span className="mt-3 grid grid-cols-4 items-center gap-3">
@@ -819,7 +811,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
             href={SERVICE_REQUEST_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-3 font-display text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-primary-foreground"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-3 font-display text-[0.88rem] font-semibold uppercase tracking-[0.12em] text-primary-foreground"
           >
             Request Service <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
           </a>
@@ -827,15 +819,15 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
             href={EMERGENCY_TEL}
             className="flex min-h-12 flex-col items-center justify-center rounded-sm bg-safety-red px-3 text-white"
           >
-            <span className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-white/85">
+            <span className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-white/85">
               24/7 Emergency
             </span>
-            <span className="whitespace-nowrap font-display text-[0.98rem] font-bold leading-tight tracking-[0.03em]">
+            <span className="whitespace-nowrap font-display text-[1.06rem] font-bold leading-tight tracking-[0.03em]">
               {EMERGENCY_PHONE}
             </span>
           </a>
         </div>
-        <p className="site-container mt-2.5 flex items-center justify-between gap-3 text-[0.82rem] text-muted-foreground">
+        <p className="site-container mt-2.5 flex items-center justify-between gap-3 text-[0.88rem] text-muted-foreground">
           <a
             href={OFFICE_TEL}
             className="inline-flex min-h-8 items-center gap-1.5 font-semibold text-brand-ink"
@@ -970,7 +962,7 @@ function MegaMenu({
   pathname: string;
 }) {
   const heading =
-    "flex items-center gap-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand";
+    "flex items-center gap-3 font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] text-brand";
   return (
     <>
       <div
@@ -1015,11 +1007,11 @@ function MegaMenu({
                   >
                     {item.title}
                   </span>
-                  <span className="mt-1 block text-[0.92rem] leading-snug text-foreground">
+                  <span className="mt-1 block text-[1rem] leading-snug text-foreground">
                     {item.text}
                   </span>
                   {item.meta ? (
-                    <span className="mt-1.5 block text-[0.82rem] font-semibold text-brand">
+                    <span className="mt-1.5 block text-[0.88rem] font-semibold text-brand">
                       {item.meta}
                     </span>
                   ) : null}
@@ -1070,7 +1062,7 @@ function MegaMenu({
             >
               {quick.links.map((link) => {
                 const className =
-                  "flex min-h-11 items-center text-[0.95rem] font-medium text-brand-ink underline-offset-4 transition-colors hover:text-brand hover:underline";
+                  "flex min-h-11 items-center text-[1.04rem] font-medium text-brand-ink underline-offset-4 transition-colors hover:text-brand hover:underline";
                 return (
                   <li key={link.label}>
                     {link.href ? (
@@ -1097,13 +1089,13 @@ function MegaMenu({
       {summary && all ? (
         <div className="border-t border-border bg-tint">
           <div className="site-container flex items-center justify-between gap-6 py-3">
-            <p className="flex min-w-0 items-center gap-3 text-[0.92rem] text-foreground">
+            <p className="flex min-w-0 items-center gap-3 text-[1rem] text-foreground">
               <span className="h-4 w-0.5 shrink-0 bg-brand" aria-hidden="true" />
               {summary}
             </p>
             <Link
               to={all.to}
-              className="inline-flex min-h-10 shrink-0 items-center rounded-sm bg-brand px-5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
+              className="inline-flex min-h-10 shrink-0 items-center rounded-sm bg-brand px-5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover"
             >
               {all.label}
             </Link>
@@ -1162,7 +1154,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-7">
           <div>
             <p className="eyebrow">Find your solution</p>
-            <h2 id="site-search-title" className="display-title mt-1 text-3xl">
+            <h2 id="site-search-title" className="display-title mt-1 text-[2.05rem]">
               Search RAS
             </h2>
           </div>

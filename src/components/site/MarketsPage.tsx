@@ -98,24 +98,15 @@ export function MarketsPage() {
                         className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_oklab,var(--navy-deep)_85%,transparent))]"
                         aria-hidden="true"
                       />
-                      <span
-                        className="absolute right-4 top-1 font-display text-[5.5rem] font-bold leading-none text-white/30 [text-shadow:0_2px_18px_rgb(0_0_0/0.25)] sm:right-6 sm:text-[7.5rem]"
-                        aria-hidden="true"
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
                       <span className="absolute bottom-0 left-0 flex items-center gap-3 p-4 sm:gap-4 sm:p-6">
                         <span className="grid size-14 place-items-center rounded-full bg-white text-brand shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]">
                           <Icon className="size-7" strokeWidth={1.7} aria-hidden="true" />
-                        </span>
-                        <span className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-on-dark">
-                          Market {String(index + 1).padStart(2, "0")}
                         </span>
                       </span>
                     </Link>
                     <div className="p-5 sm:p-10">
                       <p className="eyebrow tracking-[0.22em]">{market.tagline}</p>
-                      <h3 className="display-title mt-1.5 text-[2.1rem] text-brand-ink sm:mt-2 sm:text-[3rem]">
+                      <h3 className="display-title mt-1.5 text-[2.25rem] text-brand-ink sm:mt-2 sm:text-[3.3rem]">
                         {market.title}
                       </h3>
                       <div className="mt-3 h-1 w-12 bg-brand" aria-hidden="true" />
@@ -126,7 +117,7 @@ export function MarketsPage() {
                         {list(market.highlights).map((highlight) => (
                           <li
                             key={highlight}
-                            className="rounded-full border border-brand/20 bg-tint px-3 py-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-brand"
+                            className="rounded-full border border-brand/20 bg-tint px-3 py-1 font-display text-[0.86rem] font-semibold uppercase tracking-[0.1em] text-brand"
                           >
                             {highlight.replace(/\.$/, "")}
                           </li>
@@ -138,14 +129,14 @@ export function MarketsPage() {
                         className="mt-4"
                       />
                       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                        <span className="mr-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                        <span className="mr-1 font-display text-[0.86rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                           All six divisions
                         </span>
                         {divisions.map((division) => (
                           <Link
                             key={division.path}
                             to={division.path}
-                            className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-white px-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-brand-ink transition-colors hover:border-brand hover:text-brand"
+                            className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-white px-3 font-display text-[0.88rem] font-semibold uppercase tracking-[0.08em] text-brand-ink transition-colors hover:border-brand hover:text-brand"
                           >
                             <img
                               src={division.icon.dark}

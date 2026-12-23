@@ -28,7 +28,7 @@ import { AddressText, Email } from "./Shared";
 /** Footer link; styles live in styles.css (.footer-link). */
 const linkClass = "footer-link";
 const headingClass =
-  "font-display text-[0.76rem] font-semibold uppercase tracking-[0.2em] text-brand-ink";
+  "font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-brand-ink";
 
 const company: { label: string; to?: SitePath; href?: string }[] = [
   { label: "About", to: "/about-us" },
@@ -118,13 +118,13 @@ export function Footer() {
                 loading="lazy"
               />
             </Link>
-            <div className="border-l border-border pl-5 text-[0.86rem] leading-snug text-muted-foreground sm:pl-6 lg:hidden xl:block">
+            <div className="border-l border-border pl-5 text-[0.92rem] leading-snug text-muted-foreground sm:pl-6 lg:hidden xl:block">
               <p className="max-w-[24rem]">
                 Integrated construction, technical services and workforce solutions for government,
                 industrial and commercial clients.
               </p>
               <CredentialText
-                className="mt-1 hidden font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-brand-ink sm:block"
+                className="mt-1 hidden font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-brand-ink sm:block"
                 text="{{mbe}} · Anaheim, California"
               />
             </div>
@@ -137,10 +137,10 @@ export function Footer() {
             >
               <Siren className="size-4 shrink-0" aria-hidden="true" />
               <span className="leading-none">
-                <span className="block font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-white/85">
+                <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-white/85">
                   24/7 Emergency
                 </span>
-                <span className="mt-1 block whitespace-nowrap font-display text-[0.98rem] font-semibold tracking-[0.02em]">
+                <span className="mt-1 block whitespace-nowrap font-display text-[1.06rem] font-semibold tracking-[0.02em]">
                   {EMERGENCY_PHONE}
                 </span>
               </span>
@@ -151,10 +151,10 @@ export function Footer() {
             >
               <Phone className="size-4 shrink-0 text-brand" aria-hidden="true" />
               <span className="leading-none">
-                <span className="block font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   Office
                 </span>
-                <span className="mt-1 block whitespace-nowrap font-display text-[0.98rem] font-semibold tracking-[0.02em] group-hover:text-brand">
+                <span className="mt-1 block whitespace-nowrap font-display text-[1.06rem] font-semibold tracking-[0.02em] group-hover:text-brand">
                   {OFFICE_PHONE}
                 </span>
               </span>
@@ -163,7 +163,7 @@ export function Footer() {
               href={SERVICE_REQUEST_URL}
               target="_blank"
               rel="noreferrer"
-              className="group col-span-2 inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-sm bg-brand px-5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
+              className="group col-span-2 inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-sm bg-brand px-5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
             >
               Request service
               <ArrowUpRight
@@ -238,7 +238,7 @@ export function Footer() {
 
           <address className="pt-5 not-italic lg:pt-0">
             <h2 className={headingClass}>Headquarters</h2>
-            <ul className="mt-2.5 space-y-1.5 text-[0.86rem]">
+            <ul className="mt-2.5 space-y-1.5 text-[0.92rem]">
               <li>
                 <a
                   href={MAP_URL}
@@ -254,7 +254,7 @@ export function Footer() {
                 <li key={address}>
                   <a
                     href={`mailto:${address}`}
-                    className={cn(linkClass, "min-h-7 gap-2.5 text-[0.86rem]")}
+                    className={cn(linkClass, "min-h-7 gap-2.5 text-[0.92rem]")}
                   >
                     <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" />
                     <Email address={address} />
@@ -268,12 +268,12 @@ export function Footer() {
 
       {/* Legal bar: copyright, live license and registration numbers, policies. */}
       <div className="border-t border-border bg-tint/60">
-        <div className="site-container flex flex-col gap-2.5 py-4 text-[0.8rem] text-muted-foreground lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="site-container flex flex-col gap-2.5 py-4 text-[0.88rem] text-muted-foreground lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <div className="flex flex-col gap-1.5 xl:flex-row xl:items-center xl:gap-6">
             <p className="whitespace-nowrap">©{year} Right Angle Solutions, Inc.</p>
             {ids.length ? (
               <ul
-                className="flex flex-wrap gap-x-4 gap-y-1 font-display text-[0.72rem] font-semibold uppercase tracking-[0.12em]"
+                className="flex flex-wrap gap-x-4 gap-y-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.12em]"
                 aria-label="Licenses and registrations"
               >
                 {ids.map((id) => (

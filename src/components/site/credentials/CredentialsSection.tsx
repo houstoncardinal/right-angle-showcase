@@ -96,14 +96,14 @@ export function CredentialsSection() {
     <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
       <ButtonLink
         to="/capabilities"
-        className="min-h-11 px-3 text-[0.76rem] sm:px-5 sm:text-[0.8rem]"
+        className="min-h-11 px-3 text-[0.86rem] sm:px-5 sm:text-[0.88rem]"
       >
         Capability statement
       </ButtonLink>
       <ButtonLink
         to="/contact"
         variant="ghost"
-        className="min-h-11 px-3 text-[0.76rem] sm:px-5 sm:text-[0.8rem]"
+        className="min-h-11 px-3 text-[0.86rem] sm:px-5 sm:text-[0.88rem]"
       >
         Start a project
       </ButtonLink>
@@ -122,11 +122,11 @@ export function CredentialsSection() {
           <p className="eyebrow tracking-[0.24em]">Credentials &amp; compliance</p>
           <h2
             id="credentials-title"
-            className="display-title mt-2 text-[1.85rem] text-brand-ink sm:text-[2.2rem]"
+            className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.4rem]"
           >
             Licensed, registered and ready to work.
           </h2>
-          <p className="mt-3 max-w-md text-[0.98rem] leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-md text-[1.06rem] leading-relaxed text-muted-foreground">
             Every license, registration, certification and training we publish. Search it, copy any
             number and confirm it with the issuing agency.
           </p>
@@ -138,7 +138,7 @@ export function CredentialsSection() {
                   <dd className="font-display text-[1.6rem] font-bold leading-none text-brand-ink tabular-nums">
                     {value}
                   </dd>
-                  <dt className="mt-1 text-[0.76rem] leading-tight text-muted-foreground">
+                  <dt className="mt-1 text-[0.86rem] leading-tight text-muted-foreground">
                     {text}
                   </dt>
                 </div>
@@ -148,7 +148,7 @@ export function CredentialsSection() {
 
           {quick.length ? (
             <div className="mt-5 hidden max-w-md lg:block">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <p className="text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Quick reference
               </p>
               <dl className="mt-2 divide-y divide-border rounded-lg border border-border bg-white">
@@ -157,8 +157,8 @@ export function CredentialsSection() {
                     key={item.id}
                     className="flex items-center justify-between gap-3 px-3.5 py-2.5"
                   >
-                    <dt className="text-[0.86rem] font-semibold text-brand-ink">{label(item)}</dt>
-                    <dd className="text-[0.86rem] text-brand-ink">
+                    <dt className="text-[0.92rem] font-semibold text-brand-ink">{label(item)}</dt>
+                    <dd className="text-[0.92rem] text-brand-ink">
                       <CopyValue
                         value={shownNumber(item) ?? ""}
                         label={label(item)}
@@ -193,7 +193,7 @@ export function CredentialsSection() {
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       placeholder="Search name, number, state or code"
-                      className="min-h-11 w-full rounded-lg border border-border bg-tint/60 pl-9 pr-10 text-[16px] text-brand-ink outline-none transition placeholder:text-muted-foreground focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10 sm:min-h-10 sm:text-[0.9rem]"
+                      className="min-h-11 w-full rounded-lg border border-border bg-tint/60 pl-9 pr-10 text-[16px] text-brand-ink outline-none transition placeholder:text-muted-foreground focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10 sm:min-h-10 sm:text-[1rem]"
                     />
                     {query ? (
                       <button
@@ -223,14 +223,14 @@ export function CredentialsSection() {
                             setExpanded(false);
                           }}
                           className={cn(
-                            "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[0.82rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                            "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[0.88rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
                             on ? "bg-brand-ink text-white" : "text-brand-ink hover:bg-tint",
                           )}
                         >
                           {filter.label}
                           <span
                             className={cn(
-                              "text-[0.72rem] tabular-nums",
+                              "text-[0.82rem] tabular-nums",
                               on ? "text-white/70" : "text-muted-foreground",
                             )}
                           >
@@ -271,7 +271,7 @@ export function CredentialsSection() {
                     type="button"
                     onClick={() => setExpanded((value) => !value)}
                     aria-expanded={expanded}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 border-t border-border bg-tint/40 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:bg-tint"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 border-t border-border bg-tint/40 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:bg-tint"
                   >
                     {expanded
                       ? "Show fewer"
@@ -286,7 +286,7 @@ export function CredentialsSection() {
             </Reveal>
           )}
           {!empty ? (
-            <p className="mt-3 text-[0.76rem] leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-[0.86rem] leading-relaxed text-muted-foreground">
               Numbers are listed for reference and can be confirmed with the issuing agency or
               organization. A listing does not imply endorsement by that agency.
             </p>
@@ -314,7 +314,7 @@ function CredentialRow({ item, showType }: { item: PublicCredential; showType: b
   return (
     <li className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
       {naics ? (
-        <span className="grid h-8 w-14 shrink-0 place-items-center rounded-md bg-tint font-display text-[0.92rem] font-bold tabular-nums text-brand-ink">
+        <span className="grid h-8 w-14 shrink-0 place-items-center rounded-md bg-tint font-display text-[1rem] font-bold tabular-nums text-brand-ink">
           {item.number}
         </span>
       ) : (
@@ -323,9 +323,9 @@ function CredentialRow({ item, showType }: { item: PublicCredential; showType: b
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-[0.92rem] font-semibold leading-snug text-brand-ink">{item.name}</p>
+        <p className="text-[1rem] font-semibold leading-snug text-brand-ink">{item.name}</p>
         {meta.length || item.showExpiration ? (
-          <p className="mt-0.5 text-[0.8rem] leading-snug text-muted-foreground">
+          <p className="mt-0.5 text-[0.88rem] leading-snug text-muted-foreground">
             {meta.join(" · ")}
             {item.showExpiration && item.expirationDate ? (
               <>
@@ -336,14 +336,14 @@ function CredentialRow({ item, showType }: { item: PublicCredential; showType: b
           </p>
         ) : null}
         {number && !naics ? (
-          <p className="mt-1 text-[0.84rem] text-brand-ink sm:hidden">
+          <p className="mt-1 text-[0.92rem] text-brand-ink sm:hidden">
             <span className="text-muted-foreground">No. </span>
             <CopyValue value={number} label={item.name} className="font-semibold" />
           </p>
         ) : null}
       </div>
       {number && !naics ? (
-        <span className="hidden shrink-0 text-[0.86rem] text-brand-ink sm:block">
+        <span className="hidden shrink-0 text-[0.92rem] text-brand-ink sm:block">
           <CopyValue value={number} label={item.name} className="font-semibold tabular-nums" />
         </span>
       ) : null}

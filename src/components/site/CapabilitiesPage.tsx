@@ -79,7 +79,7 @@ export function CapabilitiesPage() {
                   index === 2 && "sm:border-l sm:pl-4",
                 )}
               >
-                <dt className="font-display text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                <dt className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-mist">
                   {fact.label}
                 </dt>
                 <dd className="mt-1 font-display text-[1.05rem] font-semibold tracking-[0.04em] text-white">
@@ -173,7 +173,7 @@ function CapabilityGrid() {
             <p className="eyebrow tracking-[0.24em]">Core capabilities</p>
             <h2
               id="capabilities-title"
-              className="display-title mt-2 text-[2.1rem] text-brand-ink sm:text-[2.6rem] lg:text-[2.9rem]"
+              className="display-title mt-2 text-[2.25rem] text-brand-ink sm:text-[2.85rem] lg:text-[3.2rem]"
             >
               Eight capabilities. One accountable partner.
             </h2>
@@ -204,7 +204,7 @@ function CapabilityGrid() {
                   <span className="block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.02em] text-brand-ink">
                     {capability.title}
                   </span>
-                  <span className="mt-0.5 block truncate text-[0.84rem] text-muted-foreground">
+                  <span className="mt-0.5 block truncate text-[0.92rem] text-muted-foreground">
                     {capability.summary}
                   </span>
                 </span>
@@ -242,14 +242,14 @@ function CapabilityGrid() {
                   <span className="font-display text-[1.08rem] font-semibold uppercase leading-[1.1] tracking-[0.02em] text-brand-ink lg:text-[1.15rem]">
                     {capability.title}
                   </span>
-                  <span className="mt-1.5 line-clamp-2 text-[0.88rem] leading-snug text-muted-foreground">
+                  <span className="mt-1.5 line-clamp-2 text-[0.95rem] leading-snug text-muted-foreground">
                     {capability.summary}
                   </span>
                   <span className="mt-auto flex items-center justify-between gap-3 pt-3.5">
-                    <span className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                       {capability.naics.length ? `NAICS ${capability.naics[0]}` : capability.kicker}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-display text-[0.74rem] font-semibold uppercase tracking-[0.14em] text-brand">
+                    <span className="inline-flex items-center gap-1.5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-brand">
                       Explore
                       <ArrowRight
                         className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
@@ -288,7 +288,7 @@ function Introduction() {
               className="absolute inset-0 size-full object-cover"
             />
             <div className="surface-dark absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-deep/95 via-navy-deep/70 to-transparent px-5 pb-4 pt-12">
-              <p className="font-display text-[0.95rem] font-semibold uppercase leading-snug tracking-[0.04em] text-on-dark">
+              <p className="font-display text-[1.04rem] font-semibold uppercase leading-snug tracking-[0.04em] text-on-dark">
                 Work performed while operations continue.
               </p>
               <p className="mt-0.5 text-sm text-on-dark-muted">
@@ -300,18 +300,16 @@ function Introduction() {
             <p className="eyebrow tracking-[0.24em]">Company introduction</p>
             <h2
               id="introduction-title"
-              className="display-title mt-2 text-[2.1rem] text-brand-ink sm:text-[2.6rem]"
+              className="display-title mt-2 text-[2.25rem] text-brand-ink sm:text-[2.85rem]"
             >
               Built for high-consequence environments.
             </h2>
             <Paragraphs items={capabilityStatement.introduction} className="max-w-2xl" />
             <ol className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
               {capabilityStatement.motto.map((step, index) => (
-                <li key={step} className="bg-white px-3.5 py-3">
-                  <span className="font-display text-[0.7rem] font-semibold tabular-nums tracking-[0.14em] text-brand/60">
-                    0{index + 1}
-                  </span>
-                  <span className="mt-0.5 block font-display text-[0.92rem] font-semibold uppercase leading-tight text-brand-ink">
+                <li key={step} className="bg-white px-4 py-4">
+                  <span className="block h-1 w-8 bg-brand" aria-hidden="true" />
+                  <span className="mt-3 block font-display text-[1.3rem] font-bold uppercase leading-tight text-brand-ink">
                     {step.replace(/\.$/, "")}
                   </span>
                 </li>
@@ -319,7 +317,7 @@ function Introduction() {
             </ol>
             <Link
               to="/why-choose-us"
-              className="group mt-5 inline-flex min-h-11 items-center gap-2 self-start font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-brand"
+              className="group mt-5 inline-flex min-h-11 items-center gap-2 self-start font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-brand"
             >
               Why clients choose RAS
               <ArrowRight
@@ -376,9 +374,9 @@ function ContractSheet() {
                   className="h-9 w-auto sm:h-10"
                 />
                 <span className="h-9 w-px bg-on-dark/20" aria-hidden="true" />
-                <p className="font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.08em] text-on-dark">
+                <p className="font-display text-[1.04rem] font-semibold uppercase leading-tight tracking-[0.08em] text-on-dark">
                   Right Angle Solutions, Inc.
-                  <span className="block text-[0.8rem] tracking-[0.16em] text-mist">
+                  <span className="block text-[0.88rem] tracking-[0.16em] text-mist">
                     Capability statement
                   </span>
                 </p>
@@ -404,7 +402,7 @@ function ContractSheet() {
                           "max-sm:col-span-2 sm:max-lg:col-span-1",
                       )}
                     >
-                      <dt className="text-[0.78rem] font-medium text-on-dark-muted">
+                      <dt className="text-[0.86rem] font-medium text-on-dark-muted">
                         {cell.label}
                       </dt>
                       <dd className="mt-0.5 font-display text-[1.08rem] font-bold leading-tight tracking-[0.03em] text-on-dark">
@@ -440,7 +438,7 @@ function ContractSheet() {
                             {naics.number}
                           </span>
                           <span
-                            className="text-[0.9rem] leading-snug text-foreground group-hover:text-brand"
+                            className="text-[1rem] leading-snug text-foreground group-hover:text-brand"
                             title={division ? `${divisionTitle(division)} division` : undefined}
                           >
                             {naics.name}
@@ -467,7 +465,7 @@ function ContractSheet() {
               <Link
                 to="/why-choose-us"
                 hash="credentials"
-                className="group mt-5 inline-flex items-center gap-2 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-brand hover:text-brand-ink"
+                className="group mt-5 inline-flex items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-brand hover:text-brand-ink"
               >
                 All licenses &amp; credentials
                 <ArrowRight
@@ -487,7 +485,7 @@ function ContractSheet() {
                     {credentials.map((credential) => (
                       <li
                         key={credential.id}
-                        className="inline-flex items-baseline gap-1.5 rounded-md bg-tint px-2.5 py-1 text-[0.84rem] font-medium text-brand-ink ring-1 ring-inset ring-border"
+                        className="inline-flex items-baseline gap-1.5 rounded-md bg-tint px-2.5 py-1 text-[0.92rem] font-medium text-brand-ink ring-1 ring-inset ring-border"
                       >
                         {label(credential)}
                       </li>
@@ -506,7 +504,7 @@ function ContractSheet() {
                       return (
                         <li
                           key={registration.id}
-                          className="flex items-center gap-2.5 text-[0.9rem] text-foreground"
+                          className="flex items-center gap-2.5 text-[1rem] text-foreground"
                         >
                           <span className="grid size-5 shrink-0 place-items-center rounded-full bg-mist-soft text-brand ring-1 ring-inset ring-mist">
                             <Check className="size-3" strokeWidth={3} aria-hidden="true" />
@@ -519,11 +517,11 @@ function ContractSheet() {
                 </div>
               ) : null}
               <div className="mt-auto rounded-xl bg-tint p-4 ring-1 ring-inset ring-border">
-                <p className="flex items-center gap-2 font-display text-[0.95rem] font-semibold uppercase tracking-[0.06em] text-brand-ink">
+                <p className="flex items-center gap-2 font-display text-[1.04rem] font-semibold uppercase tracking-[0.06em] text-brand-ink">
                   <UserRound className="size-4 text-brand" aria-hidden="true" />
                   {poc.label}
                 </p>
-                <ul className="mt-3 grid gap-2 text-[0.93rem] text-foreground [&>li]:min-w-0">
+                <ul className="mt-3 grid gap-2 text-[1rem] text-foreground [&>li]:min-w-0">
                   <li>
                     <a
                       href={`mailto:${poc.email}`}

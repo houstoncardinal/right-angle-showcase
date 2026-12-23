@@ -409,7 +409,7 @@ export function ContactPage() {
         <div className="site-container grid gap-6 py-7 sm:py-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-center lg:gap-14 lg:py-11">
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-700">
             <HeroBreadcrumbs crumbs={[{ label: "Contact" }]} />
-            <h1 className="display-title mt-3 text-[2.5rem] text-on-dark sm:text-[3.3rem] lg:text-[3.9rem]">
+            <h1 className="display-title mt-3 text-[2.7rem] text-on-dark sm:text-[3.65rem] lg:text-[4.3rem]">
               Let’s build what’s next.
             </h1>
             <p className="mt-3 max-w-xl text-[1rem] leading-relaxed text-on-dark sm:text-[1.08rem]">
@@ -453,7 +453,7 @@ export function ContactPage() {
                   <span className="min-w-0 flex-1">
                     <span
                       className={cn(
-                        "block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] sm:text-[0.78rem] sm:tracking-[0.2em]",
+                        "block font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] sm:text-[0.86rem] sm:tracking-[0.2em]",
                         item.emergency ? "text-white/85" : "text-mist",
                       )}
                     >
@@ -493,16 +493,16 @@ export function ContactPage() {
                   <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
                   Start a conversation
                 </p>
-                <h2 className="display-title mt-2 text-[2.1rem] text-brand-ink sm:text-[2.8rem]">
+                <h2 className="display-title mt-2 text-[2.25rem] text-brand-ink sm:text-[3.1rem]">
                   Send us a message.
                 </h2>
-                <p className="mt-2 text-[0.98rem] text-muted-foreground">
+                <p className="mt-2 text-[1.06rem] text-muted-foreground">
                   Takes about a minute. We reply within one business day.
                 </p>
                 {prefilled ? (
                   <p
                     role="status"
-                    className="mt-5 flex items-start gap-3 rounded-lg border border-brand/25 bg-tint px-4 py-3 text-[0.95rem] text-brand-ink"
+                    className="mt-5 flex items-start gap-3 rounded-lg border border-brand/25 bg-tint px-4 py-3 text-[1.04rem] text-brand-ink"
                   >
                     <CheckCircle2
                       className="mt-0.5 size-5 shrink-0 text-brand"
@@ -517,7 +517,7 @@ export function ContactPage() {
                 {draftRestored ? (
                   <p
                     role="status"
-                    className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-tint/70 px-4 py-2.5 text-[0.9rem] text-brand-ink"
+                    className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-border bg-tint/70 px-4 py-2.5 text-[1rem] text-brand-ink"
                   >
                     <span className="min-w-0 flex-1">
                       We kept what you entered earlier, so you can pick up where you left off.
@@ -571,7 +571,7 @@ export function ContactPage() {
                     error={errors["email"]}
                     hint={
                       emailSuggestion ? (
-                        <span className="flex flex-wrap items-center gap-x-2 text-[0.88rem] text-brand-ink">
+                        <span className="flex flex-wrap items-center gap-x-2 text-[0.95rem] text-brand-ink">
                           Did you mean{" "}
                           <button
                             type="button"
@@ -673,7 +673,7 @@ export function ContactPage() {
                                 aria-hidden="true"
                               />
                             )}
-                            <span className="min-w-0 flex-1 break-normal text-[0.9rem] font-medium leading-snug text-foreground">
+                            <span className="min-w-0 flex-1 break-normal text-[1rem] font-medium leading-snug text-foreground">
                               {option === "Becoming a Service Partner"
                                 ? "Service partnership"
                                 : option}
@@ -722,7 +722,7 @@ export function ContactPage() {
                           <label
                             key={option}
                             className={cn(
-                              "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-center text-[0.9rem] font-medium leading-tight transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+                              "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-center text-[1rem] font-medium leading-tight transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
                               selected
                                 ? urgent
                                   ? "border-safety-red bg-safety-red text-white"
@@ -758,7 +758,7 @@ export function ContactPage() {
                     {timeline === TIMELINES[0] ? (
                       <p
                         role="alert"
-                        className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-safety-red/30 bg-safety-red/[0.06] px-4 py-3 text-[0.95rem] text-brand-ink"
+                        className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-safety-red/30 bg-safety-red/[0.06] px-4 py-3 text-[1.04rem] text-brand-ink"
                       >
                         <Siren className="size-5 shrink-0 text-safety-red" aria-hidden="true" />
                         <span className="min-w-0 flex-1">
@@ -778,14 +778,14 @@ export function ContactPage() {
                     <span className="flex items-baseline gap-3">
                       <FieldLabel label="Project details" required />
                       {messageLength > 0 && messageLength < MESSAGE_MIN ? (
-                        <span className="text-[0.8rem] tabular-nums text-muted-foreground">
+                        <span className="text-[0.88rem] tabular-nums text-muted-foreground">
                           {MESSAGE_MIN - messageLength} more characters
                         </span>
                       ) : null}
                       {messageLength > MESSAGE_MAX * 0.8 ? (
                         <span
                           className={cn(
-                            "ml-auto text-[0.8rem] tabular-nums",
+                            "ml-auto text-[0.88rem] tabular-nums",
                             messageLength >= MESSAGE_MAX
                               ? "font-semibold text-safety-red"
                               : "text-muted-foreground",
@@ -833,7 +833,7 @@ export function ContactPage() {
                   {problemCount && liveProblems ? (
                     <p
                       role="alert"
-                      className="col-span-2 flex items-start gap-2.5 rounded-lg border border-safety-red/30 bg-safety-red/[0.05] px-4 py-3 text-[0.92rem] text-brand-ink"
+                      className="col-span-2 flex items-start gap-2.5 rounded-lg border border-safety-red/30 bg-safety-red/[0.05] px-4 py-3 text-[1rem] text-brand-ink"
                     >
                       <AlertCircle
                         className="mt-0.5 size-4.5 shrink-0 text-safety-red"
@@ -846,14 +846,14 @@ export function ContactPage() {
                   ) : null}
 
                   <div className="col-span-2 flex flex-col-reverse gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[0.85rem] leading-snug text-muted-foreground">
+                    <p className="text-[0.92rem] leading-snug text-muted-foreground">
                       All fields are required—they help us understand your request and route it to
                       the right team.
                     </p>
                     <button
                       type="submit"
                       disabled={sending}
-                      className="group inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-md bg-brand px-8 py-3.5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_14px_30px_-14px_rgb(51_74_118/0.95)] transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+                      className="group inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-md bg-brand px-8 py-3.5 font-display text-[1.04rem] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_14px_30px_-14px_rgb(51_74_118/0.95)] transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 sm:w-auto"
                     >
                       {sending ? (
                         <>
@@ -883,7 +883,7 @@ export function ContactPage() {
           {/* Every other way to reach us */}
           <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h,7.5rem)+1.5rem)]">
             <div className="overflow-hidden rounded-xl border border-border bg-white">
-              <p className="border-b border-border px-5 py-3.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
+              <p className="border-b border-border px-5 py-3.5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
                 Prefer another way?
               </p>
               <ul className="divide-y divide-border">
@@ -933,7 +933,7 @@ export function ContactPage() {
                         <span className="block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink">
                           {item.title}
                         </span>
-                        <span className="mt-0.5 block truncate text-[0.85rem] text-muted-foreground">
+                        <span className="mt-0.5 block truncate text-[0.92rem] text-muted-foreground">
                           {item.text}
                         </span>
                       </span>
@@ -955,7 +955,7 @@ export function ContactPage() {
             </div>
 
             <div className="rounded-xl border border-border bg-white p-5">
-              <p className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
+              <p className="font-display text-[0.88rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
                 What happens next
               </p>
               <ol className="mt-3.5 space-y-3">
@@ -965,14 +965,14 @@ export function ContactPage() {
                   ["We scope the solution", "Planned project, program or emergency."],
                 ].map(([title, text], index) => (
                   <li key={title} className="flex gap-3">
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand font-display text-[0.8rem] font-bold text-white">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand font-display text-[0.88rem] font-bold text-white">
                       {index + 1}
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-display text-[0.98rem] font-semibold uppercase leading-tight text-brand-ink">
+                      <span className="block font-display text-[1.06rem] font-semibold uppercase leading-tight text-brand-ink">
                         {title}
                       </span>
-                      <span className="block text-[0.86rem] text-muted-foreground">{text}</span>
+                      <span className="block text-[0.92rem] text-muted-foreground">{text}</span>
                     </span>
                   </li>
                 ))}
@@ -1048,7 +1048,7 @@ export function ContactPage() {
                   <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
                   Careers
                 </p>
-                <h2 className="display-title mt-2.5 text-[2.4rem] text-on-dark sm:text-[3.1rem]">
+                <h2 className="display-title mt-2.5 text-[2.6rem] text-on-dark sm:text-[3.4rem]">
                   A team that shows up.
                 </h2>
                 <p className="mt-3 max-w-md text-[1.02rem] leading-relaxed text-on-dark">
@@ -1061,7 +1061,7 @@ export function ContactPage() {
                   (item) => (
                     <li
                       key={item}
-                      className="inline-flex items-center gap-2 rounded-full border border-on-dark/20 bg-on-dark/[0.07] px-3.5 py-1.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.1em] text-on-dark backdrop-blur-sm"
+                      className="inline-flex items-center gap-2 rounded-full border border-on-dark/20 bg-on-dark/[0.07] px-3.5 py-1.5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.1em] text-on-dark backdrop-blur-sm"
                     >
                       <Check className="size-3.5 text-mist" strokeWidth={3} aria-hidden="true" />
                       {item}
@@ -1122,7 +1122,7 @@ function SubmittedMessage({
       <h2
         ref={heading}
         tabIndex={-1}
-        className="display-title mt-2 text-[2.1rem] text-brand-ink outline-none sm:text-[2.7rem]"
+        className="display-title mt-2 text-[2.25rem] text-brand-ink outline-none sm:text-[2.95rem]"
       >
         {state === "saved"
           ? `Thank you${summary?.firstName ? `, ${summary.firstName}` : ""}.`
@@ -1182,7 +1182,7 @@ function SubmittedMessage({
         >
           {summary.reference ? (
             <div className="bg-tint px-4 py-3">
-              <dt className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <dt className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Your reference
               </dt>
               <dd className="mt-0.5 font-display text-[1.15rem] font-bold tracking-[0.06em] text-brand-ink">
@@ -1191,13 +1191,13 @@ function SubmittedMessage({
             </div>
           ) : null}
           <div className="bg-tint px-4 py-3">
-            <dt className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <dt className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Organization
             </dt>
             <dd className="mt-0.5 font-medium text-brand-ink">{summary.business}</dd>
           </div>
           <div className="bg-tint px-4 py-3">
-            <dt className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <dt className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Interested in
             </dt>
             <dd className="mt-0.5 font-medium text-brand-ink">{summary.interest}</dd>
@@ -1219,7 +1219,7 @@ function SubmittedMessage({
           Send another message
         </button>
       </div>
-      <p className="mt-6 border-t border-border pt-4 text-[0.88rem] text-muted-foreground">
+      <p className="mt-6 border-t border-border pt-4 text-[0.95rem] text-muted-foreground">
         — The Right Angle Solutions team
       </p>
     </div>
@@ -1228,7 +1228,7 @@ function SubmittedMessage({
 
 function FieldLabel({ label, required }: { label: string; required?: boolean }) {
   return (
-    <span className="font-display text-[0.85rem] font-semibold uppercase tracking-[0.12em] text-brand-ink">
+    <span className="font-display text-[0.92rem] font-semibold uppercase tracking-[0.12em] text-brand-ink">
       {label}
       {required ? (
         <span className="ml-1 text-brand" aria-hidden="true">
@@ -1310,7 +1310,7 @@ function Field({
       {error ? (
         <p
           id={errorId}
-          className="flex items-start gap-1.5 text-[0.86rem] font-medium leading-snug text-safety-red"
+          className="flex items-start gap-1.5 text-[0.92rem] font-medium leading-snug text-safety-red"
         >
           <AlertCircle className="mt-px size-4 shrink-0" aria-hidden="true" />
           {error}
@@ -1334,7 +1334,7 @@ function LicenseLine() {
   const states = phrases["license_states"];
   if (!cslb && !states) return null;
   return (
-    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.86rem] text-muted-foreground">
+    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] text-muted-foreground">
       <ClipboardCheck className="size-4 text-brand" aria-hidden="true" />
       {cslb && shownNumber(cslb) ? (
         <>California contractor license CSLB #{shownNumber(cslb)}.</>

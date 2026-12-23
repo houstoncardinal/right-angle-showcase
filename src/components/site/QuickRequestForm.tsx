@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 const field =
   "mt-1 block min-h-12 w-full rounded-sm border border-border bg-white px-3.5 py-2.5 text-[16px] text-brand-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15";
-const label = "block text-[0.86rem] font-semibold text-brand-ink";
+const label = "block text-[0.92rem] font-semibold text-brand-ink";
 
 const URGENCY = ["Emergency (now)", "Within a week", "Within a month", "Planning ahead"] as const;
 
@@ -87,7 +87,7 @@ export function QuickRequestForm({ onDone, onSent }: { onDone?: () => void; onSe
         <p className="mt-4 font-display text-2xl font-semibold uppercase text-brand-ink">
           Request received
         </p>
-        <p className="mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-[1.04rem] leading-relaxed text-muted-foreground">
           Your reference is <strong className="text-brand-ink">{reference}</strong>. Our service
           team will follow up shortly. For an emergency, call the 24/7 line below.
         </p>
@@ -153,7 +153,7 @@ export function QuickRequestForm({ onDone, onSent }: { onDone?: () => void; onSe
               aria-pressed={urgency === option}
               onClick={() => setUrgency(option)}
               className={cn(
-                "min-h-11 rounded-sm border px-2 text-[0.84rem] font-semibold transition-colors",
+                "min-h-11 rounded-sm border px-2 text-[0.92rem] font-semibold transition-colors",
                 urgency === option
                   ? option === URGENCY[0]
                     ? "border-safety-red bg-safety-red text-white"
@@ -179,14 +179,14 @@ export function QuickRequestForm({ onDone, onSent }: { onDone?: () => void; onSe
         aria-hidden="true"
       />
       {problem ? (
-        <p className="text-[0.88rem] font-medium text-safety-red col-span-2" role="alert">
+        <p className="text-[0.95rem] font-medium text-safety-red col-span-2" role="alert">
           {problem}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={sending}
-        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-display text-[0.95rem] font-semibold uppercase tracking-[0.14em] text-white hover:bg-primary-hover disabled:opacity-60 col-span-2"
+        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-6 font-display text-[1.04rem] font-semibold uppercase tracking-[0.14em] text-white hover:bg-primary-hover disabled:opacity-60 col-span-2"
       >
         {sending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
         {sending ? "Sending…" : "Send request"}

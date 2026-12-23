@@ -313,7 +313,7 @@ export function ServiceRequestDialog({
         <div className="shrink-0 border-b border-border bg-white px-5 pb-4 pt-4 sm:px-7 sm:pb-5 sm:pt-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="flex items-center gap-2.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-brand">
+              <p className="flex items-center gap-2.5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.22em] text-brand">
                 <span className="h-0.5 w-6 bg-brand" aria-hidden="true" />
                 Service request
               </p>
@@ -325,7 +325,7 @@ export function ServiceRequestDialog({
               </h2>
               <p
                 id="request-desc"
-                className="mt-1.5 hidden max-w-xl text-[0.92rem] leading-relaxed text-muted-foreground sm:block"
+                className="mt-1.5 hidden max-w-xl text-[1rem] leading-relaxed text-muted-foreground sm:block"
               >
                 Provide your contact details and a description of the work. Your request goes
                 directly to the Right Angle Solutions service team, who will follow up with next
@@ -342,7 +342,7 @@ export function ServiceRequestDialog({
               <X className="size-5" aria-hidden="true" />
             </button>
           </div>
-          <ul className="mt-4 hidden flex-wrap gap-x-6 gap-y-1.5 text-[0.82rem] font-medium text-brand-ink sm:flex">
+          <ul className="mt-4 hidden flex-wrap gap-x-6 gap-y-1.5 text-[0.88rem] font-medium text-brand-ink sm:flex">
             <li className="flex items-center gap-1.5">
               <Lock className="size-3.5 text-brand" aria-hidden="true" /> Secure form
             </li>
@@ -367,7 +367,7 @@ export function ServiceRequestDialog({
               role="status"
             >
               <Loader2 className="size-8 animate-spin text-brand" aria-hidden="true" />
-              <p className="text-[0.95rem] font-medium text-brand-ink">Loading the request form…</p>
+              <p className="text-[1.04rem] font-medium text-brand-ink">Loading the request form…</p>
               {state === "slow" ? (
                 <button
                   type="button"
@@ -378,7 +378,7 @@ export function ServiceRequestDialog({
                 </button>
               ) : null}
               {state === "slow" ? (
-                <p className="max-w-sm text-[0.88rem] text-muted-foreground">
+                <p className="max-w-sm text-[0.95rem] text-muted-foreground">
                   Or{" "}
                   <a
                     href={SERVICE_REQUEST_URL}
@@ -400,7 +400,7 @@ export function ServiceRequestDialog({
 
           {fallback || state === "error" ? (
             <div>
-              <div className="border-b border-border bg-white px-5 py-3 text-[0.86rem] text-muted-foreground sm:px-7">
+              <div className="border-b border-border bg-white px-5 py-3 text-[0.92rem] text-muted-foreground sm:px-7">
                 {state === "error"
                   ? "Our scheduling system is busy right now, so send your request here. It goes straight to our service team."
                   : "Send your request here. It goes straight to our service team."}{" "}
@@ -444,7 +444,7 @@ export function ServiceRequestDialog({
             <span className="grid size-7 place-items-center rounded-full bg-safety-red text-white">
               <Phone className="size-3.5" aria-hidden="true" />
             </span>
-            <span className="text-[0.86rem] sm:text-[0.88rem]">
+            <span className="text-[0.92rem] sm:text-[0.95rem]">
               <span className="hidden sm:inline">Emergency? Call </span>24/7{" "}
               <span className="whitespace-nowrap">{EMERGENCY_PHONE}</span>
             </span>
@@ -454,7 +454,7 @@ export function ServiceRequestDialog({
             target="_blank"
             rel="noreferrer"
             data-ras-direct=""
-            className="inline-flex min-h-10 items-center gap-1.5 text-[0.85rem] font-medium text-muted-foreground hover:text-brand"
+            className="inline-flex min-h-10 items-center gap-1.5 text-[0.92rem] font-medium text-muted-foreground hover:text-brand"
           >
             <span className="hidden sm:inline">Open in a new tab</span>
             <span className="sm:hidden">New tab</span>

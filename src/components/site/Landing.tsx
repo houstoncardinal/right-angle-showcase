@@ -36,7 +36,7 @@ export function PhotoCredit({ src, className }: { src: string; className?: strin
   return (
     <span
       className={cn(
-        "pointer-events-none absolute z-10 rounded-sm bg-black/45 px-1.5 py-0.5 text-[0.78rem] leading-none text-white/85 backdrop-blur-sm",
+        "pointer-events-none absolute z-10 rounded-sm bg-black/45 px-1.5 py-0.5 text-[0.86rem] leading-none text-white/85 backdrop-blur-sm",
         className ?? "right-2 top-2",
       )}
     >
@@ -75,7 +75,7 @@ export function BandHeading({
         <h2
           id={id}
           className={cn(
-            "display-title mt-2 text-[2.4rem] sm:text-5xl",
+            "display-title mt-2 text-[2.6rem] sm:text-[3.3rem]",
             dark ? "text-on-dark" : "text-brand-ink",
           )}
         >
@@ -85,7 +85,7 @@ export function BandHeading({
       {lead ? (
         <div
           className={cn(
-            "max-w-md border-l-2 pl-6 text-lg leading-snug lg:justify-self-end",
+            "max-w-lg border-l-2 pl-6 text-[1.15rem] leading-relaxed sm:text-[1.2rem] lg:justify-self-end",
             dark ? "border-mist/50 text-on-dark-muted" : "border-brand/50 text-muted-foreground",
           )}
         >
@@ -206,7 +206,7 @@ export function LandingHero({
           </div>
           <h1
             className={cn(
-              "display-title mt-4 text-[3rem] text-on-dark animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both sm:text-6xl lg:text-[4.6rem]",
+              "display-title mt-4 text-[3.25rem] text-on-dark animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both sm:text-[4.1rem] lg:text-[5.05rem]",
               titleClassName,
             )}
           >
@@ -287,11 +287,11 @@ export function BandIcon({ icon: Icon, className }: { icon: LucideIcon; classNam
   );
 }
 
-/** Numbered badge used in place of an icon for process steps. */
-export function StepBadge({ n }: { n: number }) {
+/** Accent node used in place of an icon for process steps (no numbers, by design). */
+export function StepBadge() {
   return (
-    <span className="grid size-14 place-items-center rounded-full border-2 border-brand/25 bg-mist-soft font-display text-2xl font-bold tabular-nums text-brand">
-      {String(n).padStart(2, "0")}
+    <span className="grid size-14 place-items-center rounded-full border-2 border-brand/25 bg-mist-soft">
+      <span className="size-3.5 rounded-full bg-brand" />
     </span>
   );
 }
@@ -329,7 +329,7 @@ export function PillarBand({
   footer?: ReactNode;
   className?: string | undefined;
   cellClassName?: string;
-  /** "cells": divided icon cells (default). "cards": lifted link cards. "steps": numbered timeline. */
+  /** "cells": divided icon cells (default). "cards": lifted link cards. "steps": a timeline of stages. */
   variant?: "cells" | "cards" | "steps";
 }) {
   const headingId = id ? `${id}-title` : undefined;
@@ -383,7 +383,7 @@ export function PillarBand({
                 </span>
                 <h3
                   className={cn(
-                    "mt-5 font-display text-[1.45rem] font-semibold uppercase leading-[1.05] transition-colors sm:text-[1.6rem]",
+                    "mt-5 font-display text-[1.6rem] font-bold uppercase leading-[1.04] transition-colors sm:text-[1.8rem]",
                     emergency
                       ? "text-safety-red group-hover:text-safety-red-hover"
                       : "text-brand-ink group-hover:text-brand",
@@ -392,31 +392,31 @@ export function PillarBand({
                   {item.title}
                 </h3>
                 {item.lines ? (
-                  <p className="mt-2.5 text-[0.95rem] leading-snug text-muted-foreground">
+                  <p className="mt-2.5 text-[1.04rem] leading-snug text-muted-foreground">
                     <span className="block">{item.lines[0]}</span>
                     <span className="block">{item.lines[1]}</span>
                   </p>
                 ) : null}
                 {item.text ? (
-                  <div className="mt-2.5 text-[0.95rem] leading-snug text-muted-foreground">
+                  <div className="mt-2.5 text-[1.04rem] leading-snug text-muted-foreground">
                     {item.text}
                   </div>
                 ) : null}
                 {item.meta ? (
-                  <p className="mt-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-brand/70">
+                  <p className="mt-3 font-display text-[0.86rem] font-semibold uppercase tracking-[0.18em] text-brand/70">
                     {item.meta}
                   </p>
                 ) : null}
                 {item.to || item.href ? (
                   emergency ? (
                     <span className="mt-auto pt-6">
-                      <span className="inline-flex items-center gap-2 rounded-sm bg-safety-red px-4 py-2 font-display text-[0.85rem] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_8px_20px_-10px_var(--safety-red)] transition-colors group-hover:bg-safety-red-hover">
+                      <span className="inline-flex items-center gap-2 rounded-sm bg-safety-red px-4 py-2 font-display text-[0.92rem] font-semibold uppercase tracking-[0.16em] text-white shadow-[0_8px_20px_-10px_var(--safety-red)] transition-colors group-hover:bg-safety-red-hover">
                         <Phone className="size-3.5" aria-hidden="true" />
                         {item.cta ?? "Call now"}
                       </span>
                     </span>
                   ) : (
-                    <span className="mt-auto inline-flex items-center gap-2 pt-6 font-display text-[0.85rem] font-semibold uppercase tracking-[0.16em] text-brand-ink">
+                    <span className="mt-auto inline-flex items-center gap-2 pt-6 font-display text-[0.92rem] font-semibold uppercase tracking-[0.16em] text-brand-ink">
                       <span className="text-lg leading-none transition-transform duration-300 group-hover:rotate-90">
                         +
                       </span>
@@ -499,27 +499,25 @@ function CardGrid({ items }: { items: PillarItem[] }) {
             <span className="grid size-14 place-items-center rounded-lg bg-tint transition-colors duration-300 group-hover:bg-mist-soft [&>svg]:size-9">
               {item.icon}
             </span>
-            <h3 className="mt-5 font-display text-[1.3rem] font-semibold uppercase leading-[1.08] text-brand-ink transition-colors group-hover:text-brand">
+            <h3 className="mt-5 font-display text-[1.55rem] font-bold uppercase leading-[1.05] text-brand-ink transition-colors group-hover:text-brand">
               {item.title}
             </h3>
             {item.lines ? (
-              <p className="mt-2 text-[0.93rem] leading-snug text-muted-foreground">
+              <p className="mt-2 text-[1rem] leading-snug text-muted-foreground">
                 {item.lines[0]} {item.lines[1]}
               </p>
             ) : null}
             {item.text ? (
-              <div className="mt-2 text-[0.93rem] leading-snug text-muted-foreground">
-                {item.text}
-              </div>
+              <div className="mt-2 text-[1rem] leading-snug text-muted-foreground">{item.text}</div>
             ) : null}
             {item.meta ? (
-              <span className="mt-4 inline-flex w-fit items-center rounded-full bg-mist-soft px-2.5 py-1 font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-brand">
+              <span className="mt-4 inline-flex w-fit items-center rounded-full bg-mist-soft px-2.5 py-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-brand">
                 {item.meta}
               </span>
             ) : null}
             {item.to || item.href ? <span className="min-h-5 flex-1" aria-hidden="true" /> : null}
             {item.to || item.href ? (
-              <span className="flex items-center justify-between gap-3 border-t border-border pt-4 font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-brand-ink transition-colors group-hover:text-brand">
+              <span className="flex items-center justify-between gap-3 border-t border-border pt-4 font-display text-[0.88rem] font-semibold uppercase tracking-[0.16em] text-brand-ink transition-colors group-hover:text-brand">
                 {item.cta ?? "Explore"}
                 <span className="grid size-8 place-items-center rounded-full border border-border text-brand transition-all duration-300 group-hover:translate-x-0.5 group-hover:border-brand group-hover:bg-brand group-hover:text-white">
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -550,7 +548,7 @@ function CardGrid({ items }: { items: PillarItem[] }) {
   );
 }
 
-/** PillarBand "steps": a numbered timeline joined by a line on desktop. */
+/** PillarBand "steps": a timeline of stages joined by a line on desktop. */
 function StepList({ items }: { items: PillarItem[] }) {
   return (
     <ol
@@ -572,15 +570,15 @@ function StepList({ items }: { items: PillarItem[] }) {
       />
       {items.map((item, index) => (
         <Reveal as="li" key={item.key} delay={index * 90} className="relative flex gap-4 lg:block">
-          <span className="relative z-10 grid size-14 shrink-0 place-items-center rounded-full bg-brand font-display text-xl font-bold tabular-nums text-white shadow-[0_12px_24px_-12px_rgb(51_74_118/0.9)] ring-8 ring-white">
-            {String(index + 1).padStart(2, "0")}
+          <span className="relative z-10 grid size-14 shrink-0 place-items-center rounded-full bg-brand shadow-[0_12px_24px_-12px_rgb(51_74_118/0.9)] ring-8 ring-white">
+            <span className="size-3.5 rounded-full bg-white" />
           </span>
           <span className="block min-w-0 lg:mt-6">
-            <h3 className="font-display text-[1.3rem] font-semibold uppercase leading-tight text-brand-ink">
+            <h3 className="font-display text-[1.55rem] font-bold uppercase leading-[1.05] text-brand-ink">
               {item.title}
             </h3>
             {item.text ? (
-              <span className="mt-2 block text-[0.95rem] leading-relaxed text-muted-foreground">
+              <span className="mt-2 block text-[1.04rem] leading-relaxed text-muted-foreground">
                 {item.text}
               </span>
             ) : null}
@@ -613,8 +611,6 @@ export type Panel = {
   /** "At a glance" details shown when the card is opened (desktop). */
   details?: PanelDetails | undefined;
 };
-
-const pad = (index: number) => String(index + 1).padStart(2, "0");
 
 /**
  * A row of photo cards. Phones: one column; tablets: two. On desktop the row
@@ -759,7 +755,7 @@ export function PanelStrip({
             <h2
               id={headingId}
               className={cn(
-                "display-title mt-2 text-[2.4rem] sm:text-5xl",
+                "display-title mt-2 text-[2.6rem] sm:text-[3.3rem]",
                 light ? "text-brand-ink" : "text-on-dark max-lg:text-brand-ink",
               )}
             >
@@ -874,7 +870,7 @@ function PanelStack({
         const summary = panel.details?.summary ?? panel.description ?? panel.tagline;
         const cta = panel.cta ?? `Explore ${panel.title}`;
         const ctaClass = cn(
-          "group/cta flex min-h-12 w-full items-center justify-between gap-3 rounded-sm px-5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 sm:w-auto sm:min-w-[16rem]",
+          "group/cta flex min-h-12 w-full items-center justify-between gap-3 rounded-sm px-5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.14em] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 sm:w-auto sm:min-w-[16rem]",
           light
             ? "bg-navy-deep text-white hover:bg-brand focus-visible:ring-brand focus-visible:ring-offset-white"
             : "bg-white text-navy-deep hover:bg-mist focus-visible:ring-mist focus-visible:ring-offset-navy-deep",
@@ -916,20 +912,12 @@ function PanelStack({
                   className="panel-stack-photo absolute inset-0 size-full object-cover"
                 />
                 <span className="panel-stack-shade absolute inset-0" aria-hidden="true" />
-                <span className="relative flex min-w-0 flex-1 items-baseline gap-3 sm:gap-4">
-                  <span
-                    className={cn(
-                      "shrink-0 font-display text-[0.8rem] font-semibold tabular-nums tracking-[0.16em]",
-                      light ? "text-brand" : "text-mist [text-shadow:0_1px_6px_rgb(0_0_0/0.5)]",
-                    )}
-                  >
-                    {pad(index)}
-                  </span>
+                <span className="relative flex min-w-0 flex-1 items-baseline">
                   <span className="min-w-0">
                     {panel.tag ? (
                       <span
                         className={cn(
-                          "mb-1 hidden font-display text-[0.7rem] font-semibold uppercase tracking-[0.22em] group-data-[open]/item:block",
+                          "mb-1 hidden font-display text-[0.78rem] font-semibold uppercase tracking-[0.22em] group-data-[open]/item:block",
                           light ? "text-brand" : "text-on-dark/80",
                         )}
                       >
@@ -938,7 +926,7 @@ function PanelStack({
                     ) : null}
                     <span
                       className={cn(
-                        "block font-display text-[1.12rem] font-semibold uppercase leading-[1.1] tracking-[0.01em] group-data-[open]/item:text-[1.45rem] sm:text-[1.25rem] sm:group-data-[open]/item:text-[1.75rem]",
+                        "block font-display text-[1.35rem] font-bold uppercase leading-[1.05] tracking-[0.01em] group-data-[open]/item:text-[1.7rem] sm:text-[1.55rem] sm:group-data-[open]/item:text-[2.05rem]",
                         light
                           ? "text-brand-ink"
                           : "text-on-dark [text-shadow:0_1px_10px_rgb(0_0_0/0.45)]",
@@ -950,7 +938,7 @@ function PanelStack({
                 </span>
                 <span
                   className={cn(
-                    "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border pl-3 pr-2.5 font-display text-[0.68rem] font-semibold uppercase tracking-[0.16em] backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none",
+                    "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border pl-3 pr-2.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none",
                     light
                       ? "border-brand-ink/20 bg-white/80 text-brand-ink group-data-[open]/item:border-navy-deep group-data-[open]/item:bg-navy-deep group-data-[open]/item:text-white"
                       : "border-on-dark/40 bg-navy-deep/40 text-on-dark group-data-[open]/item:border-white group-data-[open]/item:bg-white group-data-[open]/item:text-navy-deep",
@@ -988,7 +976,7 @@ function PanelStack({
                         </span>
                         <span
                           className={cn(
-                            "font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em]",
+                            "font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em]",
                             light ? "text-brand-ink" : "text-on-dark",
                           )}
                         >
@@ -998,7 +986,7 @@ function PanelStack({
                     ) : null}
                     <p
                       className={cn(
-                        "text-[0.95rem] leading-relaxed",
+                        "text-[1.04rem] leading-relaxed",
                         light ? "text-brand-ink/85" : "text-on-dark",
                       )}
                     >
@@ -1070,12 +1058,9 @@ function StripPanel({
         <span className="market-scrim absolute inset-0" aria-hidden="true" />
 
         <span className="market-tag absolute inset-x-0 top-0 z-[5] flex items-center gap-3 pt-4 font-display text-xs font-semibold uppercase tracking-[0.22em] text-on-dark sm:pt-6 sm:text-sm">
-          <span className="tabular-nums text-on-dark [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">
-            {pad(index)}
-          </span>
           {panel.tag ? (
             <>
-              <span className="block h-px w-8 bg-on-dark/40" aria-hidden="true" />
+              <span className="block h-0.5 w-8 shrink-0 bg-mist" aria-hidden="true" />
               <span className="market-tag-label truncate [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">
                 {panel.tag}
               </span>
@@ -1093,19 +1078,19 @@ function StripPanel({
                 <span className="font-display text-[1.6rem] font-bold leading-none text-mist sm:text-[1.9rem]">
                   {panel.metric.value}
                 </span>
-                <span className="market-metric-label font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-on-dark lg:min-h-[2.5em] lg:leading-[1.25]">
+                <span className="market-metric-label font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-on-dark lg:min-h-[2.5em] lg:leading-[1.25]">
                   {panel.metric.label}
                 </span>
               </span>
             ) : null}
-            <span className="market-rest-title font-display text-[1.4rem] font-semibold uppercase leading-[1.05] tracking-[0.01em] text-on-dark sm:text-[1.45rem] xl:text-[1.55rem]">
+            <span className="market-rest-title font-display text-[1.6rem] font-bold uppercase leading-[1.04] tracking-[0.01em] text-on-dark [text-shadow:0_1px_12px_rgb(0_0_0/0.35)] sm:text-[1.7rem] xl:text-[1.9rem]">
               {panel.title}
             </span>
-            <span className="market-rest-tagline mb-4 mt-1.5 line-clamp-3 text-[0.92rem] leading-snug text-on-dark">
+            <span className="market-rest-tagline mb-4 mt-1.5 line-clamp-3 text-[1rem] leading-snug text-on-dark">
               {panel.tagline}
             </span>
             {linked ? (
-              <span className="mt-auto flex min-h-11 items-center justify-between gap-2.5 border-t border-on-dark/20 pt-3.5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-on-dark transition-colors group-hover:text-mist">
+              <span className="mt-auto flex min-h-11 items-center justify-between gap-2.5 border-t border-on-dark/20 pt-3.5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.16em] text-on-dark transition-colors group-hover:text-mist">
                 {cta}
                 <ArrowRight
                   className="size-4 transition-transform duration-300 group-hover:translate-x-1"
@@ -1121,14 +1106,14 @@ function StripPanel({
       <span className="market-layer market-layer-narrow" aria-hidden="true">
         <span className="market-bar block">
           <span className="market-pad block">
-            <span className="block font-display text-[1.05rem] font-semibold uppercase leading-[1.1] tracking-[0.02em] text-on-dark [hyphens:auto]">
+            <span className="block font-display text-[1.2rem] font-bold uppercase leading-[1.08] tracking-[0.02em] text-on-dark [hyphens:auto]">
               {panel.title}
             </span>
-            <span className="mt-1.5 line-clamp-2 text-[0.82rem] leading-snug text-on-dark">
+            <span className="mt-1.5 line-clamp-2 text-[0.88rem] leading-snug text-on-dark">
               {panel.tagline}
             </span>
             {linked ? (
-              <span className="mt-3 flex items-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-mist">
+              <span className="mt-3 flex items-center gap-2 font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-mist">
                 View
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </span>
@@ -1143,19 +1128,19 @@ function StripPanel({
         <span className="market-card surface-light block overflow-hidden rounded-md bg-white text-left shadow-[0_30px_60px_-24px_rgb(5_10_25/0.65)]">
           <span className="block p-6 xl:p-7">
             {panel.tag ? (
-              <span className="flex items-center gap-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand">
+              <span className="flex items-center gap-3 font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] text-brand">
                 <span className="h-0.5 w-6 bg-brand" />
                 {panel.tag}
               </span>
             ) : null}
-            <span className="mt-2 block font-display text-[1.75rem] font-bold uppercase leading-[1.02] tracking-[0.005em] text-brand-ink xl:text-[1.95rem]">
+            <span className="mt-2 block font-display text-[2rem] font-bold uppercase leading-[1.02] tracking-[0.005em] text-brand-ink xl:text-[2.3rem]">
               {panel.title}
             </span>
             <span className="mt-3 line-clamp-3 text-[1rem] leading-relaxed text-foreground">
               {details?.summary ?? panel.tagline}
             </span>
             {linked ? (
-              <span className="mt-5 flex w-full items-center justify-between gap-3 rounded-sm bg-brand px-5 py-3.5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_12px_26px_-14px_rgb(51_74_118/0.95)] transition-colors group-hover:bg-primary-hover">
+              <span className="mt-5 flex w-full items-center justify-between gap-3 rounded-sm bg-brand px-5 py-3.5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_12px_26px_-14px_rgb(51_74_118/0.95)] transition-colors group-hover:bg-primary-hover">
                 <span className="min-w-0 truncate">{panel.cta ?? `Explore ${panel.title}`}</span>
                 <ArrowRight
                   className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
@@ -1297,12 +1282,12 @@ export function PartnerBand({
           <p className="eyebrow tracking-[0.24em]">{eyebrow}</p>
           <h2
             id="partner-title"
-            className="display-title mt-2 text-[2rem] text-on-dark sm:text-[3rem] lg:text-[3.4rem]"
+            className="display-title mt-2 text-[2.15rem] text-on-dark sm:text-[3.3rem] lg:text-[3.75rem]"
           >
             {title}
           </h2>
           <div className="mt-4 hidden h-1 w-12 bg-mist sm:block" aria-hidden="true" />
-          <div className="mt-3 max-w-lg text-[0.98rem] leading-relaxed text-on-dark sm:mt-4 sm:text-[1.05rem]">
+          <div className="mt-3 max-w-lg text-[1.06rem] leading-relaxed text-on-dark sm:mt-4 sm:text-[1.05rem]">
             {text}
           </div>
           <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:gap-4">
@@ -1320,7 +1305,7 @@ export function PartnerBand({
         <Reveal delay={140}>
           <div className="overflow-hidden rounded-xl border border-on-dark/15 bg-navy-deep/60 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.85)] backdrop-blur-md">
             {panelLabel ? (
-              <p className="hidden border-b border-on-dark/10 px-5 py-2.5 font-display sm:block text-[0.75rem] font-semibold uppercase tracking-[0.22em] text-mist sm:px-6">
+              <p className="hidden border-b border-on-dark/10 px-5 py-2.5 font-display sm:block text-[0.82rem] font-semibold uppercase tracking-[0.22em] text-mist sm:px-6">
                 {panelLabel}
               </p>
             ) : null}
@@ -1344,7 +1329,7 @@ export function PartnerBand({
                       <span className="block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.05em] text-on-dark sm:text-[1.08rem]">
                         {item.title}
                       </span>
-                      <span className="mt-0.5 block text-[0.86rem] leading-snug text-on-dark-muted sm:text-[0.9rem]">
+                      <span className="mt-0.5 block text-[0.92rem] leading-snug text-on-dark-muted sm:text-[1rem]">
                         {item.text}
                       </span>
                     </span>
@@ -1384,7 +1369,7 @@ export function PartnerBand({
               })}
             </ul>
             {panelHasEmergency ? (
-              <p className="flex items-center gap-2.5 border-t border-on-dark/10 bg-on-dark/[0.04] px-4 py-2.5 font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-on-dark sm:px-6">
+              <p className="flex items-center gap-2.5 border-t border-on-dark/10 bg-on-dark/[0.04] px-4 py-2.5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-on-dark sm:px-6">
                 <span className="relative flex size-2 shrink-0" aria-hidden="true">
                   <span className="absolute inset-0 animate-ping rounded-full bg-[#5fd17a]/70 motion-reduce:animate-none" />
                   <span className="relative size-2 rounded-full bg-[#5fd17a]" />
@@ -1431,7 +1416,7 @@ export function FaqBand({
           <p className="eyebrow tracking-[0.24em]">Questions & answers</p>
           <h2
             id="faq-title"
-            className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-5xl"
+            className="display-title mt-2 text-[2.6rem] text-brand-ink sm:text-[3.3rem]"
           >
             {title}
           </h2>
@@ -1538,11 +1523,11 @@ export function ExploreNavigator({
                       {item.title}
                     </span>
                     {active ? (
-                      <span className="mt-0.5 block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-mist">
+                      <span className="mt-0.5 block font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-mist">
                         You’re here
                       </span>
                     ) : item.tag ? (
-                      <span className="mt-0.5 block font-display text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-brand/75">
+                      <span className="mt-0.5 block font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-brand/75">
                         {item.tag}
                       </span>
                     ) : null}

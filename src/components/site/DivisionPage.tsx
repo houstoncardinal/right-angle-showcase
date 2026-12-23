@@ -66,7 +66,7 @@ function ServiceLineLink({
       to="/divisions/$division/$service"
       params={{ division: division.slug, service: line.slug }}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
         className,
       )}
     >
@@ -106,7 +106,6 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
   const sectionRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const headRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const total = String(items.length).padStart(2, "0");
 
   useEffect(() => {
     const openFromHash = () => {
@@ -177,7 +176,7 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
       <div className="site-container py-12 lg:py-16">
         <BandHeading
           id="capabilities-title"
-          eyebrow={`Division ${String(number).padStart(2, "0")} · ${division.title}`}
+          eyebrow={division.title}
           title={`${items.length} service lines. One accountable team.`}
           lead={division.overview}
         />
@@ -236,19 +235,11 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                     >
                       <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
                     </span>
-                    <span
-                      className={cn(
-                        "font-display text-xs font-semibold tabular-nums tracking-[0.12em]",
-                        selected ? "text-brand" : "text-brand/40",
-                      )}
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                   </span>
-                  <span className="mt-3.5 block font-display text-[1.05rem] font-semibold uppercase leading-tight tracking-[0.02em] text-brand-ink">
+                  <span className="mt-3.5 block font-display text-[1.3rem] font-bold uppercase leading-[1.08] tracking-[0.02em] text-brand-ink">
                     {item.title}
                   </span>
-                  <span className="mt-1 block text-[0.84rem] leading-snug text-muted-foreground">
+                  <span className="mt-1 block text-[0.92rem] leading-snug text-muted-foreground">
                     {item.lines.join(" ")}
                   </span>
                 </button>
@@ -264,11 +255,11 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
             className="mt-3 grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] overflow-hidden rounded-lg border border-border bg-white shadow-[0_24px_50px_-36px_rgb(15_24_48/0.55)] animate-in fade-in duration-300"
           >
             <div className="p-8 xl:p-10">
-              <p className="flex items-center gap-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-brand">
+              <p className="flex items-center gap-3 font-display text-[0.86rem] font-semibold uppercase tracking-[0.22em] text-brand">
                 <CurrentIcon className="size-4" aria-hidden="true" />
-                Service line {String(active + 1).padStart(2, "0")} of {total}
+                Service line
               </p>
-              <h3 className="display-title mt-2 text-[2.1rem] text-brand-ink xl:text-[2.4rem]">
+              <h3 className="display-title mt-2 text-[2.25rem] text-brand-ink xl:text-[2.65rem]">
                 {current.title}
               </h3>
               <div className="mt-4 space-y-3 text-[1rem] leading-relaxed text-muted-foreground">
@@ -283,7 +274,7 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                   href={SERVICE_REQUEST_URL}
                   icon="external"
                   variant="ghost"
-                  className="min-h-11 px-5 text-[0.8rem]"
+                  className="min-h-11 px-5 text-[0.88rem]"
                 >
                   Request this service
                 </ButtonLink>
@@ -303,9 +294,6 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                 aria-hidden="true"
               />
               <PhotoCredit src={current.image} className="bottom-2 right-2" />
-              <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 font-display text-sm font-bold tabular-nums text-navy-deep shadow-sm">
-                {String(active + 1).padStart(2, "0")} / {total}
-              </span>
             </div>
           </article>
         </div>
@@ -346,10 +334,10 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                       <Icon className="size-5" strokeWidth={1.8} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-display text-[1.05rem] font-semibold uppercase leading-tight tracking-[0.02em] text-brand-ink">
+                      <span className="block font-display text-[1.3rem] font-bold uppercase leading-[1.08] tracking-[0.02em] text-brand-ink">
                         {item.title}
                       </span>
-                      <span className="mt-0.5 block text-[0.84rem] leading-snug text-muted-foreground">
+                      <span className="mt-0.5 block text-[0.92rem] leading-snug text-muted-foreground">
                         {item.lines.join(" ")}
                       </span>
                     </span>
@@ -386,11 +374,8 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                           loading="lazy"
                           className="absolute inset-0 size-full object-cover"
                         />
-                        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 font-display text-xs font-bold tabular-nums text-navy-deep">
-                          {String(index + 1).padStart(2, "0")} / {total}
-                        </span>
                       </div>
-                      <div className="mt-4 space-y-3 text-[0.98rem] leading-relaxed text-muted-foreground">
+                      <div className="mt-4 space-y-3 text-[1.06rem] leading-relaxed text-muted-foreground">
                         {item.paragraphs.map((paragraph) => (
                           <p key={paragraph}>{paragraph}</p>
                         ))}
@@ -407,7 +392,7 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                           href={SERVICE_REQUEST_URL}
                           icon="external"
                           variant="ghost"
-                          className="min-h-12 w-full text-[0.82rem]"
+                          className="min-h-12 w-full text-[0.88rem]"
                         >
                           Request this service
                         </ButtonLink>
@@ -438,14 +423,14 @@ function DivisionNavigator({ current }: { current: string }) {
             <p className="eyebrow tracking-[0.24em]">Connected expertise</p>
             <h2
               id="all-divisions-title"
-              className="display-title mt-1.5 text-[1.7rem] text-brand-ink sm:text-[2.1rem]"
+              className="display-title mt-1.5 text-[1.85rem] text-brand-ink sm:text-[2.3rem]"
             >
               Explore other divisions.
             </h2>
           </div>
           <Link
             to="/divisions"
-            className="group hidden min-h-10 shrink-0 items-center gap-2.5 rounded-sm border border-brand/30 bg-white px-4 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:inline-flex"
+            className="group hidden min-h-10 shrink-0 items-center gap-2.5 rounded-sm border border-brand/30 bg-white px-4 font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:inline-flex"
           >
             All six divisions
             <ArrowRight
@@ -489,18 +474,18 @@ function DivisionNavigator({ current }: { current: string }) {
                   <span className="min-w-0">
                     <span
                       className={cn(
-                        "block font-display text-[0.98rem] font-semibold uppercase leading-tight tracking-[0.03em] sm:text-[1.05rem]",
+                        "block font-display text-[1.06rem] font-semibold uppercase leading-tight tracking-[0.03em] sm:text-[1.05rem]",
                         active ? "text-brand" : "text-brand-ink group-hover:text-brand",
                       )}
                     >
                       {item.title}
                     </span>
                     {active ? (
-                      <span className="mt-0.5 block font-display text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-brand">
+                      <span className="mt-0.5 block font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand">
                         You’re here
                       </span>
                     ) : (
-                      <span className="mt-0.5 hidden text-[0.8rem] leading-snug text-muted-foreground sm:line-clamp-2 xl:hidden">
+                      <span className="mt-0.5 hidden text-[0.88rem] leading-snug text-muted-foreground sm:line-clamp-2 xl:hidden">
                         {item.lines.join(" ")}
                       </span>
                     )}
@@ -512,7 +497,7 @@ function DivisionNavigator({ current }: { current: string }) {
         </ul>
         <Link
           to="/divisions"
-          className="group mt-4 flex min-h-11 items-center justify-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand sm:hidden"
+          className="group mt-4 flex min-h-11 items-center justify-center gap-2 font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-brand sm:hidden"
         >
           All six divisions
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -529,7 +514,7 @@ export function QuestionsAside() {
       <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand-ink">
         Still have questions?
       </p>
-      <p className="mt-2 text-[0.95rem] leading-relaxed text-muted-foreground">
+      <p className="mt-2 text-[1.04rem] leading-relaxed text-muted-foreground">
         Talk with the division that does the work—planned project, ongoing program or emergency.
       </p>
       <div className="mt-5 grid gap-2.5">
@@ -610,28 +595,26 @@ export function DivisionPage({ division }: { division: Division }) {
               <p className="eyebrow tracking-[0.24em]">Experience you can verify</p>
               <h2
                 id="expertise-title"
-                className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem] lg:text-[2.6rem]"
+                className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.75rem] lg:text-[2.85rem]"
               >
                 {division.intro.title}
               </h2>
               <Paragraphs items={introParagraphs} />
               {/* How we deliver — the four commitments, condensed */}
               <div className="mt-6">
-                <h3 className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
+                <h3 className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
                   How we deliver
                 </h3>
                 <ol className="mt-2.5 grid grid-cols-2 gap-2">
                   {capabilityStatement.motto.map((step, index) => (
                     <li key={step} className="rounded-md border border-border bg-white px-3 py-2.5">
-                      <span className="flex items-center gap-2">
-                        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand font-display text-[0.75rem] font-bold text-white">
-                          {index + 1}
-                        </span>
-                        <span className="font-display text-[0.95rem] font-semibold uppercase leading-tight text-brand-ink">
+                      <span className="flex items-center gap-2.5">
+                        <span className="h-5 w-1 shrink-0 bg-brand" aria-hidden="true" />
+                        <span className="font-display text-[1.25rem] font-bold uppercase leading-tight text-brand-ink">
                           {step.replace(/\.$/, "")}
                         </span>
                       </span>
-                      <p className="mt-1.5 hidden text-[0.85rem] leading-snug text-muted-foreground sm:block">
+                      <p className="mt-1.5 hidden text-[0.92rem] leading-snug text-muted-foreground sm:block">
                         {division.approach[index]}
                       </p>
                     </li>
@@ -647,7 +630,7 @@ export function DivisionPage({ division }: { division: Division }) {
                     {naics.map((code) => (
                       <li
                         key={code.id}
-                        className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-2.5 py-1.5 text-[0.85rem]"
+                        className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-2.5 py-1.5 text-[0.92rem]"
                       >
                         <span className="font-display font-bold tracking-[0.06em] text-brand">
                           {code.number}
@@ -744,22 +727,22 @@ export function DivisionPage({ division }: { division: Division }) {
                           className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,color-mix(in_oklab,var(--navy-deep)_55%,transparent)_100%)]"
                           aria-hidden="true"
                         />
-                        <span className="absolute bottom-3 left-4 hidden font-display text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-white sm:block [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] sm:left-5">
+                        <span className="absolute bottom-3 left-4 hidden font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-white sm:block [text-shadow:0_1px_8px_rgb(0_0_0/0.5)] sm:left-5">
                           {market.tagline}
                         </span>
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:justify-start sm:p-5 lg:p-6">
-                        <span className="mb-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand sm:hidden">
+                        <span className="mb-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-brand sm:hidden">
                           {market.tagline}
                         </span>
                         <span className="font-display text-[1.12rem] font-semibold uppercase leading-tight text-brand-ink transition-colors group-hover:text-brand sm:text-[1.3rem]">
                           {market.title}
                         </span>
-                        <span className="mt-1.5 text-[0.9rem] leading-snug text-muted-foreground sm:mt-2 sm:text-[0.95rem]">
+                        <span className="mt-1.5 text-[1rem] leading-snug text-muted-foreground sm:mt-2 sm:text-[1.04rem]">
                           {market.card.summary}
                         </span>
                         <span className="mt-auto hidden pt-5 sm:block">
-                          <span className="flex items-center justify-between border-t border-border pt-4 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand">
+                          <span className="flex items-center justify-between border-t border-border pt-4 font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-brand">
                             Explore market
                             <span
                               className="grid size-8 place-items-center rounded-full border border-border transition-colors duration-300 group-hover:border-brand group-hover:bg-brand group-hover:text-white"

@@ -421,7 +421,7 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
                   </Dialog.Title>
                   <Dialog.Description
                     id="a11y-desc"
-                    className="mt-0.5 text-[0.9rem] leading-snug text-muted-foreground"
+                    className="mt-0.5 text-[1rem] leading-snug text-muted-foreground"
                   >
                     Adjust this website to how you see, read and move.
                   </Dialog.Description>
@@ -437,7 +437,7 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
 
             <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-tint px-3.5 py-2">
               <p
-                className="flex items-center gap-2 text-[0.88rem] font-medium text-brand-ink"
+                className="flex items-center gap-2 text-[0.95rem] font-medium text-brand-ink"
                 aria-live="polite"
               >
                 <span
@@ -453,7 +453,7 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
                   update(defaultA11y);
                 }}
                 disabled={!active}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-[0.88rem] font-semibold text-brand transition-colors hover:bg-mist-soft disabled:pointer-events-none disabled:opacity-40"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-[0.95rem] font-semibold text-brand transition-colors hover:bg-mist-soft disabled:pointer-events-none disabled:opacity-40"
               >
                 <RotateCcw className="size-4" aria-hidden="true" /> Reset all
               </button>
@@ -478,7 +478,7 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
                     onClick={() => setTab(item.id)}
                     onKeyDown={(event) => onTabKey(event, index)}
                     className={cn(
-                      "min-h-10 rounded-md px-1 text-[0.84rem] font-semibold transition-colors",
+                      "min-h-10 rounded-md px-1 text-[0.92rem] font-semibold transition-colors",
                       selected
                         ? "bg-white text-brand shadow-[0_1px_3px_rgb(15_25_55/0.18)]"
                         : "text-muted-foreground hover:text-brand-ink",
@@ -593,10 +593,10 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
                     <div className="flex items-center gap-3.5 rounded-xl border border-border p-3.5">
                       <IconChip icon={status.speaking ? Square : Play} on={status.speaking} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[0.95rem] font-semibold text-brand-ink">
+                        <p className="text-[1.04rem] font-semibold text-brand-ink">
                           Read this page
                         </p>
-                        <p className="text-[0.84rem] text-muted-foreground" aria-live="polite">
+                        <p className="text-[0.92rem] text-muted-foreground" aria-live="polite">
                           {!supported
                             ? "Not supported in this browser"
                             : status.speaking
@@ -617,7 +617,7 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
                           setOpen(false);
                           window.setTimeout(() => speak(pageQueue()), 320);
                         }}
-                        className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-brand px-4 text-[0.88rem] font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-40"
+                        className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-brand px-4 text-[0.95rem] font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-40"
                       >
                         {status.speaking ? (
                           <Square className="size-3.5 fill-current" aria-hidden="true" />
@@ -657,7 +657,7 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
                             )}
                           >
                             <Hash className="size-3.5 shrink-0 text-brand/50" aria-hidden="true" />
-                            <span className="min-w-0 flex-1 text-[0.9rem] font-medium text-brand-ink group-hover:text-brand">
+                            <span className="min-w-0 flex-1 text-[1rem] font-medium text-brand-ink group-hover:text-brand">
                               {item.text}
                             </span>
                             <ArrowRight
@@ -669,13 +669,13 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-[0.88rem] text-muted-foreground">
+                    <p className="text-[0.95rem] text-muted-foreground">
                       No headings found on this page.
                     </p>
                   )}
                 </Section>
                 <Section title="Keyboard shortcuts">
-                  <dl className="overflow-hidden rounded-xl border border-border text-[0.88rem]">
+                  <dl className="overflow-hidden rounded-xl border border-border text-[0.95rem]">
                     {SHORTCUTS.map(([keys, label]) => (
                       <div
                         key={label}
@@ -702,11 +702,11 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
 
           {/* Footer */}
           <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-tint px-5 py-3 sm:px-6">
-            <p className="text-[0.8rem] text-muted-foreground">Saved on this device only.</p>
+            <p className="text-[0.88rem] text-muted-foreground">Saved on this device only.</p>
             <Dialog.Close asChild>
               <Link
                 to="/accessibility"
-                className="group inline-flex min-h-10 items-center gap-1.5 text-[0.9rem] font-semibold text-brand"
+                className="group inline-flex min-h-10 items-center gap-1.5 text-[1rem] font-semibold text-brand"
               >
                 Accessibility statement
                 <ArrowRight
@@ -730,10 +730,10 @@ export function AccessibilityPanel({ defaultOpen = false }: { defaultOpen?: bool
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <section className="mt-7 first:mt-0">
-      <h3 className="text-[0.76rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+      <h3 className="text-[0.86rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
         {title}
       </h3>
-      {hint ? <p className="mt-0.5 text-[0.82rem] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-[0.88rem] text-muted-foreground">{hint}</p> : null}
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -784,10 +784,10 @@ function SwitchCard({
     >
       <IconChip icon={icon} on={on} />
       <span className="min-w-0 flex-1">
-        <span className="block text-[0.96rem] font-semibold leading-snug text-brand-ink">
+        <span className="block text-[1.04rem] font-semibold leading-snug text-brand-ink">
           {label}
         </span>
-        <span className="mt-0.5 block text-[0.84rem] leading-snug text-muted-foreground">
+        <span className="mt-0.5 block text-[0.92rem] leading-snug text-muted-foreground">
           {hint}
         </span>
       </span>
@@ -875,13 +875,13 @@ function SpeechBar({ status, onStop }: { status: SpeechStatus; onStop: () => voi
       className="fixed bottom-4 left-1/2 z-[95] flex -translate-x-1/2 items-center gap-3 rounded-full bg-navy-deep py-2 pl-4 pr-2 text-white shadow-[0_18px_40px_-16px_rgb(5_10_25/0.8)]"
     >
       <Volume2 className="size-4 text-mist" aria-hidden="true" />
-      <span className="whitespace-nowrap text-[0.88rem] font-medium">
+      <span className="whitespace-nowrap text-[0.95rem] font-medium">
         Reading aloud{status.total > 1 ? ` · ${status.index} of ${status.total}` : ""}
       </span>
       <button
         type="button"
         onClick={onStop}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[0.84rem] font-semibold text-navy-deep"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[0.92rem] font-semibold text-navy-deep"
       >
         <Square className="size-3 fill-current" aria-hidden="true" /> Stop
       </button>

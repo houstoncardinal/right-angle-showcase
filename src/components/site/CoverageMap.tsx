@@ -169,7 +169,7 @@ function MapCanvas({
             onClick={() => onPick({ kind: "region", id: region.id })}
             aria-label={`${region.name}: contact details`}
             className={cn(
-              "absolute inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-[0.35em] whitespace-nowrap rounded-full bg-navy-deep/85 px-[0.6em] py-[0.3em] font-display text-[clamp(0.5rem,1.45cqw,0.76rem)] font-semibold uppercase leading-none tracking-[0.12em] text-white ring-1 ring-white/15 transition-[opacity,background-color] duration-300 hover:bg-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+              "absolute inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-[0.35em] whitespace-nowrap rounded-full bg-navy-deep/85 px-[0.6em] py-[0.3em] font-display text-[clamp(0.62rem,1.6cqw,0.86rem)] font-semibold uppercase leading-none tracking-[0.08em] text-white ring-1 ring-white/15 transition-[opacity,background-color] duration-300 hover:bg-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
               focus !== null && focus !== region.id && "opacity-30",
             )}
             style={{ left: `${x}%`, top: `${y}%` }}
@@ -252,7 +252,7 @@ function MapCanvas({
 
       {hovered ? (
         <span
-          className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-white px-2.5 py-1.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-navy-deep shadow-card [@media(hover:hover)]:block"
+          className="pointer-events-none absolute z-10 hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-white px-2.5 py-1.5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.1em] text-navy-deep shadow-card [@media(hover:hover)]:block"
           style={{
             left: `${pct(hovered.c).x}%`,
             top: `calc(${pct(hovered.c).y}% - 0.75rem)`,
@@ -295,7 +295,7 @@ function ContactActions({
   const row =
     "flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors hover:bg-white/[0.07] focus-visible:bg-white/[0.07] focus-visible:outline-none";
   const label =
-    "block font-display text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-on-dark/70";
+    "block font-display text-[0.74rem] font-semibold uppercase tracking-[0.16em] text-on-dark/70";
   return (
     <ul className="-mx-3 mt-3 space-y-0.5">
       <li>
@@ -312,7 +312,7 @@ function ContactActions({
           <Mail className="size-4 shrink-0 text-mist" aria-hidden="true" />
           <span className="min-w-0">
             <span className={label}>Email</span>
-            <span className="block break-all text-[0.86rem] font-semibold text-on-dark">
+            <span className="block break-all text-[0.92rem] font-semibold text-on-dark">
               {email}
             </span>
           </span>
@@ -345,7 +345,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="-ml-1.5 flex min-h-9 w-fit items-center gap-1 rounded-sm px-1.5 font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-on-dark/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      className="-ml-1.5 flex min-h-9 w-fit items-center gap-1 rounded-sm px-1.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-on-dark/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
     >
       <ChevronLeft className="size-4" aria-hidden="true" /> All locations
     </button>
@@ -360,7 +360,7 @@ function OfficeCard({ office, onPick }: { office: SiteOffice; onPick: (pick: Pic
   return (
     <div>
       <BackButton onClick={() => onPick(null)} />
-      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-safety-red px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">
+      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-safety-red px-2.5 py-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-white">
         {hq ? <Building2 className="size-3" aria-hidden="true" /> : null}
         {office.label}
       </p>
@@ -368,7 +368,7 @@ function OfficeCard({ office, onPick }: { office: SiteOffice; onPick: (pick: Pic
         {office.city}, {office.state}
       </h3>
       {office.street ? (
-        <address className="mt-2 text-[0.88rem] not-italic leading-snug text-on-dark/85">
+        <address className="mt-2 text-[0.95rem] not-italic leading-snug text-on-dark/85">
           {addressLines(office).map((line) => (
             <span key={line} className="block">
               {line}
@@ -380,7 +380,7 @@ function OfficeCard({ office, onPick }: { office: SiteOffice; onPick: (pick: Pic
         <button
           type="button"
           onClick={() => onPick({ kind: "region", id: team.id })}
-          className="mt-2 flex items-start gap-2 text-left text-[0.84rem] leading-snug text-on-dark/80 hover:text-white"
+          className="mt-2 flex items-start gap-2 text-left text-[0.92rem] leading-snug text-on-dark/80 hover:text-white"
         >
           <Swatch color={team.color} className="mt-0.5" />
           <span>
@@ -405,13 +405,13 @@ function RegionCard({ region, onPick }: { region: ServiceArea; onPick: (pick: Pi
   return (
     <div>
       <BackButton onClick={() => onPick(null)} />
-      <p className="mt-2 flex items-center gap-2 font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-mist">
+      <p className="mt-2 flex items-center gap-2 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-mist">
         <Swatch color={region.color} /> Service area
       </p>
       <h3 className="mt-1.5 font-display text-[1.5rem] font-semibold uppercase leading-none tracking-[0.02em] text-white">
         {region.name}
       </h3>
-      <p className="mt-2 text-[0.86rem] leading-snug text-on-dark/85">
+      <p className="mt-2 text-[0.92rem] leading-snug text-on-dark/85">
         <span className="font-semibold text-white">
           Serves {region.states.length} state{region.states.length === 1 ? "" : "s"}:
         </span>{" "}
@@ -424,7 +424,7 @@ function RegionCard({ region, onPick }: { region: ServiceArea; onPick: (pick: Pi
               key={office.id}
               type="button"
               onClick={() => onPick({ kind: "office", id: office.id })}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/20 px-2.5 text-[0.8rem] font-semibold text-on-dark transition-colors hover:border-white/50 hover:bg-white/5"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/20 px-2.5 text-[0.88rem] font-semibold text-on-dark transition-colors hover:border-white/50 hover:bg-white/5"
             >
               <MapPin className="size-3.5 text-safety-red" aria-hidden="true" />
               {office.city}, {office.state}
@@ -433,7 +433,7 @@ function RegionCard({ region, onPick }: { region: ServiceArea; onPick: (pick: Pi
           ))}
         </div>
       ) : (
-        <p className="mt-2 text-[0.82rem] text-on-dark/70">
+        <p className="mt-2 text-[0.88rem] text-on-dark/70">
           Crews deploy from our nearest office; call the regional line to dispatch.
         </p>
       )}
@@ -456,7 +456,7 @@ function LocationList({
     "flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.08] focus-visible:outline-none sm:px-5";
   return (
     <div>
-      <p className="px-4 pb-1.5 pt-3 font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-mist sm:px-5">
+      <p className="px-4 pb-1.5 pt-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-mist sm:px-5">
         Locations · tap for contacts
       </p>
       <ul className="divide-y divide-white/10 border-y border-white/10">
@@ -477,10 +477,10 @@ function LocationList({
                 )}
               />
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.05em] text-white">
+                <span className="block font-display text-[1.04rem] font-semibold uppercase leading-tight tracking-[0.05em] text-white">
                   {office.city}, {office.state}
                 </span>
-                <span className="block text-[0.78rem] leading-tight text-on-dark/75">
+                <span className="block text-[0.86rem] leading-tight text-on-dark/75">
                   {office.label}
                 </span>
               </span>
@@ -499,10 +499,10 @@ function LocationList({
             >
               <Swatch color={region.color} />
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.05em] text-white">
+                <span className="block font-display text-[1.04rem] font-semibold uppercase leading-tight tracking-[0.05em] text-white">
                   {region.name}
                 </span>
-                <span className="block text-[0.78rem] leading-tight text-on-dark/75">
+                <span className="block text-[0.86rem] leading-tight text-on-dark/75">
                   Serves {region.states.join(", ")}
                 </span>
               </span>
@@ -511,7 +511,7 @@ function LocationList({
           </li>
         ))}
       </ul>
-      <p className="flex items-start gap-2.5 px-4 py-3 text-[0.8rem] leading-snug text-on-dark/75 sm:px-5">
+      <p className="flex items-start gap-2.5 px-4 py-3 text-[0.88rem] leading-snug text-on-dark/75 sm:px-5">
         <Swatch color={null} className="mt-0.5" />
         <span>
           <span className="font-semibold text-white">Nationwide deployment:</span> all 50 states +
@@ -618,11 +618,11 @@ export function CoveragePanel({
 
       {/* Summary + pin legend */}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-white/10 px-4 py-3 sm:px-5">
-        <p className="font-display text-[0.76rem] font-semibold uppercase tracking-[0.16em] text-on-dark">
+        <p className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-on-dark">
           HQ + {branchCount} field office{branchCount === 1 ? "" : "s"} · {areas.length} regional
           team{areas.length === 1 ? "" : "s"} · <span className="text-mist">Nationwide</span>
         </p>
-        <ul className="flex items-center gap-4 font-display text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-on-dark/85">
+        <ul className="flex items-center gap-4 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-on-dark/85">
           <li className="flex items-center gap-1.5">
             <span
               className="size-2.5 rounded-[2px] bg-safety-red ring-2 ring-white"
@@ -676,7 +676,7 @@ export function CoveragePanel({
           </div>
           <p
             className={cn(
-              "mt-2 hidden text-center text-[0.74rem] text-on-dark/60 sm:block",
+              "mt-2 hidden text-center text-[0.82rem] text-on-dark/60 sm:block",
               fit && "lg:hidden",
             )}
           >
@@ -748,20 +748,20 @@ export function LocationDirectory({ className }: { className?: string }) {
             card.hq ? "border-brand/40 shadow-[inset_3px_0_0_var(--safety-red)]" : "border-border",
           )}
         >
-          <p className="font-display text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-brand">
+          <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand">
             {card.eyebrow}
           </p>
           <h3 className="mt-1 font-display text-[1.12rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink">
             {card.title}
           </h3>
-          <p className="mt-1 text-[0.84rem] leading-snug text-muted-foreground">
+          <p className="mt-1 text-[0.92rem] leading-snug text-muted-foreground">
             {card.lines.map((line) => (
               <span key={line} className="block">
                 {line}
               </span>
             ))}
           </p>
-          <div className="mt-auto space-y-0.5 pt-3 text-[0.88rem]">
+          <div className="mt-auto space-y-0.5 pt-3 text-[0.95rem]">
             <a
               href={card.tel}
               className="flex min-h-8 items-center gap-2 font-semibold text-brand-ink hover:text-brand"
@@ -781,7 +781,7 @@ export function LocationDirectory({ className }: { className?: string }) {
                 href={card.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex min-h-8 items-center gap-2 font-display text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-brand hover:text-brand-ink"
+                className="flex min-h-8 items-center gap-2 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-brand hover:text-brand-ink"
               >
                 <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                 Directions
@@ -792,19 +792,19 @@ export function LocationDirectory({ className }: { className?: string }) {
         </li>
       ))}
       <li className="flex flex-col rounded-lg border border-border bg-tint p-4">
-        <p className="font-display text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-brand">
+        <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-brand">
           Nationwide deployment
         </p>
         <h3 className="mt-1 font-display text-[1.12rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink">
           All 50 states + OCONUS
         </h3>
-        <p className="mt-1 text-[0.84rem] leading-snug text-muted-foreground">
+        <p className="mt-1 text-[0.92rem] leading-snug text-muted-foreground">
           Labor, equipment and resources mobilize from any office—including remote, contingency and
           expeditionary support.
         </p>
         <a
           href={EMERGENCY_TEL}
-          className="mt-auto flex min-h-8 items-center gap-2 pt-3 text-[0.88rem] font-semibold text-safety-red hover:text-safety-red-hover"
+          className="mt-auto flex min-h-8 items-center gap-2 pt-3 text-[0.95rem] font-semibold text-safety-red hover:text-safety-red-hover"
         >
           <Siren className="size-3.5 shrink-0" aria-hidden="true" />
           24/7: {EMERGENCY_PHONE}

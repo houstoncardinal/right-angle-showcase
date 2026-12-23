@@ -117,7 +117,7 @@ export function LegalPage({ type }: { type: "privacy" | "terms" | "accessibility
                   index ? "mt-12 scroll-mt-40 border-t border-border pt-12" : "scroll-mt-40"
                 }
               >
-                <h2 className="display-title text-3xl text-brand-ink sm:text-[2.2rem]">
+                <h2 className="display-title text-[2.05rem] text-brand-ink sm:text-[2.4rem]">
                   {section.title}
                 </h2>
                 <div className="mt-5 space-y-4 text-[1.05rem] leading-relaxed text-foreground">

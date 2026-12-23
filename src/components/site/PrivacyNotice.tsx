@@ -22,7 +22,7 @@ export function PrivacyNotice({
   return (
     <p
       className={cn(
-        "flex items-start gap-2 text-[0.8rem] leading-relaxed",
+        "flex items-start gap-2 text-[0.88rem] leading-relaxed",
         tone === "dark" ? "text-on-dark/75" : "text-muted-foreground",
         className,
       )}

@@ -167,7 +167,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
             <p className="eyebrow tracking-[0.24em]">How RAS delivers it</p>
             <h2
               id="overview-title"
-              className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem] lg:text-[2.6rem]"
+              className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.75rem] lg:text-[2.85rem]"
             >
               {capability.overview.title}
             </h2>
@@ -180,14 +180,14 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                   key={point.label}
                   className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-baseline sm:gap-5 sm:px-5 sm:py-3.5"
                 >
-                  <span className="flex items-center gap-2.5 font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink">
+                  <span className="flex items-center gap-2.5 font-display text-[1.04rem] font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink">
                     <span
                       className="h-3.5 w-[3px] shrink-0 rounded-full bg-brand"
                       aria-hidden="true"
                     />
                     {point.label}
                   </span>
-                  <span className="text-[0.92rem] leading-snug text-muted-foreground">
+                  <span className="text-[1rem] leading-snug text-muted-foreground">
                     <ContactText text={point.text} />
                   </span>
                 </li>
@@ -202,7 +202,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                   {codes.map((code) => (
                     <li
                       key={code.id}
-                      className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-2.5 py-1.5 text-[0.82rem]"
+                      className="inline-flex items-center gap-2 rounded-sm border border-border bg-white px-2.5 py-1.5 text-[0.88rem]"
                     >
                       <span className="font-display font-bold tracking-[0.06em] text-brand">
                         {code.number}
@@ -233,14 +233,14 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
               {/* Credentials: on the photo from tablets up; a navy card on phones. */}
               {credentials.length ? (
                 <figcaption className="relative bg-navy-deep p-4 sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-transparent sm:p-5 lg:p-6">
-                  <p className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.22em] text-mist">
+                  <p className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.22em] text-mist">
                     Credentials
                   </p>
                   <ul className="mt-2.5 flex flex-wrap gap-1.5">
                     {credentials.map((credential) => (
                       <li
                         key={credential.id}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-on-dark/25 bg-navy-deep/60 px-2.5 py-1 text-[0.8rem] leading-tight text-on-dark backdrop-blur-sm"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-on-dark/25 bg-navy-deep/60 px-2.5 py-1 text-[0.88rem] leading-tight text-on-dark backdrop-blur-sm"
                       >
                         <Check
                           className="size-3.5 shrink-0 text-mist"
@@ -269,7 +269,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
           key: step,
           title: step,
           text: capability.approach[index],
-          icon: <StepBadge n={index + 1} />,
+          icon: <StepBadge />,
         }))}
       />
 
@@ -306,7 +306,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                     className="flex items-center gap-2.5 bg-white px-3 py-3 sm:gap-3 sm:px-5 sm:py-3.5"
                   >
                     <MapPin className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                    <span className="font-display text-[0.88rem] font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink sm:text-[0.98rem]">
+                    <span className="font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink sm:text-[1.06rem]">
                       {environment}
                     </span>
                   </li>
@@ -336,7 +336,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                       aria-hidden="true"
                     />
                     <span className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
-                      <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                      <span className="block font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-mist">
                         Market
                       </span>
                       <span className="mt-1 flex items-center justify-between gap-3 font-display text-base font-semibold uppercase leading-tight text-on-dark sm:text-xl">

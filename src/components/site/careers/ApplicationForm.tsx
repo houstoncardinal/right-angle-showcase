@@ -300,7 +300,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
         <p className="eyebrow mt-6 tracking-[0.22em]">
           {done.duplicate ? "Already received" : "Application received"}
         </p>
-        <h3 className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem]">
+        <h3 className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.75rem]">
           Thank you, {done.firstName}.
         </h3>
         <p className="mt-3 max-w-2xl text-[1.05rem] leading-relaxed text-foreground">
@@ -319,7 +319,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
         </p>
         <dl className="mt-6 inline-grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
           <div className="bg-tint px-5 py-3">
-            <dt className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <dt className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Your reference
             </dt>
             <dd className="mt-0.5 font-display text-[1.15rem] font-bold tracking-[0.06em] text-brand-ink">
@@ -327,7 +327,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
             </dd>
           </div>
           <div className="bg-tint px-5 py-3">
-            <dt className="font-display text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <dt className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Position
             </dt>
             <dd className="mt-0.5 font-medium text-brand-ink">{job?.title ?? "Talent network"}</dd>
@@ -342,16 +342,16 @@ export function ApplicationForm({ job }: { job: Job | null }) {
             <li key={title} className="rounded-lg border border-border bg-white p-4">
               <span
                 className={cn(
-                  "grid size-7 place-items-center rounded-full text-[0.8rem] font-bold",
+                  "grid size-7 place-items-center rounded-full text-[0.88rem] font-bold",
                   index === 0 ? "bg-brand text-white" : "bg-tint text-brand",
                 )}
               >
                 {index === 0 ? <Check className="size-4" strokeWidth={3} /> : index + 1}
               </span>
-              <p className="mt-2 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+              <p className="mt-2 font-display text-[1.04rem] font-semibold uppercase tracking-[0.08em] text-brand-ink">
                 {title}
               </p>
-              <p className="mt-0.5 text-[0.88rem] leading-snug text-muted-foreground">{text}</p>
+              <p className="mt-0.5 text-[0.95rem] leading-snug text-muted-foreground">{text}</p>
             </li>
           ))}
         </ol>
@@ -375,7 +375,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
     >
       {/* Progress */}
       <div className="mb-6 rounded-lg border border-border bg-tint/60 px-4 py-3">
-        <div className="flex items-center justify-between gap-3 text-[0.88rem]">
+        <div className="flex items-center justify-between gap-3 text-[0.95rem]">
           <span className="font-medium text-brand-ink" aria-live="polite">
             {complete === REQUIRED.length
               ? "Everything’s filled in—ready to send."
@@ -423,7 +423,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
             className="col-span-2 sm:col-span-1"
             hint={
               emailSuggestion ? (
-                <span className="text-[0.88rem] text-brand-ink">
+                <span className="text-[0.95rem] text-brand-ink">
                   Did you mean{" "}
                   <button
                     type="button"
@@ -501,7 +501,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
                 <label
                   key={value}
                   className={cn(
-                    "flex min-h-12 min-w-24 flex-1 cursor-pointer items-center justify-center rounded-lg border bg-white px-5 text-[0.95rem] font-medium transition-colors has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring hover:border-brand/45 sm:flex-none",
+                    "flex min-h-12 min-w-24 flex-1 cursor-pointer items-center justify-center rounded-lg border bg-white px-5 text-[1.04rem] font-medium transition-colors has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring hover:border-brand/45 sm:flex-none",
                     errors.authorized ? "border-safety-red/60" : "border-input",
                   )}
                 >
@@ -531,7 +531,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
           <div className="col-span-2 grid gap-2">
             <span className="flex flex-wrap items-baseline justify-between gap-x-3">
               <Label text="Resume" />
-              <span className="text-[0.82rem] text-muted-foreground">
+              <span className="text-[0.88rem] text-muted-foreground">
                 PDF, Word or a photo · up to 5 MB
               </span>
             </span>
@@ -581,7 +581,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
                 )}
               >
                 <Paperclip className="size-5 text-brand" aria-hidden="true" />
-                <span className="text-[0.95rem] font-medium text-brand-ink">
+                <span className="text-[1.04rem] font-medium text-brand-ink">
                   <span className="hidden sm:inline">Drop your resume here or </span>
                   <span className="text-brand underline underline-offset-4">choose a file</span>
                 </span>
@@ -608,7 +608,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
               <Label text={job ? "Why you’re a fit" : "The work you’re looking for"} />
               <span
                 className={cn(
-                  "text-[0.82rem] tabular-nums",
+                  "text-[0.88rem] tabular-nums",
                   messageLength >= MESSAGE_MIN ? "text-emerald-700" : "text-muted-foreground",
                 )}
               >
@@ -664,7 +664,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
       {failure || problems ? (
         <p
           role="alert"
-          className="mt-6 flex items-start gap-2.5 rounded-lg border border-safety-red/30 bg-safety-red/[0.05] px-4 py-3 text-[0.92rem] text-brand-ink"
+          className="mt-6 flex items-start gap-2.5 rounded-lg border border-safety-red/30 bg-safety-red/[0.05] px-4 py-3 text-[1rem] text-brand-ink"
         >
           <AlertCircle className="mt-0.5 size-4.5 shrink-0 text-safety-red" aria-hidden="true" />
           {failure ||
@@ -673,7 +673,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
       ) : null}
 
       <div className="mt-6 flex flex-col-reverse gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-start gap-2 text-[0.84rem] leading-snug text-muted-foreground">
+        <p className="flex items-start gap-2 text-[0.92rem] leading-snug text-muted-foreground">
           <Lock className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden="true" />
           <span>
             All fields are required except LinkedIn. Sent securely and used only for hiring at RAS.{" "}
@@ -690,7 +690,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
         <button
           type="submit"
           disabled={sending}
-          className="group inline-flex min-h-13 w-full shrink-0 items-center justify-center gap-3 rounded-md bg-brand px-8 py-3.5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_14px_30px_-14px_rgb(51_74_118/0.95)] transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+          className="group inline-flex min-h-13 w-full shrink-0 items-center justify-center gap-3 rounded-md bg-brand px-8 py-3.5 font-display text-[1.04rem] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_14px_30px_-14px_rgb(51_74_118/0.95)] transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 sm:w-auto"
         >
           {sending ? (
             <>
@@ -712,7 +712,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
         extra="Your information is used only to consider you for employment at RAS."
         className="mt-4"
       />
-      <p className="mt-3 text-[0.8rem] text-muted-foreground">
+      <p className="mt-3 text-[0.88rem] text-muted-foreground">
         Need help applying? Call{" "}
         <a href={OFFICE_TEL} className="font-medium text-brand hover:underline">
           {OFFICE_PHONE}
@@ -727,7 +727,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
   return (
     <fieldset className="min-w-0">
       <legend className="mb-4 flex w-full items-center gap-3 border-b border-border pb-2.5">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand font-display text-[0.85rem] font-bold text-white">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand font-display text-[0.92rem] font-bold text-white">
           {number}
         </span>
         <span className="font-display text-[1.05rem] font-semibold uppercase tracking-[0.1em] text-brand-ink">
@@ -741,10 +741,10 @@ function Step({ number, title, children }: { number: number; title: string; chil
 
 function Label({ text, optional }: { text: string; optional?: boolean }) {
   return (
-    <span className="font-display text-[0.85rem] font-semibold uppercase tracking-[0.12em] text-brand-ink">
+    <span className="font-display text-[0.92rem] font-semibold uppercase tracking-[0.12em] text-brand-ink">
       {text}
       {optional ? (
-        <span className="ml-2 font-sans text-[0.82rem] font-normal normal-case tracking-normal text-muted-foreground">
+        <span className="ml-2 font-sans text-[0.88rem] font-normal normal-case tracking-normal text-muted-foreground">
           Optional
         </span>
       ) : (
@@ -760,7 +760,7 @@ function ErrorText({ id, children }: { id?: string; children: ReactNode }) {
   return (
     <p
       id={id}
-      className="mt-1 flex items-start gap-1.5 text-[0.86rem] font-medium leading-snug text-safety-red"
+      className="mt-1 flex items-start gap-1.5 text-[0.92rem] font-medium leading-snug text-safety-red"
     >
       <AlertCircle className="mt-px size-4 shrink-0" aria-hidden="true" />
       {children}

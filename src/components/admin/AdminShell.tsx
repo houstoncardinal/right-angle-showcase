@@ -307,7 +307,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-[#f6f7f9] font-sans text-slate-900 lg:grid lg:h-dvh lg:grid-cols-[15rem_minmax(0,1fr)] lg:overflow-hidden">
+    <div
+      data-admin
+      className="min-h-dvh bg-[#f6f7f9] font-sans text-slate-900 lg:grid lg:h-dvh lg:grid-cols-[15rem_minmax(0,1fr)] lg:overflow-hidden"
+    >
       {/* Sidebar: never scrolls, every label in view */}
       <aside className="hidden h-dvh flex-col overflow-hidden border-r border-slate-200 bg-white px-3 lg:flex">
         <div className="flex h-14 shrink-0 items-center px-1.5">{brand}</div>

@@ -24,7 +24,7 @@ export function PostMeta({
   return (
     <p
       className={cn(
-        "flex flex-wrap items-center gap-x-2.5 gap-y-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em]",
+        "flex flex-wrap items-center gap-x-2.5 gap-y-1 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em]",
         dark ? "text-white/75" : "text-muted-foreground/80",
         className,
       )}
@@ -54,7 +54,7 @@ export function CategoryKicker({
   className?: string;
 }) {
   const classes = cn(
-    "relative z-10 inline-flex items-center gap-2 font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] transition-colors",
+    "relative z-10 inline-flex items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] transition-colors",
     dark ? "text-mist hover:text-white" : "text-eyebrow hover:text-brand",
     className,
   );
@@ -108,7 +108,7 @@ export function FeatureCard({ post }: { post: CardPost }) {
           className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
           style={{ objectPosition: post.cover.focus }}
         />
-        <span className="absolute left-4 top-4 rounded-sm bg-white/95 px-2.5 py-1 font-display text-[0.7rem] font-bold uppercase tracking-[0.2em] text-navy-deep shadow-sm">
+        <span className="absolute left-4 top-4 rounded-sm bg-white/95 px-2.5 py-1 font-display text-[0.78rem] font-bold uppercase tracking-[0.2em] text-navy-deep shadow-sm">
           {post.featured ? "Featured" : "Latest"}
         </span>
       </div>
@@ -128,7 +128,7 @@ export function FeatureCard({ post }: { post: CardPost }) {
         <span className="min-h-6 flex-1" aria-hidden="true" />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <PostMeta post={post} />
-          <span className="inline-flex items-center gap-1.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-brand">
+          <span className="inline-flex items-center gap-1.5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-brand">
             Read the article
             <ArrowUpRight
               className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -187,20 +187,12 @@ export function PostCard({
   );
 }
 
-/** A compact numbered row (the "Latest" column). */
+/** A compact row (the "Latest" column). */
 export function PostRow({ post, number }: { post: CardPost; number?: number }) {
   return (
     <article className="group relative grid grid-cols-[minmax(0,1fr)_6.5rem] gap-4 py-5 sm:grid-cols-[minmax(0,1fr)_8rem]">
       <div className="min-w-0">
         <div className="flex items-center gap-3">
-          {number !== undefined ? (
-            <span
-              className="font-display text-[1.5rem] font-bold leading-none text-brand/30 tabular-nums"
-              aria-hidden="true"
-            >
-              {String(number).padStart(2, "0")}
-            </span>
-          ) : null}
           <CategoryKicker category={post.category} />
         </div>
         <h3 className="mt-2 font-display text-[1.3rem] font-bold leading-[1.1] text-brand-ink">

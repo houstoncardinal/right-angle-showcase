@@ -109,7 +109,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
               <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
               {BLOG_NAME}
             </p>
-            <h1 className="display-title mt-2.5 text-[2.5rem] text-on-dark sm:text-[3.3rem] lg:text-[3.85rem]">
+            <h1 className="display-title mt-2.5 text-[2.7rem] text-on-dark sm:text-[3.65rem] lg:text-[4.25rem]">
               Insight from the field.
             </h1>
             <p className="mt-3 max-w-2xl font-serif text-[1.06rem] leading-relaxed text-on-dark/88 sm:text-[1.16rem]">
@@ -127,7 +127,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search articles by topic or keyword"
-                className="h-12 w-full rounded-md border border-white/15 bg-white pl-11 pr-11 text-[16px] text-[#16213a] shadow-[0_18px_40px_-24px_rgb(0_0_0/0.7)] outline-none transition placeholder:text-[#6b7386] focus:ring-4 focus:ring-mist/40 sm:text-[0.98rem]"
+                className="h-12 w-full rounded-md border border-white/15 bg-white pl-11 pr-11 text-[16px] text-[#16213a] shadow-[0_18px_40px_-24px_rgb(0_0_0/0.7)] outline-none transition placeholder:text-[#6b7386] focus:ring-4 focus:ring-mist/40 sm:text-[1.06rem]"
               />
               {query ? (
                 <button
@@ -147,7 +147,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
             aria-label="Talk to RAS"
             className="rounded-md border border-white/12 bg-white/[0.06] p-5 backdrop-blur-sm animate-in fade-in slide-in-from-bottom-3 delay-150 duration-700 fill-mode-both sm:p-6"
           >
-            <p className="font-display text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-mist">
+            <p className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-mist">
               Have a project or an emergency?
             </p>
             <p className="mt-1.5 font-display text-[1.4rem] font-bold uppercase leading-[1.04] text-on-dark">
@@ -158,7 +158,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                 href={SERVICE_REQUEST_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="group inline-flex min-h-11 items-center justify-between gap-3 rounded-sm bg-white px-4 font-display text-[0.86rem] font-semibold uppercase tracking-[0.1em] text-navy-deep transition-colors hover:bg-mist-soft"
+                className="group inline-flex min-h-11 items-center justify-between gap-3 rounded-sm bg-white px-4 font-display text-[0.92rem] font-semibold uppercase tracking-[0.1em] text-navy-deep transition-colors hover:bg-mist-soft"
               >
                 Request service
                 <ArrowUpRight
@@ -168,7 +168,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
               </a>
               <a
                 href={EMERGENCY_TEL}
-                className="inline-flex min-h-11 items-center justify-between gap-3 rounded-sm bg-safety-red px-4 font-display text-[0.86rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-safety-red/90"
+                className="inline-flex min-h-11 items-center justify-between gap-3 rounded-sm bg-safety-red px-4 font-display text-[0.92rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-safety-red/90"
               >
                 <span className="inline-flex items-center gap-2">
                   <Siren className="size-4" aria-hidden="true" /> 24/7 emergency
@@ -189,12 +189,12 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
             </Reveal>
             <Reveal delay={100} className="mt-8 sm:mt-10">
               <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
-                <h2 className="font-display text-[0.86rem] font-bold uppercase tracking-[0.22em] text-brand-ink">
+                <h2 className="font-display text-[0.92rem] font-bold uppercase tracking-[0.22em] text-brand-ink">
                   Latest articles
                 </h2>
                 <a
                   href="/blog/rss.xml"
-                  className="inline-flex items-center gap-1.5 font-display text-[0.76rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-brand"
+                  className="inline-flex items-center gap-1.5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-brand"
                 >
                   <Rss className="size-3.5" aria-hidden="true" /> RSS
                 </a>
@@ -219,13 +219,13 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                     className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-deep via-navy-deep/85 to-navy-deep/60"
                     aria-hidden="true"
                   />
-                  <p className="font-display text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                  <p className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-mist">
                     Ask our team
                   </p>
                   <p className="mt-2 font-display text-[1.5rem] font-bold uppercase leading-[1.04] text-on-dark">
                     Have a question about your facility?
                   </p>
-                  <p className="mt-2.5 text-[0.96rem] leading-relaxed text-on-dark/80">
+                  <p className="mt-2.5 text-[1.04rem] leading-relaxed text-on-dark/80">
                     Send it to a project lead. We answer every message, and the best questions
                     become future articles.
                   </p>
@@ -234,13 +234,13 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                     <Link
                       to="/contact"
                       hash="enquiry"
-                      className="inline-flex items-center gap-2 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-on-dark hover:text-mist"
+                      className="inline-flex items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-on-dark hover:text-mist"
                     >
                       Ask a question <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                     <a
                       href={OFFICE_TEL}
-                      className="inline-flex items-center gap-2 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-on-dark/75 hover:text-on-dark"
+                      className="inline-flex items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-on-dark/75 hover:text-on-dark"
                     >
                       <Phone className="size-4" aria-hidden="true" />
                       <span className="phone-number">{OFFICE_PHONE}</span>
@@ -269,7 +269,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                 <p className="eyebrow tracking-[0.24em]">
                   {filtering ? "Showing" : "More insights"}
                 </p>
-                <h2 className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem]">
+                <h2 className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.75rem]">
                   {filtering
                     ? `${results.length} article${results.length === 1 ? "" : "s"}${topic ? ` in ${categoryLabel(topic)}` : ""}`
                     : "Keep reading."}
@@ -279,7 +279,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                 <button
                   type="button"
                   onClick={clear}
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3.5 py-1.5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-brand hover:border-brand"
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3.5 py-1.5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.12em] text-brand hover:border-brand"
                 >
                   <X className="size-3.5" aria-hidden="true" /> Clear
                 </button>
@@ -331,12 +331,12 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
               <p className="eyebrow tracking-[0.24em]">Browse by topic</p>
               <h2
                 id="blog-topics"
-                className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem]"
+                className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.75rem]"
               >
                 Read up, then go deeper.
               </h2>
             </div>
-            <p className="text-[0.98rem] leading-relaxed text-muted-foreground">
+            <p className="text-[1.06rem] leading-relaxed text-muted-foreground">
               Every topic links to the RAS service behind it, so you can move from a question to the
               team that handles it.
             </p>
@@ -350,11 +350,11 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                   <p className="font-display text-[1.08rem] font-bold uppercase leading-tight tracking-[0.02em] text-brand-ink">
                     {item.label}
                   </p>
-                  <p className="mt-1.5 text-[0.9rem] leading-snug text-muted-foreground">
+                  <p className="mt-1.5 text-[1rem] leading-snug text-muted-foreground">
                     {guide.text}
                   </p>
                   <span className="min-h-4 flex-1" aria-hidden="true" />
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[0.86rem] font-semibold">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[0.92rem] font-semibold">
                     {count ? (
                       <button
                         type="button"
@@ -383,14 +383,14 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
               <p className="font-display text-[1.08rem] font-bold uppercase leading-tight tracking-[0.02em]">
                 Don’t see your topic?
               </p>
-              <p className="mt-1.5 text-[0.9rem] leading-snug text-white/75">
+              <p className="mt-1.5 text-[1rem] leading-snug text-white/75">
                 Ask a project lead directly. We’ll answer, and may write it up for others.
               </p>
               <span className="min-h-4 flex-1" aria-hidden="true" />
               <Link
                 to="/contact"
                 hash="enquiry"
-                className="inline-flex items-center gap-1 text-[0.86rem] font-semibold text-mist hover:text-white"
+                className="inline-flex items-center gap-1 text-[0.92rem] font-semibold text-mist hover:text-white"
               >
                 Ask our team <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
@@ -407,7 +407,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
               <p className="eyebrow tracking-[0.24em]">Put insight into action</p>
               <h2
                 id="blog-capabilities"
-                className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem]"
+                className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.75rem]"
               >
                 What RAS delivers.
               </h2>
@@ -427,7 +427,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                     <span className="block font-display text-[1.08rem] font-bold uppercase leading-tight tracking-[0.02em] text-brand-ink">
                       {capability.title}
                     </span>
-                    <span className="mt-1 block text-[0.9rem] leading-snug text-muted-foreground">
+                    <span className="mt-1 block text-[1rem] leading-snug text-muted-foreground">
                       {capability.summary}
                     </span>
                   </span>
@@ -435,7 +435,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
               </li>
             ))}
           </ul>
-          <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.95rem] text-muted-foreground">
+          <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[1.04rem] text-muted-foreground">
             Prefer to talk it through?
             <a
               href={OFFICE_TEL}

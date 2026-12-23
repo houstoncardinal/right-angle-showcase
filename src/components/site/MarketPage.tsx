@@ -14,6 +14,7 @@ import {
   Waves,
 } from "lucide-react";
 
+import { Check } from "@/components/site/icons";
 import { industries } from "@/data/content";
 import { marketFaqs } from "@/data/faqs";
 import { markets, type Market } from "@/data/markets";
@@ -189,7 +190,7 @@ export function MarketPage({ market }: { market: Market }) {
 
 /**
  * The market brief: what this market needs (headline, summary, credentials)
- * beside a supporting photo, and the six key capabilities as a numbered grid.
+ * beside a supporting photo, and the six key capabilities as a checked grid.
  * Compact by design — one screen on desktop, a short scroll on phones.
  */
 function MarketOverview({ market, number }: { market: Market; number: number }) {
@@ -212,17 +213,11 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
               <span className="grid size-9 shrink-0 place-items-center rounded-md bg-brand text-white">
                 <MarketIcon className="size-[1.1rem]" aria-hidden="true" />
               </span>
-              <p className="eyebrow tracking-[0.22em]">
-                Market {String(number).padStart(2, "0")}
-                <span className="mx-2 text-border" aria-hidden="true">
-                  /
-                </span>
-                Overview
-              </p>
+              <p className="eyebrow tracking-[0.22em]">Market overview</p>
             </div>
             <h2
               id="overview-title"
-              className="display-title mt-4 text-balance text-[1.95rem] leading-[1.02] text-brand-ink sm:text-[2.5rem] md:text-[2.2rem] lg:text-[2.75rem]"
+              className="display-title mt-4 text-balance text-[2.1rem] leading-[1.02] text-brand-ink sm:text-[2.75rem] md:text-[2.4rem] lg:text-[3.05rem]"
             >
               {market.description}
             </h2>
@@ -230,7 +225,7 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
               {highlights.map((highlight) => (
                 <li
                   key={highlight}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-brand/15 bg-tint px-2.5 py-1 font-display text-[0.74rem] font-semibold uppercase tracking-[0.12em] text-brand sm:text-[0.78rem]"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-brand/15 bg-tint px-2.5 py-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-brand sm:text-[0.86rem]"
                 >
                   <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
                   {highlight.replace(/\.$/, "")}
@@ -238,7 +233,7 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
               ))}
             </ul>
             {/* The full brief, always visible—no "Read more". */}
-            <div className="mt-4 space-y-3 text-[0.98rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-[1.02rem] lg:text-[1.05rem]">
+            <div className="mt-4 space-y-3 text-[1.06rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-[1.02rem] lg:text-[1.05rem]">
               {intro.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -262,14 +257,14 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
               />
               <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
                 <span className="min-w-0">
-                  <span className="block font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                  <span className="block font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-mist">
                     {market.tagline.replace(/\.$/, "")}
                   </span>
                   <span className="mt-0.5 block font-display text-lg font-bold uppercase leading-tight tracking-[0.04em] text-white sm:text-xl">
                     {market.title}
                   </span>
                 </span>
-                <span className="hidden shrink-0 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-white/80 sm:block md:hidden lg:block">
+                <span className="hidden shrink-0 font-display text-[0.82rem] font-semibold uppercase tracking-[0.18em] text-white/80 sm:block md:hidden lg:block">
                   {market.sectors.length} sectors served
                 </span>
               </figcaption>
@@ -280,10 +275,10 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
           <Reveal delay={60} className="md:col-span-7">
             <div className="rounded-lg border border-border bg-card">
               <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-                <h3 className="font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand">
+                <h3 className="font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] text-brand">
                   Key capabilities
                 </h3>
-                <span className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   {market.capabilities.length} services
                 </span>
               </div>
@@ -303,10 +298,12 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
                         "sm:col-span-2 md:col-span-1 lg:col-span-2",
                     )}
                   >
-                    <span className="w-6 shrink-0 font-display text-sm font-bold tabular-nums text-brand/45">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="text-[0.95rem] font-medium leading-snug text-brand-ink">
+                    <Check
+                      className="size-4 shrink-0 text-brand"
+                      strokeWidth={2.4}
+                      aria-hidden="true"
+                    />
+                    <span className="text-[1.1rem] font-medium leading-snug text-brand-ink">
                       {capability}
                     </span>
                   </li>

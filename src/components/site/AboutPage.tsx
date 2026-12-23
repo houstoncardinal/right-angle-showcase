@@ -117,7 +117,7 @@ export function AboutPage() {
             <p className="eyebrow tracking-[0.24em]">In this for the long haul</p>
             <h2
               id="legacy-title"
-              className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-5xl"
+              className="display-title mt-2 text-[2.6rem] text-brand-ink sm:text-[3.3rem]"
             >
               {about.legacy.title}
             </h2>
@@ -169,7 +169,7 @@ export function AboutPage() {
                   className="absolute inset-x-0 bottom-0 h-2/5 bg-[linear-gradient(0deg,color-mix(in_oklab,var(--navy-deep)_85%,transparent),transparent)]"
                   aria-hidden="true"
                 />
-                <span className="absolute inset-x-0 bottom-0 p-3.5 font-display text-[0.9rem] font-semibold uppercase leading-tight tracking-[0.08em] text-white sm:p-5 sm:text-[1rem]">
+                <span className="absolute inset-x-0 bottom-0 p-3.5 font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.08em] text-white sm:p-5 sm:text-[1rem]">
                   {fill(photo.caption) || "Hazardous-entry teams"}
                 </span>
               </li>
@@ -204,7 +204,7 @@ export function AboutPage() {
             <p className="eyebrow tracking-[0.24em]">Our leadership</p>
             <h2
               id="leadership-title"
-              className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-5xl"
+              className="display-title mt-2 text-[2.6rem] text-brand-ink sm:text-[3.3rem]"
             >
               {about.leader.name}
             </h2>
@@ -317,14 +317,11 @@ function ValuesBand() {
                   <span className="grid size-12 place-items-center rounded-md bg-tint text-brand ring-1 ring-brand/10 sm:size-14">
                     <Icon className="size-6 sm:size-7" aria-hidden="true" />
                   </span>
-                  <span className="font-display text-sm font-bold tabular-nums tracking-[0.12em] text-brand/40">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
                 </div>
-                <h3 className="self-end font-display text-[1.3rem] font-bold uppercase leading-[1.05] tracking-[0.02em] text-brand-ink sm:mt-5 sm:self-start sm:border-b sm:border-border sm:pb-3 sm:text-[1.4rem] xl:text-[1.5rem]">
+                <h3 className="self-end font-display text-[1.5rem] font-bold uppercase leading-[1.05] tracking-[0.02em] text-brand-ink sm:mt-5 sm:self-start sm:border-b sm:border-border sm:pb-3 sm:text-[1.6rem] xl:text-[1.75rem]">
                   {value.title}
                 </h3>
-                <p className="mt-1.5 text-[0.95rem] leading-relaxed text-muted-foreground sm:mt-3">
+                <p className="mt-1.5 text-[1.04rem] leading-relaxed text-muted-foreground sm:mt-3">
                   {value.text}
                 </p>
               </Reveal>

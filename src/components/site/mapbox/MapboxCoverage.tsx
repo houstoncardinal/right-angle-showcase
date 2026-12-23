@@ -206,17 +206,17 @@ export function MapboxCoverage({
           <button
             type="button"
             onClick={() => (pick ? onPick(null) : showAll(mapbox.map))}
-            className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full bg-navy-deep/90 px-3 font-display text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white ring-1 ring-white/15 transition-colors hover:bg-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full bg-navy-deep/90 px-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-white ring-1 ring-white/15 transition-colors hover:bg-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" /> Reset view
           </button>
-          <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-navy-deep/80 px-3 font-display text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white ring-1 ring-white/15">
+          <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-navy-deep/80 px-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-white ring-1 ring-white/15">
             <Earth className="size-3.5" aria-hidden="true" /> + OCONUS
           </span>
         </div>
       ) : null}
       {ready && hover ? (
-        <p className="pointer-events-none absolute bottom-2.5 left-2.5 z-[2] hidden rounded-md bg-white px-2.5 py-1.5 font-display text-[0.74rem] font-semibold uppercase tracking-[0.1em] text-navy-deep shadow-card [@media(hover:hover)]:block">
+        <p className="pointer-events-none absolute bottom-2.5 left-2.5 z-[2] hidden rounded-md bg-white px-2.5 py-1.5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.1em] text-navy-deep shadow-card [@media(hover:hover)]:block">
           {hover.name}
           <span className="ml-1.5 text-brand">
             {hoverTeam ? `· ${hoverTeam.short} regional team` : "· Nationwide deployment"}
@@ -233,21 +233,21 @@ function PinPopup({ office }: { office: SiteOffice }) {
   const directions = directionsUrl(office);
   return (
     <div className="font-sans">
-      <p className="font-display text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-safety-red">
+      <p className="font-display text-[0.74rem] font-semibold uppercase tracking-[0.16em] text-safety-red">
         {office.label}
       </p>
       <p className="mt-0.5 font-display text-[1.05rem] font-semibold uppercase leading-tight text-navy-deep">
         {office.city}, {office.state}
       </p>
       {office.street ? (
-        <p className="mt-1 text-[0.8rem] leading-snug text-slate-600">
+        <p className="mt-1 text-[0.88rem] leading-snug text-slate-600">
           {addressLines(office).join(", ")}
         </p>
       ) : null}
       <div className="mt-2.5 flex flex-wrap gap-1.5">
         <a
           href={contact.tel}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-brand px-2.5 text-[0.78rem] font-semibold text-white hover:bg-primary-hover"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-brand px-2.5 text-[0.86rem] font-semibold text-white hover:bg-primary-hover"
         >
           <Phone className="size-3.5" aria-hidden="true" /> {contact.phone}
         </a>
@@ -256,7 +256,7 @@ function PinPopup({ office }: { office: SiteOffice }) {
             href={directions}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-9 items-center gap-1 rounded-md border border-slate-200 px-2.5 text-[0.78rem] font-semibold text-navy-deep hover:border-brand"
+            className="inline-flex min-h-9 items-center gap-1 rounded-md border border-slate-200 px-2.5 text-[0.86rem] font-semibold text-navy-deep hover:border-brand"
           >
             Directions <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>

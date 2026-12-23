@@ -102,12 +102,6 @@ export function DivisionsPage() {
                       className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,color-mix(in_oklab,var(--navy-deep)_85%,transparent))]"
                       aria-hidden="true"
                     />
-                    <span
-                      className="absolute right-4 top-1 font-display text-[5.5rem] font-bold leading-none text-white/30 [text-shadow:0_2px_18px_rgb(0_0_0/0.25)] sm:right-6 sm:text-[7.5rem]"
-                      aria-hidden="true"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     <span className="absolute bottom-0 left-0 flex items-center gap-3 p-4 sm:gap-4 sm:p-6">
                       <span className="grid size-14 place-items-center rounded-full bg-white shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)]">
                         <img
@@ -118,14 +112,11 @@ export function DivisionsPage() {
                           className="h-8 w-auto"
                         />
                       </span>
-                      <span className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-on-dark">
-                        Division {String(index + 1).padStart(2, "0")}
-                      </span>
                     </span>
                   </Link>
                   <div className="p-5 sm:p-10">
                     <p className="eyebrow tracking-[0.22em]">{division.tagline}</p>
-                    <h3 className="display-title mt-1.5 text-[2.1rem] text-brand-ink sm:mt-2 sm:text-[3.2rem]">
+                    <h3 className="display-title mt-1.5 text-[2.25rem] text-brand-ink sm:mt-2 sm:text-[3.5rem]">
                       {division.title}
                     </h3>
                     <div className="mt-3 h-1 w-12 bg-brand" aria-hidden="true" />
@@ -152,7 +143,7 @@ export function DivisionsPage() {
                               icon={capability.icon}
                               className="size-5 shrink-0 sm:size-6"
                             />
-                            <span className="font-display text-[0.8rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink group-hover:text-brand sm:text-[0.95rem]">
+                            <span className="font-display text-[0.88rem] font-semibold uppercase leading-tight tracking-[0.03em] text-brand-ink group-hover:text-brand sm:text-[1.04rem]">
                               {capability.title}
                             </span>
                           </Link>

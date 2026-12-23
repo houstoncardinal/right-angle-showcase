@@ -62,7 +62,7 @@ export function NotFoundPage() {
               Page not found
             </span>
           </div>
-          <h1 className="display-title mt-3 text-[2.6rem] text-on-dark animate-in fade-in slide-in-from-bottom-3 delay-150 duration-700 fill-mode-both sm:text-6xl">
+          <h1 className="display-title mt-3 text-[2.8rem] text-on-dark animate-in fade-in slide-in-from-bottom-3 delay-150 duration-700 fill-mode-both sm:text-[4.1rem]">
             This page isn’t on the plans.
           </h1>
           <p className="mt-5 max-w-xl text-[1.08rem] leading-relaxed text-on-dark/85 animate-in fade-in delay-300 duration-700 fill-mode-both sm:text-lg">
@@ -123,7 +123,7 @@ export function NotFoundPage() {
                     <span className="block font-display text-[1.02rem] font-semibold uppercase tracking-[0.04em] text-white">
                       {link.label}
                     </span>
-                    <span className="block text-[0.82rem] text-on-dark/65">{link.text}</span>
+                    <span className="block text-[0.88rem] text-on-dark/65">{link.text}</span>
                   </span>
                   <ArrowRight
                     className="size-4 shrink-0 text-mist transition-transform group-hover:translate-x-0.5"

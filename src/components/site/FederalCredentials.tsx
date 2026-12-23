@@ -84,7 +84,7 @@ export function FederalCredentials({
           <h2
             id={titleId}
             className={cn(
-              "display-title mt-2 text-[2.1rem] sm:text-[2.6rem]",
+              "display-title mt-2 text-[2.25rem] sm:text-[2.85rem]",
               dark ? "text-on-dark" : "text-brand-ink",
             )}
           >
@@ -140,13 +140,13 @@ export function FederalCredentials({
             ) : null}
             {/* Every published record lives on Why Choose Us; this is the shortlist. */}
             <div className="flex flex-col gap-2 border-t border-[#e3e7f0] bg-[#f7f8fb] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
-              <p className="text-[0.84rem] leading-snug text-[#5a6680]">
+              <p className="text-[0.92rem] leading-snug text-[#5a6680]">
                 Highlights from {items.length} credentials on record, updated as they renew.
               </p>
               <Link
                 to="/why-choose-us"
                 hash="credentials"
-                className="group inline-flex min-h-10 shrink-0 items-center gap-2 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:text-brand-ink"
+                className="group inline-flex min-h-10 shrink-0 items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:text-brand-ink"
               >
                 View all certifications, licenses &amp; training
                 <ArrowRight
@@ -158,14 +158,14 @@ export function FederalCredentials({
           </div>
           {dark ? (
             <div>
-              <h3 className="font-display text-[0.74rem] font-semibold uppercase tracking-[0.18em] text-mist">
+              <h3 className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.18em] text-mist">
                 What sets RAS apart
               </h3>
               <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
                 {federalReasons.map((reason) => (
                   <li
                     key={reason}
-                    className="flex items-start gap-2.5 text-[0.95rem] leading-snug text-on-dark"
+                    className="flex items-start gap-2.5 text-[1.04rem] leading-snug text-on-dark"
                   >
                     <Check
                       className="mt-0.5 size-4 shrink-0 text-mist"
@@ -187,7 +187,7 @@ export function FederalCredentials({
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h3 className="font-display text-[0.74rem] font-semibold uppercase tracking-[0.18em] text-[#5a6680]">
+      <h3 className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.18em] text-[#5a6680]">
         {title}
       </h3>
       <ul className="mt-2.5 flex flex-wrap gap-1.5">{children}</ul>
@@ -197,7 +197,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 
 function Chip({ children }: { children: ReactNode }) {
   return (
-    <li className="inline-flex items-center gap-1.5 rounded-md border border-[#e3e7f0] bg-[#f7f8fb] px-2.5 py-1 text-[0.84rem] font-medium leading-tight text-brand-ink">
+    <li className="inline-flex items-center gap-1.5 rounded-md border border-[#e3e7f0] bg-[#f7f8fb] px-2.5 py-1 text-[0.92rem] font-medium leading-tight text-brand-ink">
       <Check className="size-3.5 shrink-0 text-brand" strokeWidth={2.75} aria-hidden="true" />
       {children}
     </li>
@@ -233,7 +233,7 @@ function Identifiers({ items }: { items: PublicCredential[] }) {
               index === 0 && items.length % 2 === 1 && "max-sm:col-span-2",
             )}
           >
-            <dt className="font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-mist">
+            <dt className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-mist">
               {cell.label}
             </dt>
             <dd className="mt-1 flex items-center gap-2 font-display text-[1.1rem] font-bold leading-none tracking-[0.04em] text-white">

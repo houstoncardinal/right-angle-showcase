@@ -117,23 +117,13 @@ function Contents({
               onClick={onNavigate}
               aria-current={current ? "location" : undefined}
               className={cn(
-                "group flex gap-3 rounded-sm border-l-2 py-1.5 pr-2 text-[0.93rem] leading-snug transition-colors",
-                item.level === 3 ? "pl-8 text-[0.88rem]" : "pl-3",
+                "group flex gap-3 rounded-sm border-l-2 py-1.5 pr-2 text-[1rem] leading-snug transition-colors",
+                item.level === 3 ? "pl-8 text-[0.95rem]" : "pl-3",
                 current
                   ? "border-brand bg-mist-soft/50 font-semibold text-brand-ink"
                   : "border-transparent text-muted-foreground hover:border-brand/30 hover:text-brand",
               )}
             >
-              {item.level === 2 ? (
-                <span
-                  className={cn(
-                    "font-display text-[0.8rem] font-bold tabular-nums",
-                    current ? "text-brand" : "text-brand/45",
-                  )}
-                >
-                  {String(section).padStart(2, "0")}
-                </span>
-              ) : null}
               <span>{item.text}</span>
             </a>
           </li>
@@ -261,7 +251,7 @@ function MobileCtaBar({ endRef }: { endRef: React.RefObject<HTMLElement | null> 
           target="_blank"
           rel="noreferrer"
           tabIndex={show ? 0 : -1}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm bg-brand font-display text-[0.9rem] font-semibold uppercase tracking-[0.1em] text-white"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm bg-brand font-display text-[1rem] font-semibold uppercase tracking-[0.1em] text-white"
         >
           Request service <ArrowUpRight className="size-4" aria-hidden="true" />
         </a>
@@ -269,7 +259,7 @@ function MobileCtaBar({ endRef }: { endRef: React.RefObject<HTMLElement | null> 
           href={EMERGENCY_TEL}
           tabIndex={show ? 0 : -1}
           aria-label={`Call 24/7: ${EMERGENCY_PHONE}`}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-safety-red px-4 font-display text-[0.9rem] font-semibold uppercase tracking-[0.08em] text-white"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-safety-red px-4 font-display text-[1rem] font-semibold uppercase tracking-[0.08em] text-white"
         >
           <Phone className="size-4" aria-hidden="true" /> 24/7
         </a>
@@ -331,7 +321,7 @@ export function BlogArticle({
         <header className="relative overflow-hidden border-b border-border bg-[linear-gradient(180deg,var(--tint)_0%,#fff_100%)]">
           <div className="site-container pb-8 pt-6 sm:pb-10 sm:pt-8 lg:pb-12">
             <nav aria-label="Breadcrumb" className="min-w-0">
-              <ol className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.8rem] font-medium text-muted-foreground/80">
+              <ol className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.88rem] font-medium text-muted-foreground/80">
                 <li className="shrink-0">
                   <Link to="/" className="hover:text-brand">
                     Home
@@ -380,10 +370,10 @@ export function BlogArticle({
                     />
                   </span>
                   <span className="leading-tight">
-                    <span className="block text-[0.95rem] font-semibold text-brand-ink">
+                    <span className="block text-[1.04rem] font-semibold text-brand-ink">
                       By {post.author.name}
                     </span>
-                    <span className="block text-[0.82rem] text-muted-foreground/80">
+                    <span className="block text-[0.88rem] text-muted-foreground/80">
                       <time dateTime={post.publishAt}>{postDate(post.publishAt)}</time> · {minutes}{" "}
                       min read
                       {updated ? (
@@ -416,7 +406,7 @@ export function BlogArticle({
             />
           </div>
           {post.cover.caption ? (
-            <figcaption className="mx-auto mt-3 flex max-w-[52rem] gap-3 text-[0.9rem] leading-snug text-muted-foreground/90">
+            <figcaption className="mx-auto mt-3 flex max-w-[52rem] gap-3 text-[1rem] leading-snug text-muted-foreground/90">
               <span className="mt-[0.55em] h-px w-6 shrink-0 bg-brand" aria-hidden="true" />
               <span>
                 {post.cover.caption}{" "}
@@ -431,7 +421,7 @@ export function BlogArticle({
           {/* Share rail (wide screens) */}
           <aside aria-label="Share" className="hidden xl:block">
             <div className="sticky top-[calc(var(--header-h,7.5rem)+2rem)] flex flex-col items-center gap-2">
-              <span className="mb-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70 [writing-mode:vertical-rl]">
+              <span className="mb-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70 [writing-mode:vertical-rl]">
                 Share
               </span>
               <ShareButtons url={url} title={post.title} layout="column" />
@@ -446,7 +436,7 @@ export function BlogArticle({
                   type="button"
                   aria-expanded={tocOpen}
                   onClick={() => setTocOpen((open) => !open)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 font-display text-[0.9rem] font-semibold uppercase tracking-[0.16em] text-brand-ink"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 font-display text-[1rem] font-semibold uppercase tracking-[0.16em] text-brand-ink"
                 >
                   <span className="inline-flex items-center gap-2.5">
                     <ListOrdered className="size-4 text-brand" aria-hidden="true" /> In this article
@@ -489,7 +479,7 @@ export function BlogArticle({
                   {post.tags.map((tag) => (
                     <li
                       key={tag}
-                      className="rounded-full border border-border bg-tint px-3 py-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground"
+                      className="rounded-full border border-border bg-tint px-3 py-1 font-display text-[0.88rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground"
                     >
                       {tag}
                     </li>
@@ -498,7 +488,7 @@ export function BlogArticle({
               ) : null}
 
               <div className="flex flex-col gap-3 border-y border-border py-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="font-display text-[0.9rem] font-semibold uppercase tracking-[0.16em] text-brand-ink">
+                <p className="font-display text-[1rem] font-semibold uppercase tracking-[0.16em] text-brand-ink">
                   Found this useful? Share it with your team.
                 </p>
                 <ShareButtons url={url} title={post.title} />
@@ -518,25 +508,25 @@ export function BlogArticle({
                   />
                 </span>
                 <div>
-                  <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-eyebrow">
+                  <p className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-eyebrow">
                     {post.author.role || "Right Angle Solutions"}
                   </p>
                   <p className="mt-0.5 font-display text-[1.35rem] font-bold uppercase leading-tight text-brand-ink">
                     {post.author.name}
                   </p>
-                  <p className="mt-2 text-[0.98rem] leading-relaxed text-muted-foreground">
+                  <p className="mt-2 text-[1.06rem] leading-relaxed text-muted-foreground">
                     {capabilityStatement.introduction[0]}
                   </p>
                   <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5">
                     <Link
                       to="/about-us"
-                      className="inline-flex items-center gap-1.5 font-display text-[0.85rem] font-semibold uppercase tracking-[0.12em] text-brand hover:text-brand-ink"
+                      className="inline-flex items-center gap-1.5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.12em] text-brand hover:text-brand-ink"
                     >
                       About RAS <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
                     <Link
                       to="/why-choose-us"
-                      className="inline-flex items-center gap-1.5 font-display text-[0.85rem] font-semibold uppercase tracking-[0.12em] text-brand hover:text-brand-ink"
+                      className="inline-flex items-center gap-1.5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.12em] text-brand hover:text-brand-ink"
                     >
                       Why clients choose us <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
@@ -551,7 +541,7 @@ export function BlogArticle({
             <div className="sticky top-[calc(var(--header-h,7.5rem)+2rem)] space-y-6">
               {items.length ? (
                 <nav aria-label="In this article">
-                  <p className="mb-2.5 flex items-center gap-2 font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
+                  <p className="mb-2.5 flex items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
                     <ListOrdered className="size-4 text-brand" aria-hidden="true" /> In this article
                   </p>
                   <div className="max-h-[calc(100vh-var(--header-h,7.5rem)-20rem)] overflow-y-auto pr-1">
@@ -568,7 +558,7 @@ export function BlogArticle({
                   aria-hidden="true"
                 />
                 <div className="relative">
-                  <p className="font-display text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                  <p className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-mist">
                     Talk to RAS
                   </p>
                   <p className="mt-1.5 font-display text-[1.35rem] font-bold uppercase leading-[1.05] text-white">
@@ -579,14 +569,14 @@ export function BlogArticle({
                       href={SERVICE_REQUEST_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-10 items-center justify-between rounded-sm bg-white px-3.5 font-display text-[0.85rem] font-semibold uppercase tracking-[0.1em] text-navy-deep hover:bg-mist-soft"
+                      className="inline-flex min-h-10 items-center justify-between rounded-sm bg-white px-3.5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.1em] text-navy-deep hover:bg-mist-soft"
                     >
                       Request service{" "}
                       <ArrowUpRight className="size-4 text-brand" aria-hidden="true" />
                     </a>
                     <a
                       href={EMERGENCY_TEL}
-                      className="inline-flex min-h-10 items-center justify-between rounded-sm bg-safety-red px-3.5 font-display text-[0.85rem] font-semibold uppercase tracking-[0.08em] text-white hover:bg-safety-red-hover"
+                      className="inline-flex min-h-10 items-center justify-between rounded-sm bg-safety-red px-3.5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.08em] text-white hover:bg-safety-red-hover"
                     >
                       24/7 <span className="phone-number">{EMERGENCY_PHONE}</span>
                     </a>
@@ -605,7 +595,7 @@ export function BlogArticle({
             <p className="eyebrow tracking-[0.24em]">Put this into practice</p>
             <h2
               id="related-services"
-              className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]"
+              className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-[3.1rem]"
             >
               How RAS can help.
             </h2>
@@ -630,7 +620,7 @@ export function BlogArticle({
                         loading="lazy"
                         className="aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                       />
-                      <span className="absolute left-3 top-3 rounded-sm bg-navy-deep/85 px-2 py-0.5 font-display text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
+                      <span className="absolute left-3 top-3 rounded-sm bg-navy-deep/85 px-2 py-0.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
                         {service.kind}
                       </span>
                     </div>
@@ -638,10 +628,10 @@ export function BlogArticle({
                       <p className="font-display text-[1.35rem] font-bold uppercase leading-tight tracking-[0.01em] text-brand-ink">
                         {service.title}
                       </p>
-                      <p className="mt-1.5 text-[0.95rem] leading-snug text-muted-foreground">
+                      <p className="mt-1.5 text-[1.04rem] leading-snug text-muted-foreground">
                         {service.summary}
                       </p>
-                      <span className="mt-auto inline-flex items-center gap-2 pt-4 font-display text-[0.85rem] font-semibold uppercase tracking-[0.14em] text-brand">
+                      <span className="mt-auto inline-flex items-center gap-2 pt-4 font-display text-[0.92rem] font-semibold uppercase tracking-[0.14em] text-brand">
                         Explore{" "}
                         <ArrowRight
                           className="size-4 transition-transform group-hover:translate-x-1"
@@ -657,7 +647,7 @@ export function BlogArticle({
               {credentialNames.map((name) => (
                 <li
                   key={name}
-                  className="inline-flex items-center gap-1.5 text-[0.88rem] font-medium text-muted-foreground"
+                  className="inline-flex items-center gap-1.5 text-[0.95rem] font-medium text-muted-foreground"
                 >
                   <Check className="size-3.5 text-brand" strokeWidth={3} aria-hidden="true" />{" "}
                   {name}
@@ -676,7 +666,7 @@ export function BlogArticle({
               <p className="eyebrow tracking-[0.24em]">Questions &amp; answers</p>
               <h2
                 id="article-faqs"
-                className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]"
+                className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-[3.1rem]"
               >
                 Frequently asked.
               </h2>
@@ -730,14 +720,14 @@ export function BlogArticle({
                 <p className="eyebrow tracking-[0.24em]">{BLOG_NAME}</p>
                 <h2
                   id="read-next"
-                  className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]"
+                  className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-[3.1rem]"
                 >
                   Read next.
                 </h2>
               </div>
               <Link
                 to="/blog"
-                className="inline-flex items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-brand hover:text-brand-ink"
+                className="inline-flex items-center gap-2 font-display text-[0.95rem] font-semibold uppercase tracking-[0.14em] text-brand hover:text-brand-ink"
               >
                 All insights <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
@@ -762,7 +752,7 @@ export function ArticleUnavailable({ more }: { more: CardPost[] }) {
     <div className="bg-white">
       <section className="site-container py-16 text-center sm:py-20">
         <p className="eyebrow tracking-[0.24em]">{BLOG_NAME}</p>
-        <h1 className="display-title mt-3 text-[2.6rem] text-brand-ink sm:text-[3.4rem]">
+        <h1 className="display-title mt-3 text-[2.8rem] text-brand-ink sm:text-[3.75rem]">
           This article isn’t available.
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-lg text-muted-foreground">

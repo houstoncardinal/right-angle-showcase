@@ -123,7 +123,7 @@ export function JobPage({ job }: { job: Job }) {
           <HeroBreadcrumbs crumbs={[{ label: "Careers", to: "/careers" }, { label: job.title }]} />
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {division ? (
-              <span className="inline-flex items-center gap-2 rounded-full border border-on-dark/20 bg-on-dark/[0.07] px-3 py-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-on-dark">
+              <span className="inline-flex items-center gap-2 rounded-full border border-on-dark/20 bg-on-dark/[0.07] px-3 py-1 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-on-dark">
                 <img
                   src={division.icon.light}
                   alt=""
@@ -135,22 +135,22 @@ export function JobPage({ job }: { job: Job }) {
               </span>
             ) : null}
             {job.department ? (
-              <span className="rounded-full border border-on-dark/20 px-3 py-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-mist">
+              <span className="rounded-full border border-on-dark/20 px-3 py-1 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-mist">
                 {job.department}
               </span>
             ) : null}
             {job.urgent ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-safety-red px-3 py-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-safety-red px-3 py-1 font-display text-[0.86rem] font-semibold uppercase tracking-[0.12em] text-white">
                 <Flame className="size-3.5" aria-hidden="true" /> Hiring now
               </span>
             ) : null}
             {job.featured ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-on-dark px-3 py-1 font-display text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-navy">
+              <span className="inline-flex items-center gap-1 rounded-full bg-on-dark px-3 py-1 font-display text-[0.86rem] font-semibold uppercase tracking-[0.12em] text-navy">
                 <Sparkles className="size-3.5" aria-hidden="true" /> Featured
               </span>
             ) : null}
           </div>
-          <h1 className="display-title mt-4 max-w-4xl text-[2.5rem] text-on-dark sm:text-[3.4rem] lg:text-[4rem]">
+          <h1 className="display-title mt-4 max-w-4xl text-[2.7rem] text-on-dark sm:text-[3.75rem] lg:text-[4.4rem]">
             {job.title}
           </h1>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[1rem] text-on-dark">
@@ -174,14 +174,14 @@ export function JobPage({ job }: { job: Job }) {
           <div className="hero-cta mt-7 flex flex-col gap-3 sm:flex-row">
             <a
               href="#apply"
-              className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-on-dark px-7 font-display text-[0.95rem] font-semibold uppercase tracking-[0.1em] text-navy transition-colors hover:bg-mist"
+              className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-on-dark px-7 font-display text-[1.04rem] font-semibold uppercase tracking-[0.1em] text-navy transition-colors hover:bg-mist"
             >
               Apply now
             </a>
             <button
               type="button"
               onClick={copyLink}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-on-dark/60 px-6 font-display text-[0.9rem] font-semibold uppercase tracking-[0.1em] text-on-dark transition-colors hover:bg-on-dark/10"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-on-dark/60 px-6 font-display text-[1rem] font-semibold uppercase tracking-[0.1em] text-on-dark transition-colors hover:bg-on-dark/10"
             >
               {copied ? (
                 <Check className="size-4" aria-hidden="true" />
@@ -223,7 +223,7 @@ export function JobPage({ job }: { job: Job }) {
                   {job.certifications.map((item) => (
                     <li
                       key={item}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-brand/20 bg-tint px-3 py-1.5 text-[0.92rem] font-medium text-brand-ink"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-brand/20 bg-tint px-3 py-1.5 text-[1rem] font-medium text-brand-ink"
                     >
                       <ShieldCheck className="size-4 text-brand" aria-hidden="true" />
                       {item}
@@ -237,7 +237,7 @@ export function JobPage({ job }: { job: Job }) {
             <Block title="About Right Angle Solutions">
               <p className="leading-relaxed text-foreground">{about.mission}</p>
             </Block>
-            <p className="mt-9 border-t border-border pt-5 text-[0.85rem] leading-relaxed text-muted-foreground">
+            <p className="mt-9 border-t border-border pt-5 text-[0.92rem] leading-relaxed text-muted-foreground">
               Right Angle Solutions is an equal opportunity employer. All qualified applicants will
               receive consideration for employment without regard to race, color, religion, sex,
               sexual orientation, gender identity, national origin, disability, or protected veteran
@@ -248,7 +248,7 @@ export function JobPage({ job }: { job: Job }) {
           {/* Summary */}
           <aside className="order-first flex min-w-0 flex-col gap-4 lg:order-none lg:sticky lg:top-[calc(var(--header-h,7.5rem)+1.5rem)]">
             <div className="overflow-hidden rounded-xl border border-border bg-white">
-              <p className="border-b border-border px-5 py-3.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
+              <p className="border-b border-border px-5 py-3.5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.18em] text-brand-ink">
                 Job details
               </p>
               <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3 lg:grid-cols-1">
@@ -262,7 +262,7 @@ export function JobPage({ job }: { job: Job }) {
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <dt className="text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                      <dt className="text-[0.86rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                         {fact.label}
                       </dt>
                       <dd className="mt-0.5 font-medium text-brand-ink">{fact.value}</dd>
@@ -273,7 +273,7 @@ export function JobPage({ job }: { job: Job }) {
               <div className="grid gap-2 border-t border-border p-4">
                 <a
                   href="#apply"
-                  className="inline-flex min-h-12 items-center justify-center rounded-md bg-brand font-display text-[0.95rem] font-semibold uppercase tracking-[0.12em] text-white hover:bg-primary-hover"
+                  className="inline-flex min-h-12 items-center justify-center rounded-md bg-brand font-display text-[1.04rem] font-semibold uppercase tracking-[0.12em] text-white hover:bg-primary-hover"
                 >
                   Apply now
                 </a>
@@ -310,11 +310,11 @@ export function JobPage({ job }: { job: Job }) {
             </p>
             <h2
               id="apply-title"
-              className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem]"
+              className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.75rem]"
             >
               Apply for this role.
             </h2>
-            <p className="mb-7 mt-1.5 text-[0.98rem] text-muted-foreground">
+            <p className="mb-7 mt-1.5 text-[1.06rem] text-muted-foreground">
               Takes about three minutes on any device.{" "}
               <a
                 href={INDEED_URL}
@@ -337,17 +337,17 @@ export function JobPage({ job }: { job: Job }) {
       >
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-[0.95rem] font-semibold uppercase tracking-[0.06em] text-brand-ink">
+            <p className="truncate font-display text-[1.04rem] font-semibold uppercase tracking-[0.06em] text-brand-ink">
               {job.title}
             </p>
-            <p className="truncate text-[0.82rem] text-muted-foreground">
+            <p className="truncate text-[0.88rem] text-muted-foreground">
               {[jobLocation(job), pay].filter(Boolean).join(" · ")}
             </p>
           </div>
           <a
             href="#apply"
             tabIndex={showBar ? 0 : -1}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md bg-brand px-5 font-display text-[0.9rem] font-semibold uppercase tracking-[0.12em] text-white"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md bg-brand px-5 font-display text-[1rem] font-semibold uppercase tracking-[0.12em] text-white"
           >
             Apply now
           </a>
@@ -394,7 +394,7 @@ export function JobUnavailable({ title }: { title?: string | undefined }) {
       <div className="site-container py-16 sm:py-24">
         <div className="mx-auto max-w-2xl rounded-xl border border-border bg-white p-8 text-center sm:p-12">
           <p className="eyebrow tracking-[0.24em]">Careers</p>
-          <h1 className="display-title mt-3 text-[2.2rem] text-brand-ink sm:text-[2.8rem]">
+          <h1 className="display-title mt-3 text-[2.4rem] text-brand-ink sm:text-[3.1rem]">
             {title ? "This position has been filled." : "We couldn’t find that position."}
           </h1>
           <p className="mx-auto mt-4 max-w-md text-[1.02rem] leading-relaxed text-foreground">
@@ -410,7 +410,7 @@ export function JobUnavailable({ title }: { title?: string | undefined }) {
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               to="/careers"
-              className="inline-flex min-h-12 items-center justify-center rounded-md bg-brand px-7 font-display text-[0.95rem] font-semibold uppercase tracking-[0.12em] text-white hover:bg-primary-hover"
+              className="inline-flex min-h-12 items-center justify-center rounded-md bg-brand px-7 font-display text-[1.04rem] font-semibold uppercase tracking-[0.12em] text-white hover:bg-primary-hover"
             >
               View open positions
             </Link>

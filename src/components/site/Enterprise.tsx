@@ -71,15 +71,16 @@ export function CapabilityTiles({ items, dark = false }: { items: string[]; dark
         >
           <span
             className={cn(
-              "font-display text-2xl font-bold leading-none tabular-nums",
-              dark ? "text-mist/70" : "text-brand/40",
+              "grid size-8 shrink-0 place-items-center rounded-full",
+              dark ? "bg-mist/15 text-mist" : "bg-brand/10 text-brand",
             )}
+            aria-hidden="true"
           >
-            {String(index + 1).padStart(2, "0")}
+            <Check className="size-4" strokeWidth={2.4} />
           </span>
           <span
             className={cn(
-              "flex-1 text-[1.02rem] leading-snug",
+              "flex-1 pt-0.5 text-[1.12rem] font-medium leading-snug",
               dark ? "text-on-dark" : "text-foreground",
             )}
           >
@@ -148,15 +149,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
               />
               <span
                 className={cn(
-                  "font-display text-2xl font-bold tabular-nums",
-                  index === active ? "text-brand" : "text-brand/30",
-                )}
-              >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span
-                className={cn(
-                  "font-display text-lg font-semibold uppercase leading-tight",
+                  "font-display text-[1.35rem] font-bold uppercase leading-tight",
                   index === active
                     ? "text-brand-ink"
                     : "text-muted-foreground group-hover:text-brand-ink",
@@ -183,9 +176,6 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
                 alt={`${current.title} by Right Angle Solutions`}
                 className="absolute inset-0 size-full object-cover"
               />
-              <span className="absolute left-0 top-0 bg-brand px-4 py-2 font-display text-lg font-bold text-primary-foreground">
-                {String(active + 1).padStart(2, "0")} / {String(lines.length).padStart(2, "0")}
-              </span>
             </div>
           ) : null}
           <div className="p-8 xl:p-10">
@@ -207,10 +197,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
                 onClick={() => setOpen(expanded ? null : index)}
                 className="flex w-full items-center gap-4 px-5 py-5 text-left"
               >
-                <span className="font-display text-xl font-bold tabular-nums text-brand/50">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="flex-1 font-display text-lg font-semibold uppercase leading-tight text-brand-ink">
+                <span className="flex-1 font-display text-[1.35rem] font-bold uppercase leading-tight text-brand-ink">
                   {line.title}
                 </span>
                 <span
@@ -260,7 +247,7 @@ function ServiceLineBody({ line, compact }: { line: ServiceLine; compact?: boole
     <>
       {!compact ? (
         <>
-          <h3 className="display-title text-[2.2rem] text-brand-ink">{line.title}</h3>
+          <h3 className="display-title text-[2.4rem] text-brand-ink">{line.title}</h3>
           <div className="mt-3 h-1 w-12 bg-brand" aria-hidden="true" />
         </>
       ) : null}
@@ -320,7 +307,9 @@ export function ResponseBand({
             </span>
             24-Hour Emergency Service
           </p>
-          <h2 className="display-title mt-3 text-4xl text-on-dark sm:text-5xl">{title}</h2>
+          <h2 className="display-title mt-3 text-[2.45rem] text-on-dark sm:text-[3.3rem]">
+            {title}
+          </h2>
           {text ? <p className="mt-4 max-w-xl text-lg text-on-dark">{text}</p> : null}
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:w-[30rem]">
@@ -354,7 +343,7 @@ export function GlanceList({ items }: { items: { label: string; value: ReactNode
           <dt className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-on-dark-muted">
             {item.label}
           </dt>
-          <dd className="text-right font-display text-[0.95rem] font-semibold uppercase tracking-[0.04em] text-on-dark">
+          <dd className="text-right font-display text-[1.04rem] font-semibold uppercase tracking-[0.04em] text-on-dark">
             {item.value}
           </dd>
         </div>
@@ -374,7 +363,7 @@ export function GlanceChecks({ items }: { items: string[] }) {
           >
             <Check className="size-3" strokeWidth={3} />
           </span>
-          <span className="font-display text-[0.95rem] font-semibold uppercase tracking-[0.06em]">
+          <span className="font-display text-[1.04rem] font-semibold uppercase tracking-[0.06em]">
             {item}
           </span>
         </li>
@@ -386,7 +375,7 @@ export function GlanceChecks({ items }: { items: string[] }) {
 /* -------------------------------------------------------- Chapter heading -- */
 
 /**
- * Numbered section header on a 12-column grid so every section of a page
+ * Section header on a 12-column grid so every section of a page
  * aligns to the same rails: index | title | supporting copy.
  */
 export function ChapterHeading({
@@ -407,14 +396,6 @@ export function ChapterHeading({
   return (
     <Reveal className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-8">
       <div className="flex items-center gap-4 lg:col-span-2 lg:flex-col lg:items-start lg:gap-2 lg:self-start lg:pt-2">
-        <span
-          className={cn(
-            "font-display text-5xl font-bold leading-none tabular-nums",
-            dark ? "text-mist/40" : "text-brand/25",
-          )}
-        >
-          {String(index).padStart(2, "0")}
-        </span>
         <span className={cn("eyebrow flex items-center gap-3", dark && "text-mist")}>
           <span className="h-px w-6 bg-current opacity-60" aria-hidden="true" />
           {label}
@@ -423,7 +404,7 @@ export function ChapterHeading({
       <h2
         id={id}
         className={cn(
-          "display-title text-[2.4rem] sm:text-5xl lg:col-span-6 lg:text-[3.4rem]",
+          "display-title text-[2.6rem] sm:text-[3.3rem] lg:col-span-6 lg:text-[3.75rem]",
           dark ? "text-on-dark" : "text-brand-ink",
         )}
       >
@@ -476,10 +457,7 @@ export function FaqAccordion({
                 onClick={() => setOpen(expanded ? null : index)}
                 className="flex w-full items-center gap-5 px-6 py-5 text-left transition-colors hover:bg-mist-soft/40 sm:px-8"
               >
-                <span className="font-display text-lg font-bold tabular-nums text-brand/40">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="flex-1 font-display text-lg font-semibold uppercase leading-snug tracking-[0.02em] text-brand-ink sm:text-xl">
+                <span className="flex-1 font-display text-[1.3rem] font-bold uppercase leading-snug tracking-[0.02em] text-brand-ink sm:text-[1.5rem]">
                   {faq.question}
                 </span>
                 <span
@@ -597,7 +575,7 @@ export function SwitcherRail({
                 ) : null}
                 <span
                   className={cn(
-                    "font-display text-[0.82rem] font-semibold uppercase leading-tight tracking-[0.06em]",
+                    "font-display text-[0.88rem] font-semibold uppercase leading-tight tracking-[0.06em]",
                     item.current ? "text-on-dark" : "text-on-dark/60 group-hover:text-on-dark",
                   )}
                 >
@@ -643,7 +621,7 @@ export function HeaderRow({
         <h2
           id={id}
           className={cn(
-            "display-title mt-3 text-[2.3rem] sm:text-5xl lg:text-[3.3rem]",
+            "display-title mt-3 text-[2.5rem] sm:text-[3.3rem] lg:text-[3.65rem]",
             dark ? "text-on-dark" : "text-brand-ink",
           )}
         >
@@ -666,7 +644,7 @@ export function HeaderRow({
 
 /* ------------------------------------------------------------ Spec list -- */
 
-/** Numbered capability list with hairline dividers — reads like a capability statement. */
+/** Capability list with hairline dividers — reads like a capability statement. */
 export function SpecList({
   items,
   columns = 1,
@@ -683,10 +661,12 @@ export function SpecList({
           key={item}
           className="group flex items-baseline gap-5 border-b border-border py-4 transition-colors hover:border-brand/40"
         >
-          <span className="w-7 shrink-0 font-display text-sm font-bold tabular-nums text-brand/60 transition-colors group-hover:text-brand">
-            {String(index + start).padStart(2, "0")}
-          </span>
-          <span className="text-[1.02rem] leading-snug text-foreground">{item}</span>
+          <Check
+            className="size-4 shrink-0 translate-y-0.5 text-brand/70 transition-colors group-hover:text-brand"
+            strokeWidth={2.4}
+            aria-hidden="true"
+          />
+          <span className="text-[1.12rem] leading-snug text-foreground">{item}</span>
         </li>
       ))}
     </ol>

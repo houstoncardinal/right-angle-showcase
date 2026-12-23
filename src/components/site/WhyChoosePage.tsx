@@ -121,7 +121,7 @@ export function WhyChoosePage() {
               <p className="eyebrow tracking-[0.24em]">Nationwide &amp; OCONUS</p>
               <h2
                 id="coast-title"
-                className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]"
+                className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-[3.1rem]"
               >
                 {why.coast.title}
               </h2>
@@ -195,7 +195,7 @@ function SectionHeader({
     <Reveal className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-end lg:gap-16">
       <div>
         <p className="eyebrow tracking-[0.24em]">{eyebrow}</p>
-        <h2 id={id} className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]">
+        <h2 id={id} className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-[3.1rem]">
           {title}
         </h2>
       </div>
@@ -240,7 +240,7 @@ function CaseForRas() {
                   {claim.reasons.map((reason) => (
                     <li
                       key={reason}
-                      className="rounded-full bg-tint px-2.5 py-0.5 text-[0.76rem] font-medium text-brand-ink"
+                      className="rounded-full bg-tint px-2.5 py-0.5 text-[0.86rem] font-medium text-brand-ink"
                     >
                       {reason}
                     </li>
@@ -249,11 +249,11 @@ function CaseForRas() {
                 <h3 className="mt-3.5 font-display text-[1.6rem] font-bold uppercase leading-[1.04] text-brand-ink sm:text-[1.9rem]">
                   {claim.title}
                 </h3>
-                <p className="mt-2.5 text-[0.98rem] leading-relaxed text-muted-foreground">
+                <p className="mt-2.5 text-[1.06rem] leading-relaxed text-muted-foreground">
                   {fillText(claim.text, phrases)}
                 </p>
-                <p className="mt-auto flex items-baseline gap-3 border-t border-border pt-4 text-[0.94rem] leading-snug text-foreground [&:not(:first-child)]:mt-5">
-                  <span className="shrink-0 font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-safety-red">
+                <p className="mt-auto flex items-baseline gap-3 border-t border-border pt-4 text-[1.04rem] leading-snug text-foreground [&:not(:first-child)]:mt-5">
+                  <span className="shrink-0 font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-safety-red">
                     Proof
                   </span>
                   <span>
@@ -331,7 +331,7 @@ function Testimonials() {
           ))}
         </ul>
         <div className="mt-5 flex flex-col items-start justify-between gap-3 rounded-xl border border-border bg-white px-5 py-4 sm:flex-row sm:items-center sm:px-6">
-          <p className="flex items-center gap-3 text-[0.95rem] text-brand-ink">
+          <p className="flex items-center gap-3 text-[1.04rem] text-brand-ink">
             <span className="flex text-[#c98a12]" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, index) => (
                 <Star key={index} className="size-4 fill-current" strokeWidth={0} />
@@ -346,7 +346,7 @@ function Testimonials() {
             href={REVIEW_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm border border-brand/40 bg-white px-4 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm border border-brand/40 bg-white px-4 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white"
           >
             Leave a review
             <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -391,7 +391,7 @@ function Attribution({
         </span>
         <span
           className={cn(
-            "block text-[0.86rem] leading-snug",
+            "block text-[0.92rem] leading-snug",
             dark ? "text-white/70" : "text-muted-foreground",
           )}
         >
@@ -433,7 +433,7 @@ function Industries() {
                       {industry}
                     </span>
                     {market ? (
-                      <span className="mt-0.5 block text-[0.8rem] text-muted-foreground">
+                      <span className="mt-0.5 block text-[0.88rem] text-muted-foreground">
                         {market.title}
                       </span>
                     ) : null}
@@ -490,7 +490,7 @@ function Partners() {
         >
           Manufacturer &amp; supplier partners
         </h2>
-        <p className="text-[0.92rem] text-muted-foreground">
+        <p className="text-[1rem] text-muted-foreground">
           The equipment and building systems RAS installs and services.
         </p>
       </div>

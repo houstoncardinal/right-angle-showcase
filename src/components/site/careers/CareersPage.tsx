@@ -96,7 +96,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
         <div className="site-container grid gap-6 py-7 sm:py-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-center lg:gap-14 lg:py-11">
           <div className="animate-in fade-in slide-in-from-bottom-2 duration-700">
             <HeroBreadcrumbs crumbs={[{ label: "Careers" }]} />
-            <h1 className="display-title mt-3 text-[2.5rem] text-on-dark sm:text-[3.3rem] lg:text-[3.9rem]">
+            <h1 className="display-title mt-3 text-[2.7rem] text-on-dark sm:text-[3.65rem] lg:text-[4.3rem]">
               Build your career with RAS.
             </h1>
             <p className="mt-3 max-w-xl text-[1rem] leading-relaxed text-on-dark sm:text-[1.08rem]">
@@ -116,7 +116,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
             aria-label="How to apply"
             className="grid gap-2 rounded-lg border border-on-dark/15 bg-navy/70 p-3 backdrop-blur-sm animate-in fade-in slide-in-from-bottom-3 delay-150 duration-700 fill-mode-both sm:grid-cols-3 sm:p-4 lg:grid-cols-1"
           >
-            <li className="px-1 pb-1 font-display text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-mist sm:col-span-3 lg:col-span-1">
+            <li className="px-1 pb-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-mist sm:col-span-3 lg:col-span-1">
               How to apply
             </li>
             {[
@@ -131,14 +131,14 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
                 key={title}
                 className="flex items-start gap-3 rounded-md bg-on-dark/[0.06] px-3 py-2.5"
               >
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white font-display text-[0.85rem] font-bold text-navy-deep">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white font-display text-[0.92rem] font-bold text-navy-deep">
                   {index + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display text-[0.98rem] font-semibold uppercase tracking-[0.08em] text-white">
+                  <span className="block font-display text-[1.06rem] font-semibold uppercase tracking-[0.08em] text-white">
                     {title}
                   </span>
-                  <span className="block text-[0.86rem] leading-snug text-on-dark/80">{text}</span>
+                  <span className="block text-[0.92rem] leading-snug text-on-dark/80">{text}</span>
                 </span>
               </li>
             ))}
@@ -154,11 +154,11 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <p className="eyebrow tracking-[0.24em]">Open positions</p>
-                  <h2 className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]">
+                  <h2 className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-[3.1rem]">
                     {jobs.length} role{jobs.length === 1 ? "" : "s"} hiring now.
                   </h2>
                 </div>
-                <p className="max-w-md text-[0.98rem] text-muted-foreground">
+                <p className="max-w-md text-[1.06rem] text-muted-foreground">
                   Updated in real time. Don’t see your fit? Join our talent network below.
                 </p>
               </div>
@@ -292,7 +292,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
                   <h3 className="mt-4 font-display text-[1.15rem] font-semibold uppercase tracking-[0.06em] text-brand-ink">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[0.96rem] leading-relaxed text-foreground">{item.text}</p>
+                  <p className="mt-2 text-[1.04rem] leading-relaxed text-foreground">{item.text}</p>
                 </div>
               </Reveal>
             ))}
@@ -322,7 +322,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
         <div className="site-container grid gap-10 py-12 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-center lg:py-16">
           <div>
             <p className="eyebrow text-mist tracking-[0.24em]">How hiring works</p>
-            <h2 className="display-title mt-2 text-[2.3rem] text-on-dark sm:text-[3rem]">
+            <h2 className="display-title mt-2 text-[2.5rem] text-on-dark sm:text-[3.3rem]">
               Simple, respectful, quick.
             </h2>
             <p className="mt-4 max-w-md text-[1.02rem] leading-relaxed text-on-dark">
@@ -358,13 +358,11 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
                 key={title}
                 className="rounded-xl border border-on-dark/15 bg-on-dark/[0.05] p-5 backdrop-blur-sm"
               >
-                <span className="font-display text-[0.8rem] font-semibold tracking-[0.2em] text-mist">
-                  STEP {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-2 font-display text-[1.2rem] font-semibold uppercase tracking-[0.06em] text-on-dark">
+                <span className="block h-1 w-10 bg-mist" aria-hidden="true" />
+                <h3 className="mt-4 font-display text-[1.5rem] font-bold uppercase leading-[1.05] tracking-[0.02em] text-on-dark">
                   {title}
                 </h3>
-                <p className="mt-1.5 text-[0.95rem] leading-relaxed text-on-dark">{text}</p>
+                <p className="mt-1.5 text-[1.04rem] leading-relaxed text-on-dark">{text}</p>
               </li>
             ))}
           </ol>
@@ -372,7 +370,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
       </Anchor>
 
       <section aria-label="Equal opportunity employer" className="border-t border-border bg-white">
-        <p className="site-container py-6 text-[0.88rem] leading-relaxed text-muted-foreground">
+        <p className="site-container py-6 text-[0.95rem] leading-relaxed text-muted-foreground">
           Right Angle Solutions is an equal opportunity employer. All qualified applicants will
           receive consideration for employment without regard to race, color, religion, sex, sexual
           orientation, gender identity, national origin, disability, or protected veteran status.
@@ -410,12 +408,12 @@ export function JobCard({ job }: { job: Job }) {
             </Badge>
           ) : null}
           {division ? (
-            <span className="inline-flex items-center gap-1.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-brand">
+            <span className="inline-flex items-center gap-1.5 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-brand">
               <img src={division.icon.dark} alt="" width={16} height={16} className="size-4" />
               {division.title}
             </span>
           ) : job.department ? (
-            <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-brand">
+            <span className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-brand">
               {job.department}
             </span>
           ) : null}
@@ -424,11 +422,11 @@ export function JobCard({ job }: { job: Job }) {
           {job.title}
         </h3>
         {job.summary ? (
-          <p className="mt-1.5 line-clamp-2 max-w-3xl text-[0.96rem] leading-relaxed text-foreground">
+          <p className="mt-1.5 line-clamp-2 max-w-3xl text-[1.04rem] leading-relaxed text-foreground">
             {job.summary}
           </p>
         ) : null}
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.9rem] text-muted-foreground">
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[1rem] text-muted-foreground">
           <li className="flex items-center gap-1.5">
             <MapPin className="size-4 text-brand" aria-hidden="true" />
             {jobLocation(job)}
@@ -447,7 +445,7 @@ export function JobCard({ job }: { job: Job }) {
           ) : null}
         </ul>
       </div>
-      <span className="inline-flex items-center gap-2 justify-self-start font-display text-[0.9rem] font-semibold uppercase tracking-[0.12em] text-brand md:justify-self-end">
+      <span className="inline-flex items-center gap-2 justify-self-start font-display text-[1rem] font-semibold uppercase tracking-[0.12em] text-brand md:justify-self-end">
         View & apply
         <span className="grid size-9 place-items-center rounded-full border border-brand/25 transition-colors group-hover:border-brand group-hover:bg-brand group-hover:text-white">
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -461,7 +459,7 @@ function Badge({ tone, children }: { tone: "brand" | "red"; children: React.Reac
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.72rem] font-semibold uppercase tracking-[0.08em]",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.82rem] font-semibold uppercase tracking-[0.08em]",
         tone === "brand" ? "bg-brand text-white" : "bg-safety-red/10 text-safety-red",
       )}
     >
@@ -510,7 +508,7 @@ function NoOpenings() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12">
       <div className="lg:sticky lg:top-[calc(var(--header-h,7.5rem)+1.5rem)]">
         <p className="eyebrow tracking-[0.24em]">Open positions</p>
-        <h2 className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]">
+        <h2 className="display-title mt-2 text-[2.4rem] text-brand-ink sm:text-[3.1rem]">
           No open positions right now.
         </h2>
         <p className="mt-4 max-w-md text-[1.02rem] leading-relaxed text-foreground">
@@ -518,10 +516,10 @@ function NoOpenings() {
           people. Join our talent network and we’ll reach out when a role fits your experience.
         </p>
         <div className="mt-6 rounded-xl border border-border bg-white p-5">
-          <p className="font-display text-[0.85rem] font-semibold uppercase tracking-[0.14em] text-brand-ink">
+          <p className="font-display text-[0.92rem] font-semibold uppercase tracking-[0.14em] text-brand-ink">
             Also find us on Indeed
           </p>
-          <p className="mt-1.5 text-[0.95rem] text-muted-foreground">
+          <p className="mt-1.5 text-[1.04rem] text-muted-foreground">
             Follow RAS on Indeed to see new openings there, too.
           </p>
           <a
@@ -535,10 +533,10 @@ function NoOpenings() {
         </div>
       </div>
       <div className="rounded-xl border border-border bg-white p-5 shadow-[0_24px_60px_-40px_rgb(15_24_48/0.45)] sm:p-8">
-        <h3 className="display-title text-[1.8rem] text-brand-ink sm:text-[2.1rem]">
+        <h3 className="display-title text-[1.95rem] text-brand-ink sm:text-[2.3rem]">
           Join our talent network
         </h3>
-        <p className="mb-6 mt-1.5 text-[0.98rem] text-muted-foreground">
+        <p className="mb-6 mt-1.5 text-[1.06rem] text-muted-foreground">
           Takes about three minutes. Your details go straight to our hiring team.
         </p>
         <ApplicationForm job={null} />
@@ -556,7 +554,7 @@ function TalentNetwork() {
           <h3 className="font-display text-[1.2rem] font-semibold uppercase tracking-[0.06em] text-brand-ink">
             Don’t see the right role?
           </h3>
-          <p className="mt-1 text-[0.96rem] text-muted-foreground">
+          <p className="mt-1 text-[1.04rem] text-muted-foreground">
             Join our talent network and we’ll reach out when something fits.
           </p>
         </div>

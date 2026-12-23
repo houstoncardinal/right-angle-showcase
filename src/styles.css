@@ -235,6 +235,40 @@
     /* Reserve the scrollbar's space so locking scroll (menus, search) never
        shifts the page or the header sideways. */
     scrollbar-gutter: stable;
+    /* Large, easy reading everywhere: the whole type scale (and the spacing
+       built on rem) runs a step above the browser default — 17px on phones,
+       17.5px on tablets, 18px on desktops. The accessibility panel's text
+       size setting multiplies it (--a11y-scale). */
+    --base-font: 106.25%;
+    font-size: calc(var(--base-font) * var(--a11y-scale, 1));
+  }
+  @media (min-width: 48rem) {
+    html {
+      --base-font: 109.375%;
+    }
+  }
+  @media (min-width: 80rem) {
+    html {
+      --base-font: 112.5%;
+    }
+  }
+  /* The admin console keeps the browser default: its tables are dense by design. */
+  html:has([data-admin]) {
+    --base-font: 100%;
+  }
+  /* Tailwind's two smallest steps run a notch larger on the public site. */
+  html:not(:has([data-admin])) {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+  }
+
+  /* Wrapping: headlines balance their lines; paragraphs avoid one-word last
+     lines (orphans) and ragged breaks. */
+  :where(h1, h2, h3, h4, .display-title) {
+    text-wrap: balance;
+  }
+  :where(p, li, dd, blockquote, figcaption) {
+    text-wrap: pretty;
   }
 
   body {
@@ -287,9 +321,9 @@
 
 @utility eyebrow {
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.19em;
+  letter-spacing: 0.18em;
   line-height: 1.2;
   text-transform: uppercase;
   color: var(--eyebrow);
@@ -399,28 +433,16 @@ a[href^="tel:"],
   background-image: var(--gradient-hero);
 }
 
-/* Homepage hero: shade the copy side only, so the footage (and the RAS
-   logo on the vest) stays clear on the right. */
+/* Homepage hero on phones: a left-to-right gradient (no full-frame veil).
+   The copy runs full width there, so the shade reaches further across than
+   the standard hero gradient used from tablets up. */
 .home-hero-shade {
   background-image: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--navy-deep) 92%, transparent) 0%,
-    color-mix(in oklab, var(--navy-deep) 74%, transparent) 34%,
-    color-mix(in oklab, var(--navy-deep) 26%, transparent) 56%,
-    transparent 70%
+    color-mix(in oklab, var(--navy-deep) 90%, transparent) 0%,
+    color-mix(in oklab, var(--navy-deep) 68%, transparent) 55%,
+    color-mix(in oklab, var(--navy-deep) 30%, transparent) 100%
   );
-}
-/* Phones: the footage window fades into the navy below the vest logo. */
-.home-hero-fade {
-  background-image:
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--navy-deep) 30%, transparent) 0%,
-      color-mix(in oklab, var(--navy-deep) 62%, transparent) 28%,
-      color-mix(in oklab, var(--navy-deep) 70%, transparent) 62%,
-      color-mix(in oklab, var(--navy-deep) 90%, transparent) 100%
-    ),
-    linear-gradient(90deg, color-mix(in oklab, var(--navy-deep) 55%, transparent), transparent 75%);
 }
 
 @utility market-shade {
@@ -1272,13 +1294,13 @@ body {
 /* On phone-sized maps the country is small, so labels shrink to stay apart. */
 @container (max-width: 30rem) {
   .map-canvas .map-chip {
-    min-height: 1.45rem;
-    padding: 0 0.5em;
-    font-size: 0.56rem;
+    min-height: 1.5rem;
+    padding: 0 0.45em;
+    font-size: 0.66rem;
     letter-spacing: 0.08em;
   }
   .map-canvas .map-pin__label {
-    font-size: 0.62rem;
+    font-size: 0.68rem;
   }
 }
 .map-canvas .mapboxgl-ctrl-group {
@@ -1504,16 +1526,17 @@ body {
   --gr-section: clamp(var(--fib-55), 2.6482rem + 3.2381vw, var(--fib-89)); /* 55 → 89 */
 
   /* Type scale (base 16px): phone ×1.25ⁿ → desktop ×1.618ⁿ */
-  --gr-small: 0.8125rem; /* 13px: eyebrows, labels (a Fibonacci size) */
+  --gr-small: 0.875rem; /* eyebrows, labels: 15–16px on the site's larger base */
   --gr-0: clamp(1rem, 0.9768rem + 0.0952vw, 1.0625rem); /* body 16 → 17 */
   --gr-half: clamp(1.0625rem, 0.9847rem + 0.3192vw, 1.272rem); /* lede 17 → 20.4 (φ^½) */
-  --gr-1: clamp(1.25rem, 1.1133rem + 0.5608vw, 1.618rem); /* 20 → 25.9 (φ¹) */
-  --gr-2: clamp(1.953rem, 1.706rem + 1.0133vw, 2.618rem); /* 31.3 → 41.9 (1.25³ → φ²) */
+  --gr-1: clamp(1.45rem, 1.25rem + 0.7vw, 1.9rem); /* card titles: ≈25 → 34px */
+  --gr-2: clamp(2.3rem, 1.9rem + 1.5vw, 3.4rem); /* section headlines: ≈39 → 61px */
   --gr-4: clamp(3.052rem, 1.6398rem + 5.7935vw, 6.854rem); /* 48.8 → 109.7 (1.25⁵ → φ⁴) */
+  --gr-display: clamp(3rem, 1.9rem + 4.4vw, 6rem); /* ≈51 → 108px: homepage hero */
 }
 
 /* ---- Section rhythm: major bands 55 → 89, compact bands 34 → 55 ---- */
-.golden > section:not(:first-child):not(:nth-child(2)) > .site-container {
+.golden > section > .site-container {
   padding-block: var(--gr-section);
 }
 .golden > #all-capabilities > .site-container,
@@ -1533,7 +1556,7 @@ body {
   line-height: 0.98;
 }
 .golden > #all-capabilities h2 {
-  font-size: var(--gr-1);
+  font-size: calc(var(--gr-2) * 0.82);
   margin-top: var(--fib-8);
 }
 
@@ -1591,32 +1614,210 @@ body {
   margin-top: var(--fib-8);
 }
 
-/* ---- Hero ---- */
-.golden > section:first-child {
-  padding-block: var(--gr-section);
-}
-.golden > section:first-child h1 {
-  margin-top: var(--fib-13);
-  font-size: var(--gr-4);
-  line-height: 0.9;
-}
-.golden > section:first-child h1 > span + span {
-  margin-top: var(--fib-13);
-  font-size: var(--gr-half);
-  line-height: 1.3;
-}
-.golden > section:first-child h1 + p {
-  margin-top: var(--fib-21);
-  font-size: var(--gr-half);
-  line-height: var(--phi);
-}
-.golden > section:first-child .hero-cta {
-  margin-top: var(--gr-stack);
-  gap: var(--fib-13);
+/* ---- First screen: hero + credentials bar fill the viewport ----
+ * The header's height is published by Header.tsx as --header-h; until it
+ * runs (server render) these per-breakpoint values match it, so nothing
+ * shifts on load. svh keeps phones steady while their browser bars move. */
+.home-fold {
+  --fold-header: 124px;
+  display: flex;
+  min-height: calc(100svh - var(--header-h, var(--fold-header)));
+  flex-direction: column;
 }
 @media (min-width: 64rem) {
-  /* Copy column ≈ 1 / φ of the container beside the footage */
-  .golden > section:first-child .site-container > div {
-    max-width: min(44rem, 61.8%);
+  .home-fold {
+    --fold-header: 132px;
+  }
+}
+@media (min-width: 80rem) {
+  .home-fold {
+    --fold-header: 136px;
+  }
+}
+.home-fold > .home-hero {
+  flex: 1 0 auto;
+}
+
+/* ---- Homepage hero: copy ---- */
+.home-hero {
+  padding-block: var(--gr-split); /* 34 → 55 */
+}
+/* Short screens (13" laptops, landscape tablets): tighter padding so the
+   credentials bar still lands on the bottom edge. */
+@media (max-height: 58rem) and (min-width: 48rem) {
+  .home-hero {
+    padding-block: var(--fib-21);
+  }
+  /* The headline also scales with the screen's height, so it stays as large
+     as the first screen allows. */
+  .home-hero .home-hero__title {
+    font-size: min(var(--gr-display), 10.5svh);
+  }
+  .home-hero :is(.home-hero__title, .home-hero__services, .home-hero__lede) {
+    margin-top: var(--fib-13);
+  }
+  .home-hero .home-hero__lede {
+    line-height: 1.5;
+  }
+  /* The credentials bar keeps its label; the sentence stays for screen readers. */
+  .home-fold .trust-note {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Short phones (iPhone SE, 360×740 Androids): tighter padding and rhythm. */
+@media (max-height: 47.5rem) and (max-width: 47.99rem) {
+  .home-hero {
+    padding-block: var(--fib-13);
+  }
+  .home-hero .home-hero__title {
+    font-size: min(var(--gr-display), 6.8svh);
+  }
+  .home-hero .home-hero__lede {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .home-hero :is(.home-hero__title, .home-hero__services, .home-hero__lede) {
+    margin-top: var(--fib-13);
+  }
+  .home-hero__cta {
+    margin-top: var(--fib-21);
+  }
+}
+.home-hero__copy {
+  max-width: 36rem;
+}
+@media (min-width: 48rem) {
+  .home-hero__copy {
+    max-width: min(36rem, 62%);
+  }
+}
+@media (min-width: 64rem) {
+  .home-hero__copy {
+    max-width: min(42rem, 52%);
+  }
+}
+
+/* Eyebrow: a short rule, then the line. */
+.home-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--fib-13);
+  font-family: var(--font-display);
+  font-size: var(--gr-small);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+@media (min-width: 40rem) {
+  .home-hero__eyebrow {
+    letter-spacing: 0.22em;
+  }
+}
+.home-hero__eyebrow > span {
+  height: 2px;
+  width: var(--fib-21);
+  flex-shrink: 0;
+  background: currentColor;
+}
+@media (min-width: 40rem) {
+  .home-hero__eyebrow > span {
+    width: var(--fib-34);
+  }
+}
+
+/* Headline: the largest type on the site, tight leading, a soft shadow off the footage. */
+.home-hero__title {
+  margin-top: var(--fib-21);
+  font-size: var(--gr-display);
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  color: var(--on-dark);
+  text-shadow: 0 2px 24px rgb(8 12 26 / 0.4);
+}
+
+/* What we do: three services split by fine rules (part of the H1). */
+.home-hero__services {
+  margin-top: var(--fib-21);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--fib-8);
+  font-size: clamp(0.9rem, 0.8rem + 0.33vw, 1.12rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  color: var(--mist);
+  text-shadow: none;
+}
+.home-hero__services > span:not(.sr-only) {
+  display: inline-flex;
+  align-items: center;
+}
+.home-hero__services > span:not(.sr-only) + .sr-only + span::before {
+  content: "";
+  display: inline-block;
+  height: 0.95em;
+  width: 1px;
+  margin-inline: var(--fib-13);
+  background: color-mix(in oklab, var(--mist) 55%, transparent);
+}
+/* Phones & tablets: the last service starts its own line, without a leading rule. */
+@media (max-width: 63.99rem) {
+  .home-hero__services > span:last-child {
+    flex-basis: 100%;
+  }
+  .home-hero__services > span:last-child::before {
+    display: none !important;
+  }
+}
+
+/* Lede: readable measure (≈ 60 characters), golden line height. */
+.home-hero__lede {
+  margin-top: var(--fib-21);
+  max-width: 35rem;
+  font-size: var(--gr-half);
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--on-dark) 90%, transparent);
+  text-wrap: pretty;
+  text-shadow: 0 1px 14px rgb(8 12 26 / 0.45);
+}
+
+/* Calls to action: equal-height pair, two-up even on phones. */
+.home-hero__cta {
+  margin-top: var(--gr-stack);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fib-13);
+  max-width: 26rem;
+}
+@media (min-width: 40rem) {
+  .home-hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: none;
+  }
+}
+.home-hero__button {
+  min-height: 3.25rem;
+  justify-content: center;
+  gap: var(--fib-8);
+  padding-inline: var(--fib-8);
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+@media (min-width: 40rem) {
+  .home-hero__button {
+    min-width: 12rem;
+    gap: var(--fib-13);
+    padding-inline: var(--fib-34);
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
   }
 }

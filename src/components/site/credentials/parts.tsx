@@ -155,7 +155,7 @@ export function CredentialStat({
       </dd>
       <dd
         className={cn(
-          "mt-2 text-[0.86rem] leading-snug",
+          "mt-2 text-[0.92rem] leading-snug",
           tone === "dark" ? "text-on-dark-muted" : "text-muted-foreground",
         )}
       >
@@ -240,14 +240,14 @@ export function CredentialList({
               {item.issuer || item.description ? (
                 <p
                   className={cn(
-                    "mt-1 text-[0.86rem] leading-snug",
+                    "mt-1 text-[0.92rem] leading-snug",
                     dark ? "text-on-dark-muted" : "text-muted-foreground",
                   )}
                 >
                   {item.issuer || item.description}
                 </p>
               ) : null}
-              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[0.8rem]">
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[0.88rem]">
                 <ExpiryNote
                   item={item}
                   className={dark ? "text-on-dark-muted" : "text-muted-foreground"}
@@ -319,7 +319,7 @@ export function LicenseTable({
         <section key={group.state} aria-label={group.state}>
           <h4
             className={cn(
-              "flex items-center gap-2 font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em]",
+              "flex items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em]",
               dark ? "text-mist" : "text-brand",
             )}
           >
@@ -357,7 +357,7 @@ export function LicenseTable({
                     {item.issuer ? (
                       <p
                         className={cn(
-                          "mt-0.5 text-[0.86rem] leading-snug",
+                          "mt-0.5 text-[0.92rem] leading-snug",
                           dark ? "text-on-dark-muted" : "text-muted-foreground",
                         )}
                       >
@@ -370,7 +370,7 @@ export function LicenseTable({
                           <li
                             key={classification}
                             className={cn(
-                              "rounded px-2 py-0.5 text-[0.78rem] font-medium",
+                              "rounded px-2 py-0.5 text-[0.86rem] font-medium",
                               dark ? "bg-white/10 text-on-dark" : "bg-tint text-brand-ink",
                             )}
                           >
@@ -391,7 +391,7 @@ export function LicenseTable({
                         {kind ? (
                           <span
                             className={cn(
-                              "mr-2 text-[0.7rem] font-semibold uppercase tracking-[0.16em]",
+                              "mr-2 text-[0.78rem] font-semibold uppercase tracking-[0.16em]",
                               dark ? "text-mist" : "text-muted-foreground",
                             )}
                           >
@@ -404,7 +404,7 @@ export function LicenseTable({
                     <ExpiryNote
                       item={item}
                       className={cn(
-                        "text-[0.8rem]",
+                        "text-[0.88rem]",
                         dark ? "text-on-dark-muted" : "text-muted-foreground",
                       )}
                     />
@@ -450,7 +450,7 @@ export function NaicsList({
             {item.number}
           </span>
           <span
-            className={cn("text-[0.94rem] leading-snug", dark ? "text-on-dark" : "text-foreground")}
+            className={cn("text-[1.04rem] leading-snug", dark ? "text-on-dark" : "text-foreground")}
           >
             {item.name}
           </span>
@@ -486,7 +486,7 @@ export function RegistrationNumbers({
           >
             <dt
               className={cn(
-                "flex items-center gap-2 font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em]",
+                "flex items-center gap-2 font-display text-[0.82rem] font-semibold uppercase tracking-[0.18em]",
                 dark ? "text-mist" : "text-muted-foreground",
               )}
             >
@@ -504,14 +504,14 @@ export function RegistrationNumbers({
             {number && item.name !== label(item) ? (
               <dd
                 className={cn(
-                  "mt-1 text-[0.84rem] leading-snug",
+                  "mt-1 text-[0.92rem] leading-snug",
                   dark ? "text-on-dark-muted" : "text-muted-foreground",
                 )}
               >
                 {item.name}
               </dd>
             ) : null}
-            <dd className="mt-auto flex flex-wrap items-center gap-x-4 pt-1 text-[0.8rem]">
+            <dd className="mt-auto flex flex-wrap items-center gap-x-4 pt-1 text-[0.88rem]">
               <ExpiryNote
                 item={item}
                 className={dark ? "text-on-dark-muted" : "text-muted-foreground"}

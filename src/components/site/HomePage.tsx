@@ -16,8 +16,12 @@ export function HomePage() {
   return (
     // `.golden`: Fibonacci spacing, φ type scale and 1.618:1 splits (styles.css).
     <div className="golden">
-      <Hero />
-      <TrustBadges />
+      {/* The first screen: hero + credentials bar fill the viewport below the
+          header exactly, so the bar's bottom edge meets the bottom of the screen. */}
+      <div className="home-fold">
+        <Hero />
+        <TrustBadges />
+      </div>
       <PillarBand
         id="divisions"
         eyebrow="One relationship."
@@ -213,12 +217,12 @@ function CapabilityIndex() {
                   </span>
                   <span
                     className={cn(
-                      "min-w-0 flex-1 text-balance font-display text-[0.9rem] font-semibold uppercase leading-[1.15] tracking-[0.03em] sm:text-[0.98rem]",
+                      "min-w-0 flex-1 text-balance font-display text-[1.15rem] font-bold uppercase leading-[1.1] tracking-[0.02em] sm:text-[1.25rem]",
                       featured ? "text-white" : "text-brand-ink group-hover:text-brand",
                     )}
                   >
                     {featured ? (
-                      <span className="mb-1 hidden text-[0.7rem] tracking-[0.2em] text-mist xl:block">
+                      <span className="mb-1 hidden text-[0.86rem] tracking-[0.2em] text-mist xl:block">
                         Highlighted above
                       </span>
                     ) : null}
@@ -252,29 +256,27 @@ const RATE_MAX = 1 / 40;
 const EASE = 0.14;
 /** Stay this far inside either end of the clip. */
 const EDGE = 0.08;
-/**
- * Where the footage begins (seconds): a beat before the worker turns toward
- * the site. The quiet opening before this point is never shown — playback,
- * the boomerang and scroll-scrubbing all stay between here and the end.
- */
-const START = 9.5;
+/** Footage speed while the visitor scrolls down (×). */
+const FAST = 3;
+/** Fastest catch-up when a quick scroll needs the footage to keep pace (×). */
+const FAST_MAX = 16;
 
 /** The video's opening frame, shown until the footage plays. */
 const POSTER = "/images/hero-video-poster.jpg";
 
 /**
- * The hero's background video, treated as a scroll-linked animation.
+ * The hero's background video, treated as a scroll-linked animation. The
+ * whole clip plays, from its first frame.
  *
  * - Left alone it plays forward, then glides back through the footage
  *   (a "boomerang"), so it never cuts from the last frame to the first.
- * - While the visitor scrolls, the footage follows the scroll position: the
- *   remaining footage is spread over the remaining distance until the hero
- *   leaves the screen, so scrolling down reaches the final frame exactly as
- *   the hero scrolls away, and scrolling back up returns toward the opening
- *   frames — same pace both ways, eased for smoothness. If a scroll starts
- *   right at an end, the motion reflects back instead of jumping.
- * - When scrolling stops, it glides to rest and carries on in the direction
- *   it was moving.
+ * - Scrolling down fast-forwards it at 3×, timed so the final frame (where
+ *   it turns around) lands just as the bottom of the hero leaves the screen:
+ *   the speed eases up or down around 3× to keep pace with the scroll. If it
+ *   is already on its way back, scrolling down speeds the rewind to 3×.
+ * - Scrolling up rewinds it with the scroll, toward the opening frames.
+ * - When scrolling stops, it carries on at normal speed in the direction it
+ *   was moving.
  *
  * The files carry a keyframe every third of a second, so seeking (and the
  * reverse half of the boomerang) stays smooth. The video pauses off-screen
@@ -331,7 +333,10 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
     const isStill = () => media.matches || root.hasAttribute("data-a11y-still") || saveData;
 
     let visible = true;
-    let mode: "forward" | "reverse" | "scrub" = "forward";
+    let mode: "forward" | "reverse" | "scrub" | "fast" = "forward";
+    let lastY = window.scrollY;
+    /** Speed of the rewind half of the boomerang (×): 3 while scrolling down. */
+    let reverseSpeed = 1;
     let settling = false;
     let frame = 0;
     let last = 0;
@@ -348,8 +353,8 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
     let reverseT = 0;
 
     const duration = () => (Number.isFinite(video.duration) ? video.duration : 0);
-    /** First frame in play (falls back to the clip's start for short files). */
-    const lo = () => (duration() > START + 2 ? START : EDGE);
+    /** First frame in play. */
+    const lo = () => EDGE;
     const clampRate = (value: number) => Math.min(RATE_MAX, Math.max(RATE_MIN, value));
     const reflect = (time: number) => {
       const span = duration() - EDGE - lo();
@@ -369,14 +374,22 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
       if (!el) return window.innerHeight;
       return el.getBoundingClientRect().bottom + window.scrollY - headerHeight();
     };
-    const targetFor = (y: number) =>
-      y >= anchorY ? anchorT + (y - anchorY) * rateDown : anchorT - (anchorY - y) * rateUp;
+
+    /** The turnaround lands this far (px) before the hero's bottom edge leaves. */
+    const turnMargin = () =>
+      Math.min(170, (section.current?.getBoundingClientRect().height ?? 0) * 0.24);
 
     const loop = () => {
       if (!frame) frame = requestAnimationFrame(tick);
     };
+    const setRate = (rate: number) => {
+      if (Math.abs(video.playbackRate - rate) > 0.05) video.playbackRate = rate;
+    };
     const playForward = () => {
+      // play() on a finished clip restarts it from 0: turn around instead.
+      if (video.ended) return playReverse();
       mode = "forward";
+      setRate(1);
       if (video.preload !== "auto") video.preload = "auto";
       if (duration() && video.currentTime < lo() - 0.05) video.currentTime = lo();
       void video.play().catch(() => undefined);
@@ -385,6 +398,7 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
     const playReverse = () => {
       mode = "reverse";
       video.pause();
+      setRate(1);
       reverseT = video.currentTime;
       loop();
     };
@@ -409,7 +423,28 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
       const length = duration();
       if (!length) return loop();
 
-      if (mode === "scrub") {
+      if (mode === "fast") {
+        // Fast-forward: 3× by default, nudged so the footage reaches its
+        // last frame as the hero's bottom edge leaves the screen.
+        if (settling) {
+          settling = false;
+          playForward();
+          return;
+        }
+        const end = length - EDGE;
+        if (video.ended || video.currentTime >= end - 0.06) {
+          // The turnaround: glide back, at 3× while the scroll continues.
+          playReverse();
+          reverseSpeed = FAST;
+          return;
+        }
+        const desired = Math.min(end, anchorT + (window.scrollY - anchorY) * rateDown);
+        const behind = desired - video.currentTime;
+        // A quick flick outruns any playback speed: jump to keep pace.
+        if (behind > 1.2) video.currentTime = Math.min(desired - 0.4, end - 0.05);
+        setRate(Math.min(FAST_MAX, Math.max(1, FAST + behind * 2)));
+        if (video.paused && !video.ended) void video.play().catch(() => undefined);
+      } else if (mode === "scrub") {
         head += (target - head) * EASE;
         const settled = Math.abs(target - head) < 0.025;
         if (settled) head = target;
@@ -425,7 +460,11 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
           return;
         }
       } else if (mode === "reverse") {
-        reverseT -= dt;
+        if (settling) {
+          settling = false;
+          reverseSpeed = 1;
+        }
+        reverseT -= dt * reverseSpeed;
         if (reverseT <= lo()) {
           seek(lo());
           playForward();
@@ -442,31 +481,48 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
 
     const onScroll = () => {
       const y = window.scrollY;
-      if (isStill() || !visible || !duration()) return;
-      if (mode !== "scrub") {
-        mode = "scrub";
-        video.pause();
-        const length = duration();
-        anchorY = y;
-        anchorT = video.currentTime;
-        head = target = anchorT;
-        const downRoom = exitY() - anchorY;
-        rateDown = downRoom > 40 ? clampRate((length - EDGE - anchorT) / downRoom) : RATE_MAX;
-        rateUp = anchorY > 40 ? clampRate((anchorT - lo()) / anchorY) : RATE_MAX;
+      const dy = y - lastY;
+      lastY = y;
+      if (isStill() || !visible || !duration() || !dy) return;
+      const length = duration();
+      if (dy > 0) {
+        if (mode === "reverse") {
+          // Already rewinding (just turned around): rewind at 3× instead.
+          reverseSpeed = FAST;
+        } else if (mode !== "fast") {
+          mode = "fast";
+          anchorY = y;
+          anchorT = video.currentTime;
+          // Land the turnaround while a sliver of the hero is still on screen.
+          const room = exitY() - turnMargin() - y;
+          rateDown = room > 40 ? Math.max(0, (length - EDGE - anchorT) / room) : 0;
+          if (!video.ended) void video.play().catch(() => undefined);
+        }
+      } else {
+        if (mode !== "scrub") {
+          mode = "scrub";
+          video.pause();
+          setRate(1);
+          anchorY = y;
+          anchorT = video.currentTime;
+          head = target = anchorT;
+          rateUp = anchorY > 40 ? clampRate((anchorT - lo()) / anchorY) : RATE_MAX;
+        }
+        target = anchorT - (anchorY - y) * rateUp;
       }
       settling = false;
-      target = targetFor(y);
       loop();
       window.clearTimeout(idle);
       idle = window.setTimeout(() => {
         settling = true;
-      }, 140);
+        loop();
+      }, 160);
     };
 
     const onEnded = () => {
       if (mode === "forward") playReverse();
     };
-    // Open on the chosen moment, never the quiet frames before it.
+    // Open on the first frame.
     const onMetadata = () => {
       if (video.currentTime < lo() - 0.05) video.currentTime = lo();
     };
@@ -500,7 +556,7 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
   // Pinned to the top so only the bottom of the clip is trimmed; the right
   // edge is favoured where the frame is cropped sideways, keeping the vest in view.
   // Phones: the clip fills the whole hero, framed on the worker at the right.
-  const fit = "absolute inset-0 size-full object-cover object-[93%_50%] md:object-[100%_0%]";
+  const fit = "absolute inset-0 size-full object-cover object-[93%_50%] md:object-[100%_38%]";
   return (
     <div className="absolute inset-0 -z-20 overflow-hidden">
       {/* The opening frame as a responsive image (phones get a small WebP);
@@ -525,11 +581,10 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
         tabIndex={-1}
         disablePictureInPicture
       >
-        {/* #t= opens the file at START natively, before any script runs. */}
         {attached ? (
           <>
-            <source src={`/hero-720.mp4#t=${START}`} type="video/mp4" media="(max-width: 767px)" />
-            <source src={`/hero.mp4#t=${START}`} type="video/mp4" />
+            <source src="/hero-720.mp4" type="video/mp4" media="(max-width: 767px)" />
+            <source src="/hero.mp4" type="video/mp4" />
           </>
         ) : null}
       </video>
@@ -538,11 +593,10 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
 }
 
 /**
- * The homepage hero. The footage is pinned to its top edge and the band is
- * sized from the viewport width (38vw + 4rem on tablets and up, a 16:9 window on
- * phones), so only the bottom of the clip is ever trimmed and the RAS logo
- * on the vest (77–92% across, 55–68% down the frame) is never cropped or
- * covered by the copy.
+ * The homepage hero. On tablets and up the band is sized from the viewport
+ * width (33vw, at least 28rem) and the footage is framed 38% down, so a little
+ * sky and a little ground are trimmed while the RAS logo on the vest (77–92%
+ * across, 55–68% down the frame) stays in view and clear of the copy.
  */
 function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -550,47 +604,50 @@ function Hero() {
     <section
       ref={ref}
       aria-label="Right Angle Solutions"
-      className="surface-dark relative isolate overflow-hidden bg-navy-deep flex min-h-[clamp(31rem,calc(100svh-8.5rem),40rem)] items-center py-12 md:min-h-[max(36rem,calc(38vw+4rem))] md:py-14 lg:py-16"
+      className="home-hero surface-dark relative isolate flex items-center overflow-hidden bg-navy-deep"
     >
       <HeroVideo section={ref} />
-      {/* Phones: the footage fills the hero; a deepening shade under the copy keeps it legible. */}
-      <div className="home-hero-fade absolute inset-0 -z-10 md:hidden" aria-hidden="true" />
-      {/* Tablets and up: shade only the copy side; the vest stays clear. */}
-      <div className="home-hero-shade absolute inset-0 -z-10 hidden md:block" aria-hidden="true" />
+      {/* A light left-to-right gradient behind the copy, as on every other
+          hero; the footage on the right (and the vest logo) stays clear.
+          Phones run the copy full width, so their gradient reaches further. */}
+      <div className="home-hero-shade absolute inset-0 -z-10 md:hidden" aria-hidden="true" />
+      <div className="hero-overlay absolute inset-0 -z-10 hidden md:block" aria-hidden="true" />
 
       <div className="site-container relative">
-        <div className="max-w-[36rem] md:max-w-[28rem] lg:max-w-[38rem] 2xl:max-w-[42rem]">
-          <p className="flex items-center gap-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.24em] text-mist animate-in fade-in slide-in-from-bottom-3 duration-700 sm:text-[0.9rem] lg:text-[0.95rem]">
-            <span className="h-0.5 w-7 shrink-0 bg-mist sm:w-9" aria-hidden="true" />
+        <div className="home-hero__copy">
+          <p className="home-hero__eyebrow animate-in fade-in slide-in-from-bottom-3 duration-700">
+            <span aria-hidden="true" />
             Complex challenges. Real solutions.
           </p>
-          <h1 className="display-title mt-3 text-[clamp(2.75rem,12vw,4.5rem)] text-on-dark [text-shadow:0_2px_18px_rgb(8_12_26/0.45)] animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both md:mt-4 md:text-[clamp(4.25rem,7.4vw,6.25rem)]">
+          <h1 className="home-hero__title display-title animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both">
             <span className="block">
               Built for
               <br />
               what’s next.
             </span>
-            <span className="mt-3 block text-balance font-display text-[clamp(0.95rem,3.9vw,1.15rem)] font-semibold leading-snug tracking-[0.1em] text-mist md:mt-4 md:text-[1.15rem] lg:text-[1.3rem]">
-              Facility services, construction &amp; 24/7 emergency response
+            {/* What RAS does, read as three clear services (still part of the H1). */}
+            <span className="home-hero__services">
+              <span>Facility services</span>
+              <span className="sr-only">, </span>
+              <span>Construction</span>
+              <span className="sr-only">, and </span>
+              <span>24/7 emergency response</span>
             </span>
           </h1>
-          <p className="mt-3.5 max-w-[34rem] text-pretty text-[0.98rem] leading-relaxed text-on-dark/95 animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both sm:text-[1.06rem] md:mt-6 md:border-l-2 md:border-mist/60 md:pl-5 lg:text-[1.15rem]">
+          <p className="home-hero__lede animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both">
             Right Angle Solutions delivers integrated construction, technical services, and
             workforce solutions to the most demanding commercial, industrial, and government
             organizations.
           </p>
-          <div className="hero-cta mt-5 grid grid-cols-2 gap-2.5 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both sm:flex sm:flex-wrap sm:gap-4 md:mt-8">
-            <ButtonLink
-              to="/capabilities"
-              className="gap-2 px-3 text-[0.8rem] tracking-[0.06em] sm:gap-4 sm:px-6 sm:text-[0.95rem] sm:tracking-[0.09em]"
-            >
+          <div className="hero-cta home-hero__cta animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both">
+            <ButtonLink to="/capabilities" className="home-hero__button">
               Our capabilities
             </ButtonLink>
             <ButtonLink
               to="/contact"
               hash="partner"
               variant="outline"
-              className="gap-2 px-3 text-[0.8rem] tracking-[0.06em] backdrop-blur-[2px] sm:gap-4 sm:px-6 sm:text-[0.95rem] sm:tracking-[0.09em]"
+              className="home-hero__button backdrop-blur-[2px]"
             >
               Partner with RAS
             </ButtonLink>

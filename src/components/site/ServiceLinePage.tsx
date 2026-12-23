@@ -63,7 +63,7 @@ export function ServiceLinePage({ line }: { line: ServiceLine }) {
             <p className="eyebrow tracking-[0.24em]">Scope &amp; approach</p>
             <h2
               id="scope-title"
-              className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.5rem]"
+              className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.75rem]"
             >
               {capability.lines.join(" ")}
             </h2>
@@ -142,7 +142,7 @@ export function ServiceLinePage({ line }: { line: ServiceLine }) {
             <p className="eyebrow tracking-[0.24em] text-mist">How we deliver</p>
             <h2
               id="approach-title"
-              className="display-title mt-2 text-[2.1rem] text-on-dark sm:text-[2.5rem]"
+              className="display-title mt-2 text-[2.25rem] text-on-dark sm:text-[2.75rem]"
             >
               One plan, one accountable team.
             </h2>
@@ -150,13 +150,11 @@ export function ServiceLinePage({ line }: { line: ServiceLine }) {
           <ol className="mt-8 grid gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {division.approach.map((text, index) => (
               <li key={text} className="bg-navy-deep p-5 sm:p-6">
-                <span className="font-display text-sm font-bold tabular-nums text-mist">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <p className="mt-2 font-display text-[1.15rem] font-semibold uppercase leading-tight text-on-dark">
+                <span className="block h-1 w-10 bg-mist" aria-hidden="true" />
+                <p className="mt-4 font-display text-[1.5rem] font-bold uppercase leading-[1.05] text-on-dark">
                   {STEPS[index]}
                 </p>
-                <p className="mt-2 text-[0.95rem] leading-relaxed text-on-dark-muted">{text}</p>
+                <p className="mt-2 text-[1.04rem] leading-relaxed text-on-dark-muted">{text}</p>
               </li>
             ))}
           </ol>
@@ -170,7 +168,7 @@ export function ServiceLinePage({ line }: { line: ServiceLine }) {
               <p className="eyebrow tracking-[0.24em]">Before you reach out</p>
               <h2
                 id="prepare-title"
-                className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.4rem]"
+                className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.65rem]"
               >
                 What helps us scope it.
               </h2>
@@ -206,7 +204,7 @@ export function ServiceLinePage({ line }: { line: ServiceLine }) {
               <p className="eyebrow tracking-[0.24em]">More from {division.title}</p>
               <h2
                 id="related-title"
-                className="display-title mt-2 text-[2rem] text-brand-ink sm:text-[2.4rem]"
+                className="display-title mt-2 text-[2.15rem] text-brand-ink sm:text-[2.65rem]"
               >
                 Related service lines.
               </h2>
@@ -232,10 +230,10 @@ export function ServiceLinePage({ line }: { line: ServiceLine }) {
                     <span className="mt-3 font-display text-[1.1rem] font-semibold uppercase leading-tight text-brand-ink">
                       {other.capability.title}
                     </span>
-                    <span className="mt-1.5 text-[0.9rem] leading-snug text-muted-foreground">
+                    <span className="mt-1.5 text-[1rem] leading-snug text-muted-foreground">
                       {other.capability.lines.join(" ")}
                     </span>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-4 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-brand">
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-4 font-display text-[0.86rem] font-semibold uppercase tracking-[0.14em] text-brand">
                       Learn more
                       <ArrowUpRight
                         className="size-3.5 transition-transform group-hover:translate-x-0.5"
@@ -331,7 +329,7 @@ function ServiceLineHero({
             className="animate-in fade-in duration-500"
           />
 
-          <p className="mt-4 flex items-center gap-2.5 font-display text-[0.74rem] font-semibold uppercase leading-none tracking-[0.2em] animate-in fade-in slide-in-from-bottom-2 duration-500 sm:mt-5 sm:text-[0.8rem]">
+          <p className="mt-4 flex items-center gap-2.5 font-display text-[0.82rem] font-semibold uppercase leading-none tracking-[0.2em] animate-in fade-in slide-in-from-bottom-2 duration-500 sm:mt-5 sm:text-[0.88rem]">
             <img src={division.icon.light} alt="" width={16} height={22} className="h-5 w-auto" />
             <Link to={division.path} className="text-mist transition-colors hover:text-on-dark">
               {division.title} division
@@ -345,13 +343,13 @@ function ServiceLineHero({
           <h1 className="display-title mt-3 text-[clamp(1.95rem,1.2rem+2.5vw,3.1rem)] text-on-dark animate-in fade-in slide-in-from-bottom-3 delay-100 duration-600 fill-mode-both">
             <span className="block">{capability.title}</span>
             {subtitle ? (
-              <span className="mt-2 block font-display text-[0.8rem] font-semibold uppercase leading-snug tracking-[0.12em] text-mist sm:text-[0.95rem]">
+              <span className="mt-2 block font-display text-[0.88rem] font-semibold uppercase leading-snug tracking-[0.12em] text-mist sm:text-[1.04rem]">
                 {subtitle}
               </span>
             ) : null}
           </h1>
 
-          <p className="mt-3.5 max-w-[38rem] text-[0.95rem] leading-[1.6] text-on-dark/85 animate-in fade-in delay-200 duration-600 fill-mode-both sm:text-[1.02rem]">
+          <p className="mt-3.5 max-w-[38rem] text-[1.04rem] leading-[1.6] text-on-dark/85 animate-in fade-in delay-200 duration-600 fill-mode-both sm:text-[1.02rem]">
             {text}
           </p>
 
@@ -359,7 +357,7 @@ function ServiceLineHero({
             <ButtonLink
               href={SERVICE_REQUEST_URL}
               icon="external"
-              className="max-sm:min-h-11 max-sm:gap-2 max-sm:px-3 max-sm:text-[0.78rem]"
+              className="max-sm:min-h-11 max-sm:gap-2 max-sm:px-3 max-sm:text-[0.86rem]"
             >
               Request service
             </ButtonLink>
@@ -367,13 +365,13 @@ function ServiceLineHero({
               to="/contact"
               hash={`interest-${division.slug}`}
               variant="outline"
-              className="max-sm:min-h-11 max-sm:gap-2 max-sm:px-3 max-sm:text-[0.78rem]"
+              className="max-sm:min-h-11 max-sm:gap-2 max-sm:px-3 max-sm:text-[0.86rem]"
             >
               Talk to our team
             </ButtonLink>
             <a
               href={EMERGENCY_TEL}
-              className="hidden min-h-11 items-center gap-2 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-on-dark/80 transition-colors hover:text-on-dark sm:ml-2 sm:inline-flex"
+              className="hidden min-h-11 items-center gap-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-on-dark/80 transition-colors hover:text-on-dark sm:ml-2 sm:inline-flex"
             >
               <Phone className="size-4 text-safety-red" aria-hidden="true" />
               24/7: {EMERGENCY_PHONE}

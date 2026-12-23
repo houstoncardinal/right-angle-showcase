@@ -152,10 +152,12 @@ export function applyA11y(settings: A11ySettings) {
   const root = document.documentElement;
   const size = TEXT_SIZES[settings.textSize] ?? 100;
   if (size === 100) {
-    root.style.removeProperty("font-size");
+    root.style.removeProperty("--a11y-scale");
     root.removeAttribute("data-a11y-size");
   } else {
-    root.style.fontSize = `${size}%`;
+    // Scales the site's own base size (see html in styles.css) rather than
+    // replacing it, so every step is larger than the default.
+    root.style.setProperty("--a11y-scale", String(size / 100));
     root.setAttribute("data-a11y-size", String(size));
   }
   for (const [key, attr] of Object.entries(ATTRS) as [
@@ -184,6 +186,6 @@ export const A11Y_BOOT_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.g
   A11Y_STORAGE_KEY,
 )})||"null");if(!s)return;var r=document.documentElement,z=${JSON.stringify(
   TEXT_SIZES,
-)}[s.textSize|0];if(z&&z!==100){r.style.fontSize=z+"%";r.setAttribute("data-a11y-size",z)}var m=${JSON.stringify(
+)}[s.textSize|0];if(z&&z!==100){r.style.setProperty("--a11y-scale",z/100);r.setAttribute("data-a11y-size",z)}var m=${JSON.stringify(
   ATTRS,
 )};for(var k in m)if(s[k])r.setAttribute(m[k],"");if(s.readableFont){var l=document.createElement("link");l.id="a11y-font";l.rel="stylesheet";l.href="/fonts/a11y.css";document.head.appendChild(l)}}catch(e){}})();`;

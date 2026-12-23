@@ -145,7 +145,7 @@ export function ArticleCta({
       {emergency ? (
         <a
           href={EMERGENCY_TEL}
-          className="group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm bg-safety-red px-5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-safety-red-hover"
+          className="group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm bg-safety-red px-5 font-display text-[1.04rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-safety-red-hover"
         >
           <Siren className="size-4" aria-hidden="true" />
           Call 24/7: <span className="phone-number">{EMERGENCY_PHONE}</span>
@@ -155,7 +155,7 @@ export function ArticleCta({
         <Link
           to={primary.to}
           hash={primary.hash}
-          className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-white px-5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.09em] text-navy-deep transition-colors hover:bg-mist-soft"
+          className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-white px-5 font-display text-[1.04rem] font-semibold uppercase tracking-[0.09em] text-navy-deep transition-colors hover:bg-mist-soft"
         >
           {primary.label}
           <ArrowRight
@@ -169,7 +169,7 @@ export function ArticleCta({
         target="_blank"
         rel="noreferrer"
         className={cn(
-          "group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm px-5 font-display text-[0.95rem] font-semibold uppercase tracking-[0.09em] transition-colors",
+          "group inline-flex min-h-12 items-center justify-center gap-3 rounded-sm px-5 font-display text-[1.04rem] font-semibold uppercase tracking-[0.09em] transition-colors",
           primary || emergency
             ? "border border-white/45 text-white hover:border-white hover:bg-white/10"
             : "bg-white text-navy-deep hover:bg-mist-soft",
@@ -187,7 +187,7 @@ export function ArticleCta({
       {!emergency && !federal && size === "band" ? (
         <a
           href={EMERGENCY_TEL}
-          className="inline-flex min-h-12 items-center justify-center gap-2 px-2 font-display text-[0.9rem] font-semibold uppercase tracking-[0.08em] text-white/85 hover:text-white"
+          className="inline-flex min-h-12 items-center justify-center gap-2 px-2 font-display text-[1rem] font-semibold uppercase tracking-[0.08em] text-white/85 hover:text-white"
         >
           <Phone className="size-4" aria-hidden="true" /> 24/7:{" "}
           <span className="phone-number">{EMERGENCY_PHONE}</span>
@@ -207,7 +207,7 @@ export function ArticleCta({
             <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
             {federal ? "Government contracting" : emergency ? "24/7/365 response" : "Work with RAS"}
           </p>
-          <h2 className="display-title mt-3 text-[2.4rem] text-on-dark sm:text-[3.2rem]">
+          <h2 className="display-title mt-3 text-[2.6rem] text-on-dark sm:text-[3.5rem]">
             {headline}
           </h2>
           {text ? (
@@ -220,10 +220,10 @@ export function ArticleCta({
                   key={label}
                   className="flex items-baseline gap-2 rounded-sm border border-white/20 bg-white/[0.06] px-3 py-1.5"
                 >
-                  <dt className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-mist">
+                  <dt className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.18em] text-mist">
                     {label}
                   </dt>
-                  <dd className="font-display text-[0.95rem] font-semibold tracking-[0.04em] text-white">
+                  <dd className="font-display text-[1.04rem] font-semibold tracking-[0.04em] text-white">
                     {value}
                   </dd>
                 </div>
@@ -246,7 +246,7 @@ export function ArticleCta({
         aria-hidden="true"
       />
       <div className="relative">
-        <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-mist">
+        <p className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.22em] text-mist">
           {emergency
             ? "24/7/365 emergency response"
             : federal
@@ -310,12 +310,7 @@ function BlockView({
           id={block.id}
           className="group mt-14 scroll-mt-[calc(var(--header-h,7.5rem)+1.5rem)] border-t border-border pt-7 font-display text-[1.85rem] font-bold uppercase leading-[1.02] tracking-[0.005em] text-brand-ink first:mt-0 sm:text-[2.2rem]"
         >
-          <span
-            className="mb-2 block font-display text-[0.8rem] font-semibold tracking-[0.24em] text-eyebrow"
-            aria-hidden="true"
-          >
-            {String(sectionNumber).padStart(2, "0")}
-          </span>
+          <span className="mb-4 block h-1 w-10 bg-brand" aria-hidden="true" />
           <Rich text={block.text} />
         </h2>
       );
@@ -376,11 +371,11 @@ function BlockView({
                   "font-display font-bold tabular-nums",
                   steps
                     ? "pt-0.5 text-[1.6rem] leading-none text-brand/55"
-                    : "mt-[0.2em] grid size-7 place-items-center rounded-full bg-brand text-[0.88rem] text-white",
+                    : "mt-[0.2em] grid size-7 place-items-center rounded-full bg-brand text-[0.95rem] text-white",
                 )}
                 aria-hidden="true"
               >
-                {steps ? String(i + 1).padStart(2, "0") : i + 1}
+                {i + 1}
               </span>
               <span>
                 <Rich text={item} />
@@ -430,7 +425,7 @@ function BlockView({
             <Rich text={block.text} />
           </blockquote>
           {block.cite ? (
-            <figcaption className="mt-4 font-display text-[0.85rem] font-semibold uppercase tracking-[0.18em] text-eyebrow">
+            <figcaption className="mt-4 font-display text-[0.92rem] font-semibold uppercase tracking-[0.18em] text-eyebrow">
               — {block.cite}
             </figcaption>
           ) : null}
@@ -486,7 +481,7 @@ function BlockView({
           aria-label={block.title}
           className="my-10 overflow-hidden rounded-sm border border-brand/20 bg-[linear-gradient(135deg,var(--tint),#fff)] shadow-[0_24px_50px_-40px_rgb(15_24_48/0.55)]"
         >
-          <p className="flex items-center gap-3 bg-brand px-5 py-3 font-display text-[0.86rem] font-semibold uppercase tracking-[0.22em] text-white sm:px-7">
+          <p className="flex items-center gap-3 bg-brand px-5 py-3 font-display text-[0.92rem] font-semibold uppercase tracking-[0.22em] text-white sm:px-7">
             <span className="h-px w-6 bg-white/60" aria-hidden="true" />
             {block.title}
           </p>
@@ -531,7 +526,7 @@ function BlockView({
               <dd className="font-display text-[2.3rem] font-bold leading-none tracking-[-0.01em] text-brand sm:text-[2.6rem]">
                 {item.value}
               </dd>
-              <dt className="mt-2 font-display text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <dt className="mt-2 font-display text-[0.88rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 {item.label}
               </dt>
             </div>
@@ -551,7 +546,7 @@ function BlockView({
             className="aspect-[3/2] w-full rounded-sm bg-mist-soft object-cover"
           />
           {block.caption ? (
-            <figcaption className="mt-3 flex gap-3 font-sans text-[0.92rem] leading-snug text-muted-foreground">
+            <figcaption className="mt-3 flex gap-3 font-sans text-[1rem] leading-snug text-muted-foreground">
               <span className="mt-[0.55em] h-px w-6 shrink-0 bg-brand" aria-hidden="true" />
               <span>{block.caption}</span>
             </figcaption>
@@ -570,12 +565,12 @@ function BlockView({
                     key={c}
                     className={cn("px-4 py-2.5", c ? "border-t border-border" : "bg-tint")}
                   >
-                    <dt className="font-display text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-eyebrow">
+                    <dt className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-eyebrow">
                       {block.head[c]}
                     </dt>
                     <dd
                       className={cn(
-                        "mt-0.5 font-sans text-[0.98rem] leading-snug",
+                        "mt-0.5 font-sans text-[1.06rem] leading-snug",
                         c ? "text-foreground" : "font-semibold text-brand-ink",
                       )}
                     >
@@ -587,14 +582,14 @@ function BlockView({
             ))}
           </div>
           <div className="hidden overflow-x-auto rounded-sm border border-border sm:block">
-            <table className="w-full border-collapse text-left font-sans text-[0.97rem]">
+            <table className="w-full border-collapse text-left font-sans text-[1.04rem]">
               <thead>
                 <tr className="bg-navy-deep text-white">
                   {block.head.map((cell, c) => (
                     <th
                       key={c}
                       scope="col"
-                      className="px-4 py-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em]"
+                      className="px-4 py-3 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em]"
                     >
                       <Rich text={cell} />
                     </th>

@@ -47,7 +47,7 @@ export function ButtonLink({
   icon?: "arrow" | "external" | "none";
 }) {
   const classes = cn(
-    "group inline-flex min-h-12 items-center justify-center gap-4 rounded-sm px-6 py-3 font-display text-[0.95rem] font-semibold tracking-[0.09em] uppercase transition-[background-color,border-color,color,box-shadow] duration-200",
+    "group inline-flex min-h-12 items-center justify-center gap-4 rounded-sm px-6 py-3 font-display text-[1.04rem] font-semibold tracking-[0.09em] uppercase transition-[background-color,border-color,color,box-shadow] duration-200",
     variant === "primary" &&
       "btn-primary bg-primary text-primary-foreground shadow-[0_10px_30px_-12px_color-mix(in_oklab,var(--primary)_70%,transparent)] hover:bg-primary-hover",
     variant === "outline" &&
@@ -126,7 +126,7 @@ export function SectionHeading({
       <h2
         id={id}
         className={cn(
-          "display-title mt-3 text-[2.5rem] sm:text-5xl lg:text-[3.6rem]",
+          "display-title mt-3 text-[2.7rem] sm:text-[3.3rem] lg:text-[3.95rem]",
           dark ? "text-on-dark" : "text-brand-ink",
         )}
       >
@@ -161,7 +161,7 @@ export function HeroBreadcrumbs({ crumbs, className }: { crumbs: Crumb[]; classN
     "inline-flex min-h-6 items-center rounded-sm outline-none transition-colors hover:text-on-dark focus-visible:text-on-dark focus-visible:underline";
   return (
     <nav aria-label="Breadcrumb" className={cn("min-w-0", className)}>
-      <ol className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.76rem] font-medium leading-none tracking-[0.02em] text-on-dark/70 sm:text-[0.8rem]">
+      <ol className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.86rem] font-medium leading-none tracking-[0.02em] text-on-dark/70 sm:text-[0.88rem]">
         <li className="shrink-0">
           <Link to="/" className={linkClass}>
             <House className="size-3.5" aria-hidden="true" />
@@ -287,7 +287,7 @@ export function PageHero({
                   <span className="h-9 w-px bg-on-dark/25" aria-hidden="true" />
                 ) : null}
                 {kicker ? (
-                  <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.24em] text-mist">
+                  <span className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.24em] text-mist">
                     {kicker}
                   </span>
                 ) : null}
@@ -297,12 +297,12 @@ export function PageHero({
               <span className="h-px w-8 bg-current opacity-60" aria-hidden="true" />
               {eyebrow}
             </p>
-            <h1 className="display-title mt-4 text-[2.75rem] text-on-dark sm:text-6xl lg:text-[4.75rem] xl:text-[5.1rem]">
+            <h1 className="display-title mt-4 text-[2.95rem] text-on-dark sm:text-[4.1rem] lg:text-[5.25rem] xl:text-[5.6rem]">
               {title}
             </h1>
             <div className="mt-6 h-1 w-14 bg-mist" aria-hidden="true" />
             {description ? (
-              <p className="mt-6 max-w-2xl text-[1.05rem] leading-relaxed text-on-dark sm:text-[1.18rem]">
+              <p className="mt-6 max-w-2xl text-[1.12rem] leading-relaxed text-on-dark sm:text-[1.25rem]">
                 {description}
               </p>
             ) : null}
@@ -322,7 +322,7 @@ export function PageHero({
                 />
                 <div className="p-6 sm:p-7">
                   {asideTitle ? (
-                    <p className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+                    <p className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
                       {asideTitle}
                     </p>
                   ) : null}
@@ -341,7 +341,7 @@ export function PageHero({
             <li
               key={item.label}
               className={cn(
-                "flex items-center gap-3 py-4 font-display text-[0.78rem] font-semibold uppercase leading-tight tracking-[0.14em] text-on-dark sm:text-[0.78rem]",
+                "flex items-center gap-3 py-4 font-display text-[0.86rem] font-semibold uppercase leading-tight tracking-[0.14em] text-on-dark sm:text-[0.86rem]",
                 index % 2 === 1 && "border-l border-on-dark/10 pl-4",
                 index >= 2 && "border-t border-on-dark/10 lg:border-t-0",
                 index === 2 && "lg:border-l lg:pl-4",
@@ -371,7 +371,7 @@ export function HeroStats({ stats }: { stats: { value: string; label: string }[]
             <span className="block font-display text-[2.1rem] font-bold leading-none text-brand-ink">
               {stat.value}
             </span>
-            <span className="mt-1.5 block font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="mt-1.5 block font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {stat.label}
             </span>
           </dd>
@@ -389,7 +389,7 @@ export function HeroCall() {
       className="flex items-center justify-between gap-3 rounded-sm bg-safety-red px-5 py-4 text-white transition-colors hover:bg-safety-red-hover"
     >
       <span>
-        <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-white/85">
+        <span className="block font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-white/85">
           24/7 Emergency
         </span>
         <span className="mt-0.5 block font-display text-xl font-bold tracking-[0.03em]">
@@ -517,7 +517,7 @@ function BadgeLogo({ badge }: { badge: PublicCredential }) {
       title={badge.name}
       loading="lazy"
       decoding="async"
-      className="h-auto max-h-11 w-auto max-w-full object-contain lg:max-h-12"
+      className="h-auto max-h-8 w-auto max-w-full object-contain sm:max-h-10 lg:max-h-12"
     />
   );
 }
@@ -559,7 +559,7 @@ export function TrustBadges({
               <span className="flex h-14 w-full items-center justify-center">
                 <BadgeLogo badge={badge} />
               </span>
-              <span className="font-display text-[0.78rem] font-semibold uppercase leading-snug tracking-[0.16em] text-muted-foreground">
+              <span className="font-display text-[0.86rem] font-semibold uppercase leading-snug tracking-[0.16em] text-muted-foreground">
                 {badge.shortLabel || badge.name}
               </span>
             </li>
@@ -570,40 +570,38 @@ export function TrustBadges({
   }
 
   const strip = (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
-      {/* Phones & tablets: a centred, ruled heading over a grid of logo tiles. */}
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-8">
+      {/* Phones & tablets: a centred, ruled heading over one row of logo tiles. */}
       <div className="lg:hidden">
-        <p className="flex items-center gap-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-brand">
+        <p className="flex items-center gap-3 font-display text-[0.86rem] font-semibold uppercase tracking-[0.22em] text-brand">
           <span className="h-px flex-1 bg-border" aria-hidden="true" />
           <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
           <span className="shrink-0">{eyebrow}</span>
           <span className="h-px flex-1 bg-border" aria-hidden="true" />
         </p>
-        <p className="mx-auto mt-1.5 max-w-[19rem] text-center text-[0.8rem] leading-snug text-muted-foreground sm:max-w-none">
-          {text}
-        </p>
+        <p className="sr-only">{text}</p>
       </div>
       {/* Desktop: label on the left, logos in one row. */}
-      <div className="hidden items-center gap-3 lg:flex lg:w-[15.5rem] lg:shrink-0 lg:border-r lg:border-border lg:pr-7 xl:w-[17rem]">
+      <div className="hidden items-center gap-3 lg:flex lg:w-[19rem] lg:shrink-0 lg:border-r lg:border-border lg:pr-7 xl:w-[24rem]">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white">
           <ShieldCheck className="size-4" aria-hidden="true" />
         </span>
-        <p className="min-w-0 text-[0.84rem] leading-snug text-muted-foreground">
-          <span className="block font-display text-[0.8rem] font-semibold uppercase tracking-[0.2em] text-brand">
+        <p className="min-w-0 text-[0.92rem] leading-snug text-muted-foreground">
+          <span className="block font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] text-brand">
             {eyebrow}
           </span>
-          {text}
+          <span className="trust-note">{text}</span>
         </p>
       </div>
       <ul
-        className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-4 lg:items-center lg:gap-0"
+        className="grid flex-1 grid-cols-4 gap-1.5 sm:gap-2.5 lg:items-center lg:gap-0"
         aria-label="Credentials and memberships"
       >
         {certifications.map((badge, index) => (
           <li
             key={badge.id}
             className={cn(
-              "flex h-[4.25rem] items-center justify-center rounded-md border border-border bg-white px-4 shadow-[0_1px_2px_rgb(15_25_55/0.05)]",
+              "flex h-12 items-center justify-center rounded-md border border-border bg-white px-1.5 shadow-[0_1px_2px_rgb(15_25_55/0.05)] sm:h-14 sm:px-3",
               "lg:h-14 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-5 lg:shadow-none",
               index > 0 && "lg:border-l lg:border-border",
             )}
@@ -628,7 +626,7 @@ export function TrustBadges({
       aria-label="Credentials and memberships"
       className={cn("border-y border-border bg-tint", className)}
     >
-      <div className="site-container py-5 lg:py-5">{strip}</div>
+      <div className="site-container py-4 lg:py-5">{strip}</div>
     </section>
   );
 }
@@ -671,7 +669,7 @@ export function ServicePartnerCta({
           </p>
           <h2
             id="partner-cta-title"
-            className="display-title mt-3 text-[2.6rem] text-on-dark sm:text-6xl"
+            className="display-title mt-3 text-[2.8rem] text-on-dark sm:text-[4.1rem]"
           >
             {title}
           </h2>
@@ -692,7 +690,7 @@ export function ServicePartnerCta({
             </ButtonLink>
             <a
               href={EMERGENCY_TEL}
-              className="group flex items-center justify-center gap-3 rounded-sm bg-safety-red px-5 py-4 font-display text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-safety-red-hover sm:col-span-2"
+              className="group flex items-center justify-center gap-3 rounded-sm bg-safety-red px-5 py-4 font-display text-[1.04rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-safety-red-hover sm:col-span-2"
             >
               <Phone className="size-4" aria-hidden="true" />
               24/7 Emergency: {EMERGENCY_PHONE}
@@ -734,20 +732,20 @@ export function EmergencyBanner() {
       <span className="site-container flex h-11 items-center justify-between gap-4 sm:h-10">
         <span className="flex min-w-0 items-center gap-2.5">
           <Siren className="size-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-          <span className="emergency-label shrink-0 whitespace-nowrap font-display text-[0.8rem] font-bold uppercase tracking-[0.16em] sm:text-[0.82rem]">
+          <span className="emergency-label shrink-0 whitespace-nowrap font-display text-[0.88rem] font-bold uppercase tracking-[0.16em] sm:text-[0.88rem]">
             <span className="sm:hidden">24/7 Emergency</span>
             <span className="hidden sm:inline">24/7 Emergency Service</span>
           </span>
           <span className="hidden h-3.5 w-px bg-white/35 lg:block" aria-hidden="true" />
-          <span className="hidden truncate text-[0.82rem] text-white/80 lg:block">
+          <span className="hidden truncate text-[0.88rem] text-white/80 lg:block">
             Rapid response, nationwide—every day of the year
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-2.5 font-display">
-          <span className="hidden text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-white/80 sm:inline">
+          <span className="hidden text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-white/80 sm:inline">
             Call now
           </span>
-          <span className="inline-flex items-center gap-2 text-[0.95rem] font-bold tracking-[0.05em] sm:text-base">
+          <span className="inline-flex items-center gap-2 text-[1.04rem] font-bold tracking-[0.05em] sm:text-base">
             <Phone className="size-3.5" aria-hidden="true" />
             <span className="whitespace-nowrap underline-offset-4 group-hover:underline">
               {EMERGENCY_PHONE}
