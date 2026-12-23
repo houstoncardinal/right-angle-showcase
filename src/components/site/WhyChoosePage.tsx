@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Quote } from "lucide-react";
-import { ArrowRight, ArrowUpRight, Phone, Star } from "@/components/site/icons";
+import type { ReactNode } from "react";
+import { ArrowRight, ArrowUpRight, Star } from "@/components/site/icons";
 
-import { headlineFigures, pastPerformance } from "@/data/company";
+import { pastPerformance } from "@/data/company";
 import { industries, supplierPartners, testimonials, why } from "@/data/content";
 import { EMERGENCY_PHONE, EMERGENCY_TEL, REVIEW_URL } from "@/data/site";
 import { whyFaqs } from "@/data/faqs";
@@ -13,9 +14,9 @@ import { cn } from "@/lib/utils";
 import { CoveragePanel } from "./CoverageMap";
 import { useCredentials } from "./credentials/context";
 import { CredentialsSection } from "./credentials/CredentialsSection";
-import { BandHeading, FaqBand, LandingHero, PanelStrip, PartnerBand } from "./Landing";
+import { FaqBand, LandingHero, PanelStrip, PartnerBand } from "./Landing";
 import { industryIcon } from "./MarketPage";
-import { ButtonLink, LogoWall, Reveal } from "./Shared";
+import { ButtonLink, LogoMarquee, Reveal } from "./Shared";
 
 /**
  * The four claims RAS makes to a buyer, each grouped from the capability
@@ -26,12 +27,12 @@ import { ButtonLink, LogoWall, Reveal } from "./Shared";
 const claims = [
   {
     id: "accountability",
-    reasons: ["Single point of accountability", "Multi-trade self-performance"],
+    reasons: ["Single point of accountability", "Self-performed work"],
     title: "One team owns the outcome.",
-    text: "RAS self-performs across trades—facility maintenance, construction and renovation, civil and utility work, certified welding, water systems and safety services—and coordinates every one of them under a single plan. No hand-offs between contracts, no gaps in scope, no finger-pointing.",
+    text: "RAS self-performs across trades—facility maintenance, construction and renovation, civil and utility work, welding and fabrication, water systems and safety services—and coordinates every one of them under a single plan. No hand-offs between contracts, no gaps in scope, no finger-pointing.",
     proof: {
       value: "13+ years",
-      text: "of continuous support for our longest-standing client, a major theme park and resort.",
+      text: "supporting our longest-standing client, a major theme park and resort.",
     },
   },
   {
@@ -52,7 +53,7 @@ const claims = [
     proof: {
       value: EMERGENCY_PHONE,
       text: "answered around the clock, every day of the year.",
-      href: `tel:${EMERGENCY_TEL}`,
+      href: EMERGENCY_TEL,
     },
   },
   {
@@ -70,14 +71,6 @@ const claims = [
 
 export function WhyChoosePage() {
   const { phrases } = useCredentials();
-  const facts = [
-    [headlineFigures[0].value, "Years of proven performance"],
-    ["24/7/365", "Emergency response"],
-    ...(phrases["mbe"]
-      ? [["MBE", phrases["sam_ids"] ? "NMSDC certified · SAM.gov active" : "NMSDC certified"]]
-      : []),
-    ["50 + OCONUS", "Deployment capability"],
-  ];
   return (
     <>
       <LandingHero
@@ -95,21 +88,7 @@ export function WhyChoosePage() {
             </ButtonLink>
           </>
         }
-      >
-        <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-4 border-t border-white/15 pt-6 sm:grid-cols-4">
-          {facts.map(([value, label]) => (
-            <div key={label}>
-              <dt className="sr-only">{label}</dt>
-              <dd className="font-display text-[1.35rem] font-bold uppercase leading-none text-white">
-                {value}
-              </dd>
-              <dd className="mt-1.5 text-[0.8rem] leading-snug text-white/70">{label}</dd>
-            </div>
-          ))}
-        </dl>
-      </LandingHero>
-
-      <CredentialsSection />
+      />
 
       <CaseForRas />
 
@@ -132,15 +111,17 @@ export function WhyChoosePage() {
         action={{ label: "Full capability statement", to: "/capabilities" }}
       />
 
-      {/* Coverage: a compact header row over a full-width map that fits the screen. */}
+      <CredentialsSection />
+
+      {/* Coverage: a compact header row over a full-width map. */}
       <section id="coverage" aria-labelledby="coast-title" className="scroll-mt-28 bg-background">
-        <div className="site-container py-11 sm:py-12 lg:py-14">
+        <div className="site-container py-12 sm:py-14 lg:py-16">
           <Reveal className="grid gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end lg:gap-14">
             <div>
               <p className="eyebrow tracking-[0.24em]">Nationwide &amp; OCONUS</p>
               <h2
                 id="coast-title"
-                className="display-title mt-2 text-[2.1rem] text-brand-ink sm:text-[2.6rem] lg:text-[2.9rem]"
+                className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]"
               >
                 {why.coast.title}
               </h2>
@@ -166,7 +147,7 @@ export function WhyChoosePage() {
               </Link>
             </div>
           </Reveal>
-          <Reveal delay={100} className="mt-5 min-w-0 lg:mt-7">
+          <Reveal delay={100} className="mt-6 min-w-0 lg:mt-8">
             <CoveragePanel layout="side" />
           </Reveal>
         </div>
@@ -174,14 +155,16 @@ export function WhyChoosePage() {
 
       <Testimonials />
 
-      <IndustriesAndPartners />
+      <Industries />
+
+      <Partners />
 
       <FaqBand
         faqs={whyFaqs}
         title="Questions buyers ask."
         lead="Straight answers on licensing, certifications, self-performance and response times."
         aside={
-          <ButtonLink to="/contact" variant="outline">
+          <ButtonLink to="/contact" variant="ghost">
             Ask us anything
           </ButtonLink>
         }
@@ -194,97 +177,103 @@ export function WhyChoosePage() {
 
 /* --------------------------------------------------------- Case for RAS -- */
 
+/** Shared section header: the title on the left, the lead on the right. */
+function SectionHeader({
+  id,
+  eyebrow,
+  title,
+  lead,
+  action,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <Reveal className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-end lg:gap-16">
+      <div>
+        <p className="eyebrow tracking-[0.24em]">{eyebrow}</p>
+        <h2 id={id} className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.8rem]">
+          {title}
+        </h2>
+      </div>
+      {lead || action ? (
+        <div className="lg:pb-1">
+          {lead ? (
+            <p className="text-[1.02rem] leading-relaxed text-muted-foreground">{lead}</p>
+          ) : null}
+          {action ? <div className="mt-3">{action}</div> : null}
+        </div>
+      ) : null}
+    </Reveal>
+  );
+}
+
 /**
- * The page's centerpiece: a sticky statement on the left and four claims on
- * the right, each with the proof beside it. Reads like an evaluation sheet.
+ * Four claims, each with the evidence behind it, as a 2 × 2 grid that reads
+ * like an evaluation sheet (one column on phones).
  */
 function CaseForRas() {
   const { phrases } = useCredentials();
   return (
     <section id="reasons" aria-labelledby="case-title" className="scroll-mt-28 bg-background">
-      <div className="site-container grid gap-10 py-12 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:py-20">
-        <div className="lg:sticky lg:top-32 lg:self-start">
-          <Reveal>
-            <p className="eyebrow tracking-[0.24em]">The case for RAS</p>
-            <h2
-              id="case-title"
-              className="display-title mt-2 text-[2.5rem] leading-[0.95] text-brand-ink sm:text-[3.25rem]"
-            >
-              Why clients trust RAS with high-consequence work.
-            </h2>
-            <p className="mt-5 max-w-md text-[1.05rem] leading-relaxed text-muted-foreground">
-              Federal, military, utility, industrial and commercial clients choose RAS for the same
-              four reasons. Each one comes with proof you can check.
-            </p>
-            <nav aria-label="Reasons" className="mt-8 hidden lg:block">
-              <ul className="space-y-1 border-l border-border">
-                {claims.map((claim) => (
-                  <li key={claim.id}>
-                    <a
-                      href={`#${claim.id}`}
-                      className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 font-display text-[0.95rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground transition-colors hover:border-brand hover:text-brand-ink"
-                    >
-                      {claim.title.replace(/\.$/, "")}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink to="/contact">Start a conversation</ButtonLink>
-              <a
-                href={`tel:${EMERGENCY_TEL}`}
-                className="inline-flex min-h-11 items-center gap-2 px-1 font-display text-[0.85rem] font-semibold uppercase tracking-[0.12em] text-brand-ink underline-offset-4 hover:underline"
-              >
-                <Phone className="size-4 text-safety-red" aria-hidden="true" />
-                24/7 {EMERGENCY_PHONE}
-              </a>
-            </div>
-          </Reveal>
-        </div>
-
-        <ol className="divide-y divide-border border-y border-border">
+      <div className="site-container py-12 sm:py-14 lg:py-16">
+        <SectionHeader
+          id="case-title"
+          eyebrow="The case for RAS"
+          title="Why clients trust RAS with high-consequence work."
+          lead="Federal, military, utility, industrial and commercial clients choose RAS for the same four reasons. Each one comes with proof you can check."
+        />
+        <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:mt-10 lg:gap-5">
           {claims.map((claim, index) => (
-            <li key={claim.id} id={claim.id} className="scroll-mt-32 py-8 sm:py-10">
-              <Reveal delay={index ? 60 : 0}>
-                <ul className="flex flex-wrap gap-2" aria-label="Covers">
+            <Reveal
+              as="li"
+              key={claim.id}
+              delay={index * 60}
+              className="scroll-mt-32"
+              id={claim.id}
+            >
+              <article className="flex h-full flex-col rounded-xl border border-border bg-white p-5 transition-[border-color,box-shadow] duration-300 hover:border-brand/40 hover:shadow-[0_24px_44px_-30px_rgb(15_25_55/0.5)] sm:p-7">
+                <ul className="flex flex-wrap gap-1.5" aria-label="Covers">
                   {claim.reasons.map((reason) => (
                     <li
                       key={reason}
-                      className="rounded-full bg-tint px-3 py-1 text-[0.78rem] font-medium text-brand-ink"
+                      className="rounded-full bg-tint px-2.5 py-0.5 text-[0.76rem] font-medium text-brand-ink"
                     >
                       {reason}
                     </li>
                   ))}
                 </ul>
-                <h3 className="mt-4 font-display text-[1.85rem] font-bold uppercase leading-[1.02] tracking-[0.01em] text-brand-ink sm:text-[2.3rem]">
+                <h3 className="mt-3.5 font-display text-[1.6rem] font-bold uppercase leading-[1.04] text-brand-ink sm:text-[1.9rem]">
                   {claim.title}
                 </h3>
-                <p className="mt-3 max-w-2xl text-[1.02rem] leading-relaxed text-muted-foreground">
+                <p className="mt-2.5 text-[0.98rem] leading-relaxed text-muted-foreground">
                   {fillText(claim.text, phrases)}
                 </p>
-                <p className="mt-6 flex max-w-2xl items-baseline gap-4 border-l-2 border-safety-red pl-4 sm:pl-5">
-                  <span className="shrink-0 font-display text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-safety-red">
+                <p className="mt-auto flex items-baseline gap-3 border-t border-border pt-4 text-[0.94rem] leading-snug text-foreground [&:not(:first-child)]:mt-5">
+                  <span className="shrink-0 font-display text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-safety-red">
                     Proof
                   </span>
-                  <span className="text-[0.98rem] leading-snug text-foreground">
+                  <span>
                     {"href" in claim.proof ? (
                       <a
                         href={claim.proof.href}
-                        className="font-display text-[1.15rem] font-bold text-brand-ink underline-offset-4 hover:underline"
+                        className="font-display text-[1.1rem] font-bold text-brand-ink underline-offset-4 hover:underline"
                       >
                         {claim.proof.value}
                       </a>
                     ) : (
-                      <strong className="font-display text-[1.15rem] font-bold uppercase text-brand-ink">
+                      <strong className="font-display text-[1.1rem] font-bold uppercase text-brand-ink">
                         {claim.proof.value}
                       </strong>
                     )}{" "}
                     {claim.proof.text}
                   </span>
                 </p>
-              </Reveal>
-            </li>
+              </article>
+            </Reveal>
           ))}
         </ol>
       </div>
@@ -294,54 +283,54 @@ function CaseForRas() {
 
 /* --------------------------------------------------------- Testimonials -- */
 
+/** Three quotes side by side on desktop; a swipeable row on phones. */
 function Testimonials() {
-  const [lead, ...rest] = testimonials;
   return (
     <section
       id="testimonials"
       aria-labelledby="testimonials-title"
-      className="scroll-mt-28 border-y border-border bg-card"
+      className="scroll-mt-28 border-y border-border bg-tint"
     >
-      <div className="site-container py-11 sm:py-12 lg:py-16">
-        <BandHeading
+      <div className="site-container py-12 sm:py-14 lg:py-16">
+        <SectionHeader
           id="testimonials-title"
           eyebrow={why.testimonials.eyebrow}
           title="In our partners’ words."
           lead={why.testimonials.text}
         />
-        <div className="mt-10 grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          {lead ? (
-            <Reveal className="h-full">
-              <figure className="surface-dark flex h-full flex-col rounded-md bg-navy-deep p-7 sm:p-10">
+        <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 lg:mt-10">
+          {testimonials.map((testimonial, index) => (
+            <li key={testimonial.name} className="w-[85%] shrink-0 snap-center md:w-auto">
+              <figure
+                className={cn(
+                  "flex h-full flex-col rounded-xl p-6 sm:p-7",
+                  index === 0
+                    ? "surface-dark bg-navy-deep text-white"
+                    : "border border-border bg-white",
+                )}
+              >
                 <Quote
-                  className="size-10 text-white/25"
+                  className={cn("size-8", index === 0 ? "text-white/25" : "text-brand/20")}
                   fill="currentColor"
                   strokeWidth={0}
                   aria-hidden="true"
                 />
-                <blockquote className="mt-5 font-display text-[1.6rem] font-semibold leading-[1.2] text-white sm:text-[2rem]">
-                  “{lead.quote}”
+                <blockquote
+                  className={cn(
+                    "mt-4 text-[1.02rem] leading-relaxed",
+                    index === 0 ? "text-white" : "text-foreground",
+                  )}
+                >
+                  “{testimonial.quote}”
                 </blockquote>
                 <div className="mt-auto">
-                  <Attribution testimonial={lead} dark />
+                  <Attribution testimonial={testimonial} dark={index === 0} />
                 </div>
               </figure>
-            </Reveal>
-          ) : null}
-          <div className="grid gap-5">
-            {rest.map((testimonial, index) => (
-              <Reveal key={testimonial.name} delay={(index + 1) * 80} className="h-full">
-                <figure className="flex h-full flex-col justify-between rounded-md border border-border bg-tint p-6 sm:p-7">
-                  <blockquote className="text-[1.02rem] leading-relaxed text-foreground">
-                    “{testimonial.quote}”
-                  </blockquote>
-                  <Attribution testimonial={testimonial} />
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-        <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-md border border-border bg-tint px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5 flex flex-col items-start justify-between gap-3 rounded-xl border border-border bg-white px-5 py-4 sm:flex-row sm:items-center sm:px-6">
           <p className="flex items-center gap-3 text-[0.95rem] text-brand-ink">
             <span className="flex text-[#c98a12]" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, index) => (
@@ -350,7 +339,7 @@ function Testimonials() {
             </span>
             <span>
               <span className="font-semibold">Worked with RAS?</span> Share your experience on
-              Google—it helps other organizations choose with confidence.
+              Google. It helps other organizations choose with confidence.
             </span>
           </p>
           <a
@@ -359,7 +348,7 @@ function Testimonials() {
             rel="noreferrer"
             className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm border border-brand/40 bg-white px-4 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white"
           >
-            Leave us a review
+            Leave a review
             <ArrowUpRight className="size-4" aria-hidden="true" />
           </a>
         </div>
@@ -384,23 +373,28 @@ function Attribution({
     >
       <span
         className={cn(
-          "grid size-11 shrink-0 place-items-center rounded-full font-display text-base font-bold",
+          "grid size-10 shrink-0 place-items-center rounded-full font-display text-base font-bold",
           dark ? "bg-white text-navy-deep" : "bg-brand text-primary-foreground",
         )}
         aria-hidden="true"
       >
         {testimonial.name.charAt(0)}
       </span>
-      <span>
+      <span className="min-w-0">
         <span
           className={cn(
-            "block font-display text-[1.05rem] font-semibold uppercase tracking-[0.04em]",
+            "block font-display text-[1rem] font-semibold uppercase tracking-[0.04em]",
             dark ? "text-white" : "text-brand-ink",
           )}
         >
           {testimonial.name}
         </span>
-        <span className={cn("block text-sm", dark ? "text-white/70" : "text-muted-foreground")}>
+        <span
+          className={cn(
+            "block text-[0.86rem] leading-snug",
+            dark ? "text-white/70" : "text-muted-foreground",
+          )}
+        >
           {testimonial.role}
         </span>
       </span>
@@ -408,87 +402,103 @@ function Attribution({
   );
 }
 
-/* ------------------------------------------------ Industries & partners -- */
+/* ----------------------------------------------------------- Industries -- */
 
-function IndustriesAndPartners() {
+function Industries() {
   return (
     <section
       id="industries"
       aria-labelledby="industries-title"
       className="scroll-mt-28 bg-background"
     >
-      <div className="site-container py-11 sm:py-12 lg:py-16">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
-          <Reveal>
-            <p className="eyebrow tracking-[0.24em]">Who we serve</p>
-            <h2
-              id="industries-title"
-              className="display-title mt-2 text-[2.2rem] text-brand-ink sm:text-[2.7rem]"
-            >
-              {why.industries.title}
-            </h2>
-            <p className="mt-4 text-[1.02rem] leading-relaxed text-muted-foreground">
-              {why.industries.text}
-            </p>
-          </Reveal>
-          <Reveal delay={80}>
-            <ul className="grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 xl:grid-cols-3">
-              {industries.map((industry) => {
-                const market = markets.find((item) => item.sectors.includes(industry));
-                const Icon = industryIcon(industry);
-                const body = (
-                  <>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-md bg-tint text-brand">
-                      <Icon className="size-5" aria-hidden="true" />
+      <div className="site-container py-12 sm:py-14 lg:py-16">
+        <SectionHeader
+          id="industries-title"
+          eyebrow="Who we serve"
+          title={why.industries.title}
+          lead={why.industries.text}
+        />
+        <Reveal delay={80}>
+          <ul className="mt-8 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3">
+            {industries.map((industry) => {
+              const market = markets.find((item) => item.sectors.includes(industry));
+              const Icon = industryIcon(industry);
+              const body = (
+                <>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-mist-soft text-brand">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.02em] text-brand-ink">
+                      {industry}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.02em] text-brand-ink">
-                        {industry}
+                    {market ? (
+                      <span className="mt-0.5 block text-[0.8rem] text-muted-foreground">
+                        {market.title}
                       </span>
-                    </span>
-                    {market ? (
-                      <ArrowRight
-                        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-brand motion-reduce:transition-none"
-                        aria-hidden="true"
-                      />
                     ) : null}
-                  </>
-                );
-                return (
-                  <li key={industry} className="bg-card">
-                    {market ? (
-                      <Link
-                        to={market.path}
-                        className="group flex h-full min-h-[4.5rem] items-center gap-3.5 px-4 py-3 transition-colors hover:bg-tint"
-                      >
-                        {body}
-                      </Link>
-                    ) : (
-                      <div className="flex h-full min-h-[4.5rem] items-center gap-3.5 px-4 py-3">
-                        {body}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
-        </div>
-
-        <div id="partners" className="mt-12 border-t border-border pt-9">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <h3 className="font-display text-[1.15rem] font-semibold uppercase tracking-[0.06em] text-brand-ink">
-              Manufacturer &amp; supplier partners
-            </h3>
-            <p className="text-[0.9rem] text-muted-foreground">
-              The equipment and building systems RAS installs and services.
-            </p>
-          </div>
-          <Reveal delay={80}>
-            <LogoWall logos={supplierPartners} className="mt-5" />
-          </Reveal>
-        </div>
+                  </span>
+                  {market ? (
+                    <ArrowRight
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-brand motion-reduce:transition-none"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </>
+              );
+              const box =
+                "flex h-full min-h-[4.25rem] items-center gap-3.5 rounded-lg border border-border bg-white px-4 py-3";
+              return (
+                <li key={industry}>
+                  {market ? (
+                    <Link
+                      to={market.path}
+                      className={cn(
+                        box,
+                        "group transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-[0_16px_30px_-24px_rgb(15_25_55/0.5)]",
+                      )}
+                    >
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className={box}>{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
       </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------- Partners -- */
+
+/** Manufacturer and supplier logos, as an endless strip across the full width. */
+function Partners() {
+  return (
+    <section
+      id="partners"
+      aria-labelledby="partners-title"
+      className="border-t border-border bg-white"
+    >
+      <div className="site-container flex flex-col justify-between gap-1.5 pt-10 sm:flex-row sm:items-end sm:pt-12">
+        <h2
+          id="partners-title"
+          className="font-display text-[1.15rem] font-semibold uppercase tracking-[0.08em] text-brand-ink"
+        >
+          Manufacturer &amp; supplier partners
+        </h2>
+        <p className="text-[0.92rem] text-muted-foreground">
+          The equipment and building systems RAS installs and services.
+        </p>
+      </div>
+      <LogoMarquee
+        logos={supplierPartners}
+        label="Manufacturer and supplier partners"
+        className="py-8 sm:py-10"
+      />
     </section>
   );
 }

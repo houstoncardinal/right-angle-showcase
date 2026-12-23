@@ -15,7 +15,13 @@
 
       Field lists must match src/lib/netlify-forms.ts — a test checks them.
     -->
-    <form name="website-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <form
+      name="website-request"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
       <input type="hidden" name="form-name" value="website-request" />
       <input name="bot-field" />
       <input name="reference" />
@@ -33,7 +39,13 @@
       <input name="source" />
       <input name="dashboard" />
     </form>
-    <form name="job-application" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <form
+      name="job-application"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
       <input type="hidden" name="form-name" value="job-application" />
       <input name="bot-field" />
       <input name="reference" />
@@ -51,17 +63,23 @@
       <textarea name="message"></textarea>
       <input name="dashboard" />
     </form>
-    <form name="support-ticket" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
-      <input type="hidden" name="form-name" value="support-ticket" />
+    <form
+      name="site-review-edit"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="site-review-edit" />
       <input name="bot-field" />
-      <input name="ticket" />
-      <input name="subject" />
-      <input name="category" />
-      <input name="priority" />
+      <input name="reference" />
+      <input name="type" />
       <input name="page" />
-      <input name="name" />
-      <input name="email" type="email" />
-      <textarea name="description"></textarea>
+      <input name="where" />
+      <textarea name="marked"></textarea>
+      <textarea name="note"></textarea>
+      <input name="by" />
+      <input name="screenshot" />
       <input name="dashboard" />
     </form>
   </body>

@@ -22,6 +22,8 @@ export type OfficeKind = "headquarters" | "office";
 export type LabelSide = "right" | "left" | "below" | "above";
 /** A point on the site map, in its 960 × 600 drawing units. */
 export type MapPoint = [number, number];
+/** A real-world position as [longitude, latitude] (the order Mapbox uses). */
+export type LngLat = [number, number];
 
 export type SiteOffice = {
   /** Stable id, e.g. "dallas". */
@@ -44,6 +46,12 @@ export type SiteOffice = {
   phone: string;
   email: string;
   pin: MapPoint;
+  /**
+   * The exact position, set when the pin is placed on the Mapbox map or from
+   * coordinates. Offices saved before it existed fall back to `pin`
+   * converted back to longitude/latitude (accurate to about half a km).
+   */
+  lngLat?: LngLat | null;
   labelSide: LabelSide;
   published: boolean;
   /** Internal note, never shown on the website. */
@@ -149,6 +157,48 @@ export function projectLatLng(lat: number, lng: number): MapPoint | null {
   const y = -K * (R0 - r * Math.cos(lambda)) + TY;
   return [round1(x), round1(y)];
 }
+
+/**
+ * The inverse of `projectLatLng`: the longitude/latitude under a point of the
+ * lower-48 drawing (null in the Alaska and Hawaii insets or off the map).
+ */
+export function unprojectPoint([x, y]: MapPoint): LngLat | null {
+  const a = (x - TX) / K;
+  const b = R0 - (TY - y) / K;
+  const r = Math.hypot(a, b);
+  const sinLat = (C - (r * N) ** 2) / (2 * N);
+  if (!Number.isFinite(r) || Math.abs(sinLat) > 1) return null;
+  const lng = Math.atan2(a, b) / N / RAD - 96;
+  const lat = Math.asin(sinLat) / RAD;
+  if (lat < 24 || lat > 50 || lng < -125.5 || lng > -66) return null;
+  return [round5(lng), round5(lat)];
+}
+
+/** Lower-48 view used to frame every Mapbox map. */
+export const LOWER48_BOUNDS: [LngLat, LngLat] = [
+  [-124.8, 24.4],
+  [-66.9, 49.4],
+];
+
+/** Where Alaska and Hawaii offices sit when only their inset pin is known. */
+const INSET_STATES: Record<string, LngLat> = { AK: [-149.9, 61.2], HI: [-157.86, 21.31] };
+
+/** Best known longitude/latitude for an office. */
+export function officeLngLat(office: Pick<SiteOffice, "lngLat" | "pin" | "state">): LngLat {
+  if (office.lngLat) return office.lngLat;
+  return (
+    INSET_STATES[office.state] ??
+    unprojectPoint(office.pin) ??
+    unprojectPoint(stateAnchor(office.state)) ?? [-96, 38]
+  );
+}
+
+/** The drawing point for a longitude/latitude (insets use the state centre). */
+export function pointForLngLat([lng, lat]: LngLat, state: string): MapPoint {
+  return projectLatLng(lat, lng) ?? stateAnchor(state);
+}
+
+const round5 = (value: number) => Math.round(value * 1e5) / 1e5;
 
 /** Reads "33.8366, -117.9143" (as copied from Google Maps). */
 export function parseLatLng(text: string): { lat: number; lng: number } | null {
@@ -367,6 +417,7 @@ export const blankOffice = (): SiteOffice => ({
   phone: "",
   email: "",
   pin: [MAP_WIDTH / 2, MAP_HEIGHT / 2],
+  lngLat: null,
   labelSide: "right",
   published: true,
   note: "",

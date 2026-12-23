@@ -44,15 +44,57 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/**
+ * Public pages are the same for every visitor, so Netlify's edge may keep a
+ * copy: fresh for 30 s, then served instantly while a new copy renders in the
+ * background (up to 5 min). Admin edits (credentials, locations, jobs, posts)
+ * therefore reach the public pages within about half a minute, and every
+ * deploy clears the cache. The dashboard, review pages, APIs and server
+ * functions are never cached.
+ */
+const NEVER_CACHE = /^\/(admin|review|api|_server|_serverFn|__)/;
+function withEdgeCache(request: Request, response: Response): Response {
+  if (request.method !== "GET" || response.status !== 200) return response;
+  const url = new URL(request.url);
+  if (NEVER_CACHE.test(url.pathname)) return response;
+  if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  if (response.headers.has("set-cookie") || response.headers.has("netlify-cdn-cache-control"))
+    return response;
+  const headers = new Headers(response.headers);
+  headers.set(
+    "Netlify-CDN-Cache-Control",
+    "public, durable, s-maxage=30, stale-while-revalidate=300",
+  );
+  headers.set("Netlify-Vary", "query");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // One address per page: "/about-us/" → "/about-us" with a permanent 301
+    // (the router's own redirect is a temporary 307, which search engines
+    // don't treat as a move). Matters most for the old site's indexed URLs.
+    if (request.method === "GET" || request.method === "HEAD") {
+      const url = new URL(request.url);
+      if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
+        url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+        return new Response(null, {
+          status: 301,
+          headers: { location: url.pathname + url.search },
+        });
+      }
+    }
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withEdgeCache(request, await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

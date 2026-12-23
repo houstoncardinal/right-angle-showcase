@@ -304,12 +304,7 @@ function Introduction() {
             >
               Built for high-consequence environments.
             </h2>
-            <Paragraphs
-              items={capabilityStatement.introduction}
-              visible={1}
-              collapse="all"
-              className="max-w-2xl"
-            />
+            <Paragraphs items={capabilityStatement.introduction} className="max-w-2xl" />
             <ol className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
               {capabilityStatement.motto.map((step, index) => (
                 <li key={step} className="bg-white px-3.5 py-3">

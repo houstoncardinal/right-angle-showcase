@@ -35,6 +35,7 @@ import {
   pageNameFrom,
   type FeedbackKind,
   type ReviewFeedback,
+  isPending,
 } from "@/data/site-review";
 import {
   addReviewMarkup,
@@ -161,7 +162,7 @@ export default function SiteEditMode({ onExit }: { onExit: () => void }) {
     () => all.filter((item) => item.path === path).sort((a, b) => b.number - a.number),
     [all, path],
   );
-  const open = edits.filter((item) => item.status === "open").length;
+  const open = edits.filter((item) => isPending(item)).length;
   const device = deviceFor(width);
   const fits = (item: ReviewFeedback) =>
     Boolean(item.spot) && (item.spot!.device === device || Math.abs(item.spot!.width - width) < 80);
@@ -289,7 +290,7 @@ export default function SiteEditMode({ onExit }: { onExit: () => void }) {
             data: { reviewer, changes: [{ type: "page", key: path, status: "changes" }] },
           });
         await client.invalidateQueries({ queryKey: KEY });
-        setToast("Sent to the RAS team.");
+        setToast("Sent to Cardinal Consulting.");
         return true;
       } catch {
         return false;
@@ -312,7 +313,7 @@ export default function SiteEditMode({ onExit }: { onExit: () => void }) {
                   key={item.id}
                   className={cn(
                     "absolute rounded-[3px] border-2 border-dashed transition-shadow",
-                    item.status === "open" ? "border-safety-red" : "border-emerald-500",
+                    isPending(item) ? "border-safety-red" : "border-emerald-500",
                     focus === item.id &&
                       "border-solid shadow-[0_0_0_6px_rgb(214_40_40/0.22),0_0_0_9999px_rgb(10_24_48/0.28)]",
                   )}
@@ -332,7 +333,7 @@ export default function SiteEditMode({ onExit }: { onExit: () => void }) {
                     }}
                     className={cn(
                       "pointer-events-auto absolute -left-2.5 -top-3 rounded-full px-1.5 py-0.5 text-[0.7rem] font-bold text-white shadow transition-transform hover:scale-110",
-                      item.status === "open" ? "bg-safety-red" : "bg-emerald-600",
+                      isPending(item) ? "bg-safety-red" : "bg-emerald-600",
                     )}
                     title={item.context?.summary ?? item.body}
                     aria-label={`Edit ${feedbackRef(item.number)}: ${item.body}`}
@@ -555,12 +556,12 @@ function EditsPanel({
   const inScope = all.filter((item) => (scope === "page" ? item.path === path : true));
   const items = inScope
     .filter((item) =>
-      show === "all" ? true : show === "open" ? item.status === "open" : item.status !== "open",
+      show === "all" ? true : show === "open" ? isPending(item) : !isPending(item),
     )
     .sort((a, b) => b.number - a.number);
   const counts = {
-    open: inScope.filter((item) => item.status === "open").length,
-    done: inScope.filter((item) => item.status !== "open").length,
+    open: inScope.filter((item) => isPending(item)).length,
+    done: inScope.filter((item) => !isPending(item)).length,
   };
 
   // Bring the expanded edit into view (e.g. after clicking its pin).
@@ -570,7 +571,7 @@ function EditsPanel({
       ?.querySelector(`[data-edit="${expanded}"]`)
       ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     const item = all.find((entry) => entry.id === expanded);
-    if (item && item.status !== "open" && show === "open") setShow("all");
+    if (item && !isPending(item) && show === "open") setShow("all");
     if (item && item.path !== path && scope === "page") setScope("site");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expanded]);
@@ -715,7 +716,7 @@ function EditRow({
   const [body, setBody] = useState(item.body);
   const context = item.context;
   const page = context ? pageNameFrom(context.pageTitle, item.path) : item.path;
-  const done = item.status !== "open";
+  const done = !isPending(item);
 
   return (
     <li data-edit={item.id} className={cn(open && "bg-slate-50/70")}>
@@ -744,6 +745,8 @@ function EditRow({
               <span className="text-[0.72rem] font-semibold text-emerald-600">
                 ✓ {item.status === "resolved" ? "Done" : "Closed"}
               </span>
+            ) : item.status === "in_progress" ? (
+              <span className="text-[0.72rem] font-semibold text-blue-600">In progress</span>
             ) : null}
           </span>
           <span
@@ -802,7 +805,7 @@ function EditRow({
 
           {item.response ? (
             <p className="rounded-lg bg-mist-soft px-3 py-2 text-[0.8rem] text-brand-ink">
-              <strong>RAS team:</strong> {item.response}
+              <strong>Cardinal Consulting:</strong> {item.response}
             </p>
           ) : null}
 
@@ -951,8 +954,8 @@ function NameDialog({
           Who’s reviewing?
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Your name goes with your approvals and edits so the RAS team can follow up. You only need
-          to enter it once.
+          Your name goes with your approvals and edits so Cardinal Consulting can follow up. You
+          only need to enter it once.
         </p>
         <input
           autoFocus

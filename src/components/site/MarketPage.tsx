@@ -14,12 +14,10 @@ import {
   Waves,
 } from "lucide-react";
 
-import { getPastPerformance } from "@/data/company";
 import { industries } from "@/data/content";
 import { marketFaqs } from "@/data/faqs";
 import { markets, type Market } from "@/data/markets";
 import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
-import { projectDetails, projectLink } from "@/data/panels";
 import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
 import { QuestionsAside, actionPromises } from "./DivisionPage";
@@ -28,7 +26,6 @@ import {
   ExploreNavigator,
   FaqBand,
   LandingHero,
-  PanelStrip,
   PartnerBand,
   PillarBand,
 } from "./Landing";
@@ -53,7 +50,6 @@ export function MarketPage({ market }: { market: Market }) {
     market,
     marketDivisions.map((division) => division.title),
   );
-  const proof = market.proof.map(getPastPerformance);
   const number = markets.findIndex((item) => item.path === market.path) + 1;
 
   // Flow for a buyer: what this market needs → who delivers it → proof →
@@ -84,7 +80,9 @@ export function MarketPage({ market }: { market: Market }) {
 
       <TrustBadges
         {...(market.slug === "federal-defense"
-          ? { text: "Safety credentials and memberships, alongside our federal registrations." }
+          ? {
+              text: "Industry-recognized safety credentials and memberships, alongside our active federal registrations.",
+            }
           : {})}
       />
 
@@ -107,26 +105,6 @@ export function MarketPage({ market }: { market: Market }) {
             to: division.path,
           };
         })}
-      />
-
-      {/* 3. Proof */}
-      <PanelStrip
-        id="proven-results"
-        eyebrow="Proven results"
-        title={`Trusted in ${market.title.toLowerCase()}.`}
-        lead="Long-term programs RAS crews deliver in this market."
-        label="Past performance"
-        panels={proof.map((item) => ({
-          key: item.id,
-          title: item.client,
-          tagline: item.scope,
-          image: item.image,
-          metric: item.metric,
-          tag: "Past performance",
-          details: projectDetails(item),
-          ...projectLink(item),
-        }))}
-        action={{ label: "All past performance", to: "/capabilities" }}
       />
 
       {/* 4. Federal readiness (government markets): why federal clients choose RAS,
@@ -273,6 +251,7 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
               <img
                 src={market.overview.src}
                 srcSet={srcSetFor(market.overview.src)}
+                sizes="(min-width: 768px) 50vw, 100vw"
                 alt={market.overview.alt}
                 loading="lazy"
                 className="aspect-[16/9] w-full object-cover sm:aspect-[2/1] md:absolute md:inset-0 md:aspect-auto md:h-full"

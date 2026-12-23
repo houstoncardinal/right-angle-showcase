@@ -2,13 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, MapPin } from "@/components/site/icons";
 
 import { capabilities, capabilityById, type Capability } from "@/data/capabilities";
-import { getPastPerformance } from "@/data/company";
 import { bySlug, label, ofCategory } from "@/lib/credentials/model";
 import { useCredentials, useFill } from "./credentials/context";
 import { emergencyFaq, lowerTitle, startFaq } from "@/data/faqs";
 import { markets } from "@/data/markets";
 import { SERVICE_REQUEST_URL } from "@/data/site";
-import { projectDetails, projectLink } from "@/data/panels";
 import { capabilityService, faqPage, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 import { FederalCredentials } from "./FederalCredentials";
@@ -19,13 +17,12 @@ import {
   ExploreNavigator,
   FaqBand,
   LandingHero,
-  PanelStrip,
   PartnerBand,
   PhotoCredit,
   PillarBand,
   StepBadge,
 } from "./Landing";
-import { ButtonLink, Reveal } from "./Shared";
+import { ButtonLink, ContactText, Reveal } from "./Shared";
 import { srcSetFor } from "@/data/image-catalog";
 
 const MOTTO = [
@@ -64,7 +61,6 @@ export function capabilityHead(capability: Capability) {
 }
 
 export function CapabilityPage({ capability }: { capability: Capability }) {
-  const proof = capability.proof.map(getPastPerformance);
   const { items } = useCredentials();
   const { fill } = useFill();
   // Copy and stats that cite a credential are filled from the live records;
@@ -122,8 +118,34 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         variant="cards"
         className="bg-white"
         eyebrow="What's included"
-        title={`${capability.title}, end to end.`}
-        lead={capability.summary}
+        // The hero's sub-headline becomes this section's headline, so the page
+        // reads as one argument instead of repeating the H1.
+        title={
+          <span className="block text-[2rem] leading-[1.02] sm:text-[2.6rem] lg:text-[2.75rem]">
+            {capability.summary}
+          </span>
+        }
+        lead={
+          <>
+            Each scope below can stand alone or be bundled into one program.{" "}
+            <Link
+              to="/contact"
+              className="font-semibold text-brand underline decoration-brand/30 underline-offset-4 transition-colors hover:text-brand-ink hover:decoration-brand"
+            >
+              Tell us what you need
+            </Link>{" "}
+            or{" "}
+            <a
+              href={SERVICE_REQUEST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-brand underline decoration-brand/30 underline-offset-4 transition-colors hover:text-brand-ink hover:decoration-brand"
+            >
+              request service
+            </a>
+            .
+          </>
+        }
         items={capability.scope.map((item) => ({
           key: item.title,
           title: item.title,
@@ -150,7 +172,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
               {capability.overview.title}
             </h2>
             <p className="mt-3 max-w-xl text-[1.02rem] leading-relaxed text-foreground sm:text-[1.08rem]">
-              {capability.overview.lead}
+              <ContactText text={capability.overview.lead} />
             </p>
             <ul className="mt-5 divide-y divide-border overflow-hidden rounded-lg border border-border bg-white">
               {points.map((point) => (
@@ -166,7 +188,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                     {point.label}
                   </span>
                   <span className="text-[0.92rem] leading-snug text-muted-foreground">
-                    {point.text}
+                    <ContactText text={point.text} />
                   </span>
                 </li>
               ))}
@@ -198,6 +220,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
               <img
                 src={capability.images.gallery[0].src}
                 srcSet={srcSetFor(capability.images.gallery[0].src)}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt={capability.images.gallery[0].alt}
                 loading="lazy"
                 className="hidden aspect-[3/1] w-full object-cover sm:block lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
@@ -235,29 +258,6 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         </div>
       </section>
 
-      {/* 3. Proof (markets are covered in "Where we work" below) */}
-      {proof.length ? (
-        <PanelStrip
-          id="proven-results"
-          eyebrow="Proven results"
-          title="Past performance."
-          lead={`Engagements where RAS delivered ${lowerTitle(capability.title)}.`}
-          label={`${capability.title} past performance`}
-          panels={proof.map((item) => ({
-            key: item.id,
-            title: item.client,
-            tagline: item.scope,
-            image: item.image,
-            imageAlt: item.client,
-            metric: item.metric,
-            tag: "Past performance",
-            details: projectDetails(item),
-            ...projectLink(item),
-          }))}
-          action={{ label: "All past performance", to: "/capabilities" }}
-        />
-      ) : null}
-
       {/* 4. How we deliver */}
       <PillarBand
         id="approach"
@@ -292,6 +292,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                 <img
                   src={capability.images.gallery[1].src}
                   srcSet={srcSetFor(capability.images.gallery[1].src)}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   alt={capability.images.gallery[1].alt}
                   loading="lazy"
                   className="absolute inset-0 size-full object-cover"
@@ -325,6 +326,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
                     <img
                       src={market.image}
                       srcSet={srcSetFor(market.image)}
+                      sizes="(min-width: 1024px) 25vw, 50vw"
                       alt={market.imageAlt}
                       loading="lazy"
                       className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"

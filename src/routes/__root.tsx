@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AutoLinkScope } from "@/components/site/AutoLink";
 import {
   Outlet,
   createRootRouteWithContext,
@@ -108,25 +109,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      // The two faces every page paints first: body text and headlines.
-      {
+      // Every face painted above the fold (body, nav, eyebrows, headlines and
+      // buttons), ~15 KB each and cached for a year, so text renders in the
+      // brand fonts on first paint instead of swapping in late.
+      ...[
+        "barlow-normal-400",
+        "barlow-normal-500",
+        "barlow-condensed-normal-600",
+        "barlow-condensed-normal-700",
+      ].map((face) => ({
         rel: "preload",
-        href: "/fonts/barlow-normal-400.woff2",
+        href: `/fonts/${face}.woff2`,
         as: "font",
         type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "preload",
-        href: "/fonts/barlow-condensed-normal-700.woff2",
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
+        crossOrigin: "anonymous" as const,
+      })),
       {
         rel: "stylesheet",
         href: appCss,
       },
+      // Request Service (Jobber): open the connections early so the form is quick.
+      { rel: "preconnect", href: "https://clienthub.getjobber.com" },
+      { rel: "preconnect", href: "https://d3ey4dbjkt2f6s.cloudfront.net" },
       { rel: "icon", href: "/brand/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { rel: "icon", href: "/brand/favicon-192x192.png", sizes: "192x192", type: "image/png" },
       { rel: "apple-touch-icon", href: "/brand/favicon-180x180.png" },
@@ -199,8 +203,10 @@ function RootComponent() {
           </a>
           <Header />
           <main id="main">
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
+            <AutoLinkScope>
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </AutoLinkScope>
           </main>
           <Footer />
         </CredentialsProvider>

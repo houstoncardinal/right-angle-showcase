@@ -8,7 +8,7 @@ import { pageHead } from "@/lib/seo";
 
 const title = "Services & Capability Statement | UEI, CAGE, NAICS | RAS";
 const description =
-  "Facility support, general construction, civil infrastructure, water and wastewater systems, emergency response and O&M—plus UEI, CAGE and NAICS codes.";
+  "Facility maintenance and support, construction, civil infrastructure, water and wastewater systems, emergency response and O&M—plus UEI, CAGE and NAICS.";
 
 export const Route = createFileRoute("/capabilities/")({
   head: () =>

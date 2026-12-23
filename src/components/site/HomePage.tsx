@@ -14,7 +14,8 @@ import { ButtonLink, Reveal, TrustBadges } from "./Shared";
 
 export function HomePage() {
   return (
-    <>
+    // `.golden`: Fibonacci spacing, φ type scale and 1.618:1 splits (styles.css).
+    <div className="golden">
       <Hero />
       <TrustBadges />
       <PillarBand
@@ -57,12 +58,13 @@ export function HomePage() {
       <FederalCredentials
         placement="summary_home"
         id="credentials"
+        className="border-t border-border bg-white"
         eyebrow="Credentials & compliance"
         title="Contract-ready."
         lead="From government and defense installations to industrial sites—trained crews and active federal registrations, ready to engage."
       />
       <PartnerBand />
-    </>
+    </div>
   );
 }
 
@@ -289,9 +291,16 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
   const [attached, setAttached] = useState(false);
 
   useEffect(() => {
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
-      .connection;
-    if (connection?.saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    // Data Saver or a slow (2G/3G) link keeps the still frame: the clip is several MB.
+    const slow = /(^|-)2g|3g/.test(connection?.effectiveType ?? "");
+    if (
+      connection?.saveData ||
+      slow ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
     let timer: number | undefined;
@@ -490,9 +499,10 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
 
   // Pinned to the top so only the bottom of the clip is trimmed; the right
   // edge is favoured where the frame is cropped sideways, keeping the vest in view.
-  const fit = "absolute inset-0 size-full object-cover object-[88%_0%] md:object-[100%_0%]";
+  // Phones: the clip fills the whole hero, framed on the worker at the right.
+  const fit = "absolute inset-0 size-full object-cover object-[93%_50%] md:object-[100%_0%]";
   return (
-    <div className="absolute inset-x-0 top-0 -z-20 aspect-video overflow-hidden md:bottom-0 md:aspect-auto">
+    <div className="absolute inset-0 -z-20 overflow-hidden">
       {/* The opening frame as a responsive image (phones get a small WebP);
           the video has no poster of its own and covers it once it plays. */}
       <img
@@ -540,15 +550,11 @@ function Hero() {
     <section
       ref={ref}
       aria-label="Right Angle Solutions"
-      className="surface-dark relative isolate overflow-hidden bg-navy-deep pb-9 pt-[calc(56.25vw-1rem)] md:flex md:min-h-[max(36rem,calc(38vw+4rem))] md:items-center md:py-14 lg:py-16"
+      className="surface-dark relative isolate overflow-hidden bg-navy-deep flex min-h-[clamp(31rem,calc(100svh-8.5rem),40rem)] items-center py-12 md:min-h-[max(36rem,calc(38vw+4rem))] md:py-14 lg:py-16"
     >
       <HeroVideo section={ref} />
-      {/* Phones: the footage is a full-frame window above the copy, fading
-          into the navy beneath the vest logo. */}
-      <div
-        className="home-hero-fade absolute inset-x-0 top-0 -z-10 aspect-video md:hidden"
-        aria-hidden="true"
-      />
+      {/* Phones: the footage fills the hero; a deepening shade under the copy keeps it legible. */}
+      <div className="home-hero-fade absolute inset-0 -z-10 md:hidden" aria-hidden="true" />
       {/* Tablets and up: shade only the copy side; the vest stays clear. */}
       <div className="home-hero-shade absolute inset-0 -z-10 hidden md:block" aria-hidden="true" />
 
@@ -558,7 +564,7 @@ function Hero() {
             <span className="h-0.5 w-7 shrink-0 bg-mist sm:w-9" aria-hidden="true" />
             Complex challenges. Real solutions.
           </p>
-          <h1 className="display-title mt-3 text-[clamp(3.1rem,13vw,4.5rem)] text-on-dark animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both md:mt-4 md:text-[clamp(4.25rem,7.4vw,6.25rem)]">
+          <h1 className="display-title mt-3 text-[clamp(2.75rem,12vw,4.5rem)] text-on-dark [text-shadow:0_2px_18px_rgb(8_12_26/0.45)] animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both md:mt-4 md:text-[clamp(4.25rem,7.4vw,6.25rem)]">
             <span className="block">
               Built for
               <br />
@@ -568,12 +574,12 @@ function Hero() {
               Facility services, construction &amp; 24/7 emergency response
             </span>
           </h1>
-          <p className="mt-4 max-w-[34rem] text-pretty text-[1rem] leading-relaxed text-on-dark/90 animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both sm:text-[1.06rem] md:mt-6 md:border-l-2 md:border-mist/60 md:pl-5 lg:text-[1.15rem]">
+          <p className="mt-3.5 max-w-[34rem] text-pretty text-[0.98rem] leading-relaxed text-on-dark/95 animate-in fade-in slide-in-from-bottom-3 delay-300 duration-700 fill-mode-both sm:text-[1.06rem] md:mt-6 md:border-l-2 md:border-mist/60 md:pl-5 lg:text-[1.15rem]">
             Right Angle Solutions delivers integrated construction, technical services, and
             workforce solutions to the most demanding commercial, industrial, and government
             organizations.
           </p>
-          <div className="hero-cta mt-6 grid grid-cols-2 gap-2.5 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both sm:flex sm:flex-wrap sm:gap-4 md:mt-8">
+          <div className="hero-cta mt-5 grid grid-cols-2 gap-2.5 animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both sm:flex sm:flex-wrap sm:gap-4 md:mt-8">
             <ButtonLink
               to="/capabilities"
               className="gap-2 px-3 text-[0.8rem] tracking-[0.06em] sm:gap-4 sm:px-6 sm:text-[0.95rem] sm:tracking-[0.09em]"

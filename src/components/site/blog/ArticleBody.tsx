@@ -544,6 +544,7 @@ function BlockView({
           <img
             src={block.src}
             srcSet={srcSetFor(block.src)}
+            sizes="(min-width: 768px) 720px, 100vw"
             alt={block.alt}
             loading={index < 3 ? "eager" : "lazy"}
             decoding="async"

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDownRight, ArrowUpRight, Check, Copy, Loader2, Minus, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-import type { SiteSettings, Submission, Ticket } from "@/data/admin";
+import type { SiteSettings, Submission } from "@/data/admin";
 import type { Application, Interview, Job, JobInput } from "@/data/careers";
 import {
   deleteApplication,
@@ -22,7 +22,6 @@ import {
   setDemoMode,
   updateSubmission,
 } from "@/lib/admin-api";
-import { deleteTicket, updateTicket } from "@/lib/support-api";
 import { cn } from "@/lib/utils";
 
 /* -------------------------------------------------------------- Data -- */
@@ -90,50 +89,6 @@ export function useSaveSettings() {
   return useOptimistic(
     (settings: SiteSettings) => saveSettings({ data: settings }),
     (data, settings) => ({ ...data, settings }),
-  );
-}
-
-export function useDeleteTicket() {
-  return useOptimistic(
-    (id: string) => deleteTicket({ data: { id } }),
-    (data, id) => ({ ...data, tickets: data.tickets.filter((ticket) => ticket.id !== id) }),
-  );
-}
-
-type TicketPatch = {
-  id: string;
-  status?: Ticket["status"];
-  priority?: Ticket["priority"];
-  reply?: {
-    author: string;
-    email: string;
-    side: "requester" | "support";
-    text: string;
-    files: NonNullable<Ticket["files"]>;
-  };
-};
-
-export function useUpdateTicket() {
-  return useOptimistic(
-    (patch: TicketPatch) => updateTicket({ data: patch }),
-    (data, patch) => ({
-      ...data,
-      tickets: data.tickets.map((ticket) =>
-        ticket.id === patch.id
-          ? {
-              ...ticket,
-              ...(patch.status ? { status: patch.status } : {}),
-              ...(patch.priority ? { priority: patch.priority } : {}),
-              replies: patch.reply
-                ? [
-                    ...ticket.replies,
-                    { id: "pending", at: new Date().toISOString(), ...patch.reply },
-                  ]
-                : ticket.replies,
-            }
-          : ticket,
-      ),
-    }),
   );
 }
 

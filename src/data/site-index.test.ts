@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { seedAsAdmin } from "@/lib/credentials/seed";
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/lib/llms";
 import { IMAGE_ALT } from "./image-catalog";
+import { serviceLines } from "./service-lines";
 import { publicPages } from "./site-index";
 
 const ROUTES = join(process.cwd(), "src/routes");
@@ -29,8 +30,18 @@ function routePaths(): string[] {
 
 describe("site index (sitemap.xml + llms.txt)", () => {
   it("lists every public page route — add new pages to searchItems in src/data/site.ts", () => {
-    const indexed = publicPages.map((page) => page.path).sort();
+    // Service lines share one dynamic route; they are checked below.
+    const indexed = publicPages
+      .filter((page) => page.group !== "service")
+      .map((page) => page.path)
+      .sort();
     expect(indexed).toEqual(routePaths());
+  });
+
+  it("lists a page for every division service line", () => {
+    const services = publicPages.filter((page) => page.group === "service");
+    expect(services.length).toBe(serviceLines.length);
+    for (const line of serviceLines) expect(services.map((page) => page.path)).toContain(line.path);
   });
 
   it("has no duplicate pages and a description for each", () => {

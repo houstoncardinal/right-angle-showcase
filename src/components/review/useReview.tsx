@@ -23,7 +23,10 @@ import {
   type ReviewDecisions,
   type ReviewFeedback,
   type ReviewSpot,
+  feedbackKind,
+  feedbackRef,
 } from "@/data/site-review";
+import { notifyByEmail } from "@/lib/notify";
 import {
   addReviewFeedback,
   addReviewMarkup,
@@ -286,20 +289,46 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
     [withName, decisionsMutation],
   );
 
+  /** Emails each new edit to the web developer (Netlify Forms); the record is already saved. */
+  const emailEdit = useCallback((item: ReviewFeedback | null) => {
+    if (!item) return;
+    const origin = window.location.origin;
+    const where = item.context
+      ? [item.context.section, item.context.heading].filter(Boolean).join(" › ")
+      : "";
+    void notifyByEmail("site-review-edit", {
+      reference: feedbackRef(item.number),
+      type: feedbackKind(item.kind).label,
+      page: item.path === "site" ? "Site-wide" : `${origin}${item.path}`,
+      where,
+      marked: (item.context?.text || item.quote || "").slice(0, 600),
+      note: item.body,
+      by: item.by,
+      screenshot: item.shot ? `${origin}${item.shot}` : "",
+      dashboard: `${origin}/admin/launch-review`,
+    });
+  }, []);
+
   const addFeedback = useCallback(
     (input: NewFeedback, name?: string) =>
       new Promise<ReviewFeedback | null>((resolve) => {
         const send = (reviewerName: string) =>
           feedbackMutation.mutate(
             { ...input, reviewer: reviewerName },
-            { onSuccess: resolve, onError: () => resolve(null) },
+            {
+              onSuccess: (item) => {
+                emailEdit(item);
+                resolve(item);
+              },
+              onError: () => resolve(null),
+            },
           );
         if (name?.trim()) {
           setReviewer(name);
           send(name.trim().slice(0, LIMITS.name));
         } else withName(send, () => resolve(null));
       }),
-    [withName, feedbackMutation, setReviewer],
+    [withName, feedbackMutation, setReviewer, emailEdit],
   );
 
   const addMarkup = useCallback(
@@ -308,14 +337,20 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
         const send = (reviewerName: string) =>
           markupMutation.mutate(
             { ...input, reviewer: reviewerName },
-            { onSuccess: resolve, onError: () => resolve(null) },
+            {
+              onSuccess: (item) => {
+                emailEdit(item);
+                resolve(item);
+              },
+              onError: () => resolve(null),
+            },
           );
         if (name?.trim()) {
           setReviewer(name);
           send(name.trim().slice(0, LIMITS.name));
         } else withName(send, () => resolve(null));
       }),
-    [withName, markupMutation, setReviewer],
+    [withName, markupMutation, setReviewer, emailEdit],
   );
 
   const withdraw = useCallback(

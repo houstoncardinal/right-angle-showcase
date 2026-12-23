@@ -39,6 +39,7 @@ import {
 } from "@/lib/locations/model";
 import { cn } from "@/lib/utils";
 import { useLocations } from "./locations/context";
+import { MapboxCoverage } from "./mapbox/MapboxCoverage";
 
 /**
  * Rewrites a generated outline path (absolute "M…L…Z" at 0.1 precision) as
@@ -96,6 +97,12 @@ function useMapData() {
 
 /* ------------------------------------------------------------ The map -- */
 
+function mapLabel(offices: SiteOffice[], areas: ServiceArea[], served: string[]) {
+  const hq = offices.find((office) => office.kind === "headquarters");
+  const branches = branchOffices(offices);
+  return `Map of RAS locations: ${hq ? `headquarters in ${hq.city}, ${stateName(hq.state)}; ` : ""}${branches.length ? `offices in ${joinAnd(branches.map((item) => `${item.city}, ${item.state}`))}; ` : ""}${areas.length} service areas covering ${served.length} states; and crews that deploy to all 50 states and OCONUS.`;
+}
+
 /** What the visitor has opened: an office, a regional team, or nothing. */
 type Pick = { kind: "office"; id: string } | { kind: "region"; id: string } | null;
 
@@ -113,8 +120,6 @@ function MapCanvas({
   const [hoveredState, setHoveredState] = useState<string | null>(null);
   const hovered = usStates.find((state) => state.code === hoveredState);
   const hoveredTeam = hovered ? areaFor(hovered.code) : undefined;
-  const hq = offices.find((office) => office.kind === "headquarters");
-  const branches = branchOffices(offices);
   const pickedOffice = pick?.kind === "office" ? pick.id : null;
 
   return (
@@ -123,7 +128,7 @@ function MapCanvas({
         viewBox={US_MAP_VIEWBOX}
         className="block h-auto w-full"
         role="img"
-        aria-label={`Map of RAS locations: ${hq ? `headquarters in ${hq.city}, ${stateName(hq.state)}; ` : ""}${branches.length ? `offices in ${joinAnd(branches.map((item) => `${item.city}, ${item.state}`))}; ` : ""}${areas.length} service areas covering ${served.length} states; and crews that deploy to all 50 states and OCONUS.`}
+        aria-label={mapLabel(offices, areas, served)}
       >
         {compactStates.map((state) => {
           const team = areaFor(state.code);
@@ -355,7 +360,7 @@ function OfficeCard({ office, onPick }: { office: SiteOffice; onPick: (pick: Pic
   return (
     <div>
       <BackButton onClick={() => onPick(null)} />
-      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-safety-red px-2.5 py-1 font-display text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-white">
+      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-safety-red px-2.5 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">
         {hq ? <Building2 className="size-3" aria-hidden="true" /> : null}
         {office.label}
       </p>
@@ -550,10 +555,16 @@ function LocationPanel({
 
 export function CoveragePanel({
   layout = "stacked",
+  fit = false,
   footer,
   className,
 }: {
   layout?: "side" | "stacked";
+  /**
+   * Desktop: fill the parent's height, map beside the details, with the map
+   * scaled to fit so nothing scrolls (the /admin › Locations preview).
+   */
+  fit?: boolean;
   /** Extra row under the map. */
   footer?: ReactNode;
   className?: string;
@@ -562,8 +573,8 @@ export function CoveragePanel({
   const [preview, setPreview] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const fromMap = useRef(false);
-  const side = layout === "side";
-  const { offices, areas } = useMapData();
+  const side = layout === "side" || fit;
+  const { offices, areas, served } = useMapData();
   const branchCount = branchOffices(offices).length;
 
   const pickedRegion =
@@ -596,6 +607,7 @@ export function CoveragePanel({
     <div
       className={cn(
         "surface-dark relative isolate flex flex-col overflow-hidden rounded-xl bg-navy-deep text-on-dark shadow-[0_40px_80px_-50px_rgb(5_10_25/0.9)]",
+        fit && "lg:h-full lg:min-h-0",
         className,
       )}
     >
@@ -628,19 +640,46 @@ export function CoveragePanel({
         </ul>
       </div>
 
-      <div className={cn("flex-1", side && "lg:grid lg:grid-cols-[minmax(0,1fr)_19rem]")}>
-        <div className="flex min-w-0 flex-col justify-center px-2 py-3 sm:px-5 sm:py-4">
+      <div
+        className={cn(
+          "flex-1",
+          side && "lg:grid lg:grid-cols-[minmax(0,1fr)_19rem]",
+          fit &&
+            "lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_17rem] 2xl:grid-cols-[minmax(0,1fr)_19rem]",
+        )}
+      >
+        <div
+          className={cn(
+            "flex min-w-0 flex-col justify-center px-2 py-3 sm:px-5 sm:py-4",
+            fit && "lg:min-h-0 lg:items-center lg:[container-type:size]",
+          )}
+        >
           {/* Side by side, the map is capped by the screen height (at its 8:5
               shape) so the whole panel is in view without scrolling. */}
           <div
             className={cn(
               "w-full",
-              side && "mx-auto lg:max-w-[max(30rem,calc((100svh-15rem)*1.6))]",
+              side && !fit && "mx-auto lg:max-w-[max(30rem,calc((100svh-15rem)*1.6))]",
+              // The largest 8:5 map that fits the box, so the whole country shows.
+              fit && "lg:w-[min(100cqw,calc(100cqh*1.6))]",
             )}
           >
-            <MapCanvas focus={focus} pick={pick} onPick={pickFromMap} />
+            <MapboxCoverage
+              offices={offices}
+              areas={areas}
+              focus={focus}
+              pick={pick}
+              onPick={pickFromMap}
+              label={mapLabel(offices, areas, served)}
+              fallback={<MapCanvas focus={focus} pick={pick} onPick={pickFromMap} />}
+            />
           </div>
-          <p className="mt-2 hidden text-center text-[0.74rem] text-on-dark/60 sm:block">
+          <p
+            className={cn(
+              "mt-2 hidden text-center text-[0.74rem] text-on-dark/60 sm:block",
+              fit && "lg:hidden",
+            )}
+          >
             Select a pin, region or state for contact details.
           </p>
         </div>
@@ -649,6 +688,7 @@ export function CoveragePanel({
           className={cn(
             "scroll-mb-4 border-t border-white/10",
             side && "lg:flex lg:flex-col lg:justify-center lg:border-l lg:border-t-0",
+            fit && "lg:min-h-0 lg:justify-start lg:overflow-y-auto",
           )}
         >
           <LocationPanel pick={pick} onPick={setPick} onPreview={setPreview} />

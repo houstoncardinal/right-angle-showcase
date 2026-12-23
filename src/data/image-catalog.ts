@@ -123,8 +123,7 @@ export const IMAGE_ALT: Record<string, string> = {
     "Wide view of a wastewater treatment plant with a mobile crane, trucks and staged equipment",
   "/images/field/welding-fabrication.jpg":
     "Welder fabricating a steel frame at night under work lights",
-  "/images/field/welding-steel.jpg":
-    "Certified welder welding structural steel in a fabrication shop",
+  "/images/field/welding-steel.jpg": "Welder welding structural steel in a fabrication shop",
 
   /* ------------------------------------------------- Brand & legacy photos */
   "/images/ras/about-banner.jpg":

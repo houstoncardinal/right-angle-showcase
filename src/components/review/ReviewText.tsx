@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { feedbackRef, type ReviewFeedback } from "@/data/site-review";
+import { feedbackRef, type ReviewFeedback, isPending } from "@/data/site-review";
 import { cn } from "@/lib/utils";
 import { FLAG_TONE, flagLabel, sectionsToText } from "./ReviewParts";
 import { highlightParts, type Block, type FlagCategory, type Section } from "./review-extract";
@@ -331,8 +331,7 @@ export function TextDocument({
             {sections.map((section, index) => {
               const notes = feedback.filter(
                 (item) =>
-                  item.status === "open" &&
-                  section.blocks.some((block) => block.text === item.quote),
+                  isPending(item) && section.blocks.some((block) => block.text === item.quote),
               ).length;
               return (
                 <a
@@ -592,7 +591,7 @@ function Chip({
         onClick={() => onComment(block.text)}
         className={cn(
           "rounded-md text-left outline-offset-2 transition hover:ring-2 hover:ring-brand/25",
-          notes.some((item) => item.status === "open") && "ring-2 ring-safety-red/60",
+          notes.some((item) => isPending(item)) && "ring-2 ring-safety-red/60",
         )}
         title="Suggest an edit"
       >
@@ -616,16 +615,14 @@ function Notes({ notes }: { notes: ReviewFeedback[] }) {
           key={item.id}
           className={cn(
             "flex flex-wrap items-start gap-2 rounded-lg px-3 py-2",
-            item.status === "open"
-              ? "bg-rose-50/70 ring-1 ring-inset ring-rose-100"
-              : "bg-emerald-50",
+            isPending(item) ? "bg-rose-50/70 ring-1 ring-inset ring-rose-100" : "bg-emerald-50",
           )}
         >
           <span className="font-semibold text-slate-500">{feedbackRef(item.number)}</span>
           <KindPill kind={item.kind} />
           <span className="min-w-0 flex-1 text-slate-800">
             <span className="font-semibold">{item.by}:</span> {item.body}
-            {item.status !== "open" ? (
+            {!isPending(item) ? (
               <span className="block text-[0.8rem] text-emerald-800">
                 ✓ {item.status === "resolved" ? "Resolved" : "Closed"} by RAS
                 {item.response ? `: ${item.response}` : ""}

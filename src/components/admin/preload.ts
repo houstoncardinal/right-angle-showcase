@@ -19,7 +19,7 @@ import { getCareersAdmin } from "@/lib/careers-api";
 import { getCredentialsAdmin } from "@/lib/credentials/api";
 import { getAdminLocations } from "@/lib/locations/api";
 import { getBlogAdmin } from "@/lib/blog-api";
-import { getReview } from "@/lib/review-api";
+import { getReviewAdmin } from "@/lib/review-api";
 
 type Spec = { queryKey: readonly unknown[]; queryFn: () => Promise<unknown> };
 
@@ -33,7 +33,7 @@ export const adminQueries = {
   credentials: { queryKey: ["admin-credentials"], queryFn: () => getCredentialsAdmin() },
   locations: { queryKey: ["admin-locations"], queryFn: () => getAdminLocations() },
   blog: { queryKey: ["admin-blog"], queryFn: () => getBlogAdmin() },
-  review: { queryKey: ["site-review"], queryFn: () => getReview() },
+  review: { queryKey: ["site-review-admin"], queryFn: () => getReviewAdmin() },
 } satisfies Record<string, Spec | ((days: number) => Spec)>;
 
 export type Seed = { key: readonly unknown[]; data: unknown }[];

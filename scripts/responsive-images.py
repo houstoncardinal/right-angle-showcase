@@ -22,7 +22,7 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent.parent / "public" / "images"
 OUT = ROOT / "r"
 MANIFEST = ROOT.parent.parent / "src" / "data" / "responsive-images.json"
-WIDTHS = (480, 800, 1200)
+WIDTHS = (480, 800, 1200, 1600)
 QUALITY = 74
 
 

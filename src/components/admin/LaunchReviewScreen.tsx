@@ -5,20 +5,26 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Ban,
   Check,
+  CircleDot,
   Crop,
   Download,
   ExternalLink,
+  Hourglass,
   ImageOff,
   LayoutGrid,
+  Loader2,
   LocateFixed,
   MapPin,
   MessagesSquare,
   PenLine,
   Monitor,
-  RotateCcw,
+  Reply,
   Rocket,
+  Search,
   Smartphone,
+  StickyNote,
   Tablet,
   Trash2,
   TriangleAlert,
@@ -32,15 +38,17 @@ import {
   feedbackRef,
   type FeedbackStatus,
   type ReviewFeedback,
+  isPending,
 } from "@/data/site-review";
 import {
   deleteReviewFeedback,
-  getReview,
+  getReviewAdmin,
   resetReview,
   updateReviewFeedback,
 } from "@/lib/review-api";
 import { getPublicSettings, setReviewMode } from "@/lib/admin-api";
 import { cn } from "@/lib/utils";
+import { useEditorName } from "./credentials-data";
 import {
   Button,
   CopyButton,
@@ -59,11 +67,11 @@ import {
   type PillTone,
 } from "./kit";
 
-type ReviewData = Awaited<ReturnType<typeof getReview>>;
-const KEY = ["site-review"] as const;
+type ReviewData = Awaited<ReturnType<typeof getReviewAdmin>>;
+const KEY = ["site-review-admin"] as const;
 
 export function useLaunchReview() {
-  return useQuery({ queryKey: KEY, queryFn: () => getReview(), refetchInterval: 20_000 });
+  return useQuery({ queryKey: KEY, queryFn: () => getReviewAdmin(), refetchInterval: 20_000 });
 }
 
 type Tab = "edits" | "pages" | "activity";
@@ -79,11 +87,6 @@ const KIND_TONE: Record<ReviewFeedback["kind"], PillTone> = {
   question: "blue",
 };
 const kindTone = (item: ReviewFeedback): PillTone => KIND_TONE[item.kind] ?? "slate";
-const statusTone: Record<FeedbackStatus, PillTone> = {
-  open: "amber",
-  resolved: "green",
-  dismissed: "slate",
-};
 const DEVICE_LABEL: Record<string, string> = {
   desktop: "Desktop",
   laptop: "Laptop",
@@ -119,7 +122,7 @@ function Readiness({
   const approved = pagePaths.filter((path) => decisions.pages[path]?.status === "approved").length;
   const changes = pagePaths.filter((path) => decisions.pages[path]?.status === "changes").length;
   const todo = Math.max(0, total - approved - changes);
-  const open = feedback.filter((item) => item.status === "open");
+  const open = feedback.filter((item) => isPending(item));
   const resolved = feedback.filter((item) => item.status === "resolved").length;
   const percent = total ? Math.round((approved / total) * 100) : 0;
   const latest = [
@@ -137,14 +140,14 @@ function Readiness({
       "RIGHT ANGLE SOLUTIONS — LAUNCH READINESS",
       `Exported ${new Date().toLocaleString("en-US")}`,
       `Pages: ${approved} of ${total} approved (${percent}%), ${changes} need changes, ${todo} to review`,
-      `Edits: ${open.length} pending, ${resolved} resolved, ${feedback.length - open.length - resolved} closed`,
+      `Edits: ${open.length} to do (${feedback.filter((item) => item.status === "in_progress").length} in progress), ${resolved} done, ${feedback.length - open.length - resolved} won’t change`,
       "",
       "EDITS",
       ...feedback.map((item) => {
         const where = item.spot
           ? `\n  Where: ${DEVICE_LABEL[item.spot.device] ?? item.spot.device} (${item.spot.width}px), ${Math.round(item.spot.y)}px down the page`
           : "";
-        return `\n${feedbackRef(item.number)} [${item.status.toUpperCase()}] ${kindLabel(item)} — ${titleOf(
+        return `\n${feedbackRef(item.number)} [${statusLabel(item.status).toUpperCase()}] ${kindLabel(item)} — ${titleOf(
           item.path,
         )}${item.path !== "site" ? ` (${item.path})` : ""}\n  ${item.by}, ${new Date(
           item.at,
@@ -175,10 +178,10 @@ function Readiness({
     <Screen>
       <PageHeader
         title="Launch readiness"
-        description="Edits your client marks on the website (a boxed screenshot plus a note) and every page approval."
+        description="Your team’s pre-launch review of the website: every requested edit (a marked screenshot with a note) and every page sign-off, in one place."
         actions={
           <>
-            <CopyButton value={link} label="Copy client link" />
+            <CopyButton value={link} label="Copy review link" />
             <a
               href={REVIEW_PATH}
               target="_blank"
@@ -258,7 +261,7 @@ function Readiness({
             <span className="block text-xl font-semibold leading-tight text-emerald-600 tabular-nums">
               {resolved}
             </span>
-            <span className="block text-[0.72rem] font-medium text-emerald-900/70">Resolved</span>
+            <span className="block text-[0.72rem] font-medium text-emerald-900/70">Done</span>
           </button>
         </div>
         <ReviewModeSwitch />
@@ -269,7 +272,7 @@ function Readiness({
         value={tab}
         onChange={onTab}
         tabs={[
-          { value: "edits", label: "Pending edits", count: open.length },
+          { value: "edits", label: "Suggested edits", count: open.length },
           { value: "pages", label: "Pages", count: todo + changes },
           { value: "activity", label: "Activity" },
         ]}
@@ -295,11 +298,44 @@ function Legend({ dot, value, label }: { dot: string; value: number; label: stri
 
 /* ----------------------------------------------------------- Feedback -- */
 
+type FeedbackPatch = {
+  id: string;
+  status?: FeedbackStatus;
+  response?: string;
+  note?: string;
+};
+
+/** Saves a status, reply or private note. The list updates at once and rolls back on failure. */
 function useUpdateFeedback() {
   const client = useQueryClient();
+  const [actor] = useEditorName();
   return useMutation({
-    mutationFn: (vars: { id: string; status: FeedbackStatus; response?: string }) =>
-      updateReviewFeedback({ data: { ...vars, by: "RAS team" } }),
+    mutationFn: (vars: FeedbackPatch) =>
+      updateReviewFeedback({
+        data: { ...vars, by: actor && actor !== "Admin" ? actor : "Cardinal Consulting" },
+      }),
+    onMutate: async (vars) => {
+      await client.cancelQueries({ queryKey: KEY });
+      const before = client.getQueryData<ReviewData>(KEY);
+      if (before)
+        client.setQueryData<ReviewData>(KEY, {
+          ...before,
+          feedback: before.feedback.map((entry) =>
+            entry.id === vars.id
+              ? {
+                  ...entry,
+                  ...(vars.status ? { status: vars.status } : {}),
+                  ...(vars.response !== undefined ? { response: vars.response } : {}),
+                  ...(vars.note !== undefined ? { note: vars.note } : {}),
+                }
+              : entry,
+          ),
+        });
+      return { before };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.before) client.setQueryData(KEY, context.before);
+    },
     onSuccess: (item) => {
       const current = client.getQueryData<ReviewData>(KEY);
       if (current)
@@ -322,9 +358,56 @@ function useDeleteFeedback() {
           ...current,
           feedback: current.feedback.filter((entry) => entry.id !== id),
         });
+      return { before: current };
+    },
+    onError: (_error, _id, context) => {
+      if (context?.before) client.setQueryData(KEY, context.before);
     },
   });
 }
+
+/** The four statuses, in the order work moves through them. */
+const STATUS_OPTIONS: {
+  value: FeedbackStatus;
+  label: string;
+  hint: string;
+  icon: typeof Check;
+  on: string;
+}[] = [
+  {
+    value: "open",
+    label: "New",
+    hint: "Not started",
+    icon: CircleDot,
+    on: "bg-amber-50 text-amber-900 ring-amber-300",
+  },
+  {
+    value: "in_progress",
+    label: "In progress",
+    hint: "Being worked on",
+    icon: Hourglass,
+    on: "bg-blue-50 text-blue-900 ring-blue-300",
+  },
+  {
+    value: "resolved",
+    label: "Done",
+    hint: "Change made",
+    icon: Check,
+    on: "bg-emerald-50 text-emerald-900 ring-emerald-300",
+  },
+  {
+    value: "dismissed",
+    label: "Won’t change",
+    hint: "Closed without a change",
+    icon: Ban,
+    on: "bg-slate-100 text-slate-800 ring-slate-300",
+  },
+];
+const statusLabel = (status: FeedbackStatus) =>
+  STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status;
+
+type StatusFilter = "todo" | FeedbackStatus | "all";
+type SortOrder = "newest" | "oldest" | "page";
 
 function EditsTab({
   feedback,
@@ -333,46 +416,118 @@ function EditsTab({
   feedback: ReviewFeedback[];
   titleOf: (path: string) => string;
 }) {
-  const [filter, setFilter] = useState<"open" | "closed" | "all">("open");
+  const [filter, setFilter] = useState<StatusFilter>("todo");
   const [page, setPage] = useState("all");
   const [kind, setKind] = useState<"all" | ReviewFeedback["kind"]>("all");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortOrder>("newest");
   const pages = [...new Set(feedback.map((item) => item.path))];
+  const count = (status: StatusFilter) =>
+    status === "all"
+      ? feedback.length
+      : status === "todo"
+        ? feedback.filter(isPending).length
+        : feedback.filter((item) => item.status === status).length;
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = feedback
     .filter(
       (item) =>
-        (filter === "all" ||
-          (filter === "open" ? item.status === "open" : item.status !== "open")) &&
+        (filter === "all" || (filter === "todo" ? isPending(item) : item.status === filter)) &&
         (page === "all" || item.path === page) &&
-        (kind === "all" || item.kind === kind),
+        (kind === "all" || item.kind === kind) &&
+        terms.every((term) =>
+          [
+            feedbackRef(item.number),
+            item.body,
+            item.quote,
+            item.by,
+            item.path,
+            item.response,
+            item.note ?? "",
+            item.context?.summary ?? "",
+            item.context?.where ?? "",
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(term),
+        ),
     )
-    .sort((a, b) => b.at.localeCompare(a.at));
+    .sort((a, b) =>
+      sort === "oldest"
+        ? a.at.localeCompare(b.at)
+        : sort === "page"
+          ? titleOf(a.path).localeCompare(titleOf(b.path)) || a.number - b.number
+          : b.at.localeCompare(a.at),
+    );
+
+  const filters: { value: StatusFilter; label: string }[] = [
+    { value: "todo", label: "To do" },
+    { value: "open", label: "New" },
+    { value: "in_progress", label: "In progress" },
+    { value: "resolved", label: "Done" },
+    { value: "dismissed", label: "Won’t change" },
+    { value: "all", label: "All" },
+  ];
 
   return (
     <Panel
       fill
-      title="Edits"
-      subtitle="What the client boxed on the page and what they want changed."
+      title="Suggested edits"
+      subtitle="Every edit submitted from the review page or the live site. Set a status as you work; it saves instantly."
       flush
-      action={
+    >
+      <div className="sticky top-0 z-[1] space-y-2 border-b border-slate-100 bg-white px-4 py-2.5 sm:px-5">
+        <div
+          className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:thin]"
+          role="tablist"
+          aria-label="Edit status"
+        >
+          {filters.map((option) => {
+            const on = filter === option.value;
+            const n = count(option.value);
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setFilter(option.value)}
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[0.8rem] font-medium ring-1 ring-inset transition-colors",
+                  on
+                    ? "bg-navy-deep text-white ring-navy-deep"
+                    : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 hover:text-slate-900",
+                )}
+              >
+                {option.label}
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-[0.7rem] tabular-nums",
+                    on ? "bg-white/15" : "bg-slate-100 text-slate-500",
+                  )}
+                >
+                  {n}
+                </span>
+              </button>
+            );
+          })}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Segmented
-            label="Edit filter"
-            value={filter}
-            onChange={setFilter}
-            options={[
-              {
-                value: "open",
-                label: `Pending (${feedback.filter((item) => item.status === "open").length})`,
-              },
-              { value: "closed", label: "Done" },
-              { value: "all", label: "All" },
-            ]}
-          />
+          <label className="relative min-w-[12rem] flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              className={cn(inputClass, "h-9 min-h-9 py-1 pl-8 text-sm")}
+              placeholder="Search notes, pages, names or #number"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label="Search edits"
+            />
+          </label>
           <select
             value={page}
             onChange={(event) => setPage(event.target.value)}
             aria-label="Filter by page"
-            className={cn(inputClass, "w-auto py-1.5")}
+            className={cn(inputClass, "h-9 min-h-9 w-auto max-w-[14rem] py-1 text-sm")}
           >
             <option value="all">All pages</option>
             {pages.map((path) => (
@@ -385,7 +540,7 @@ function EditsTab({
             value={kind}
             onChange={(event) => setKind(event.target.value as typeof kind)}
             aria-label="Filter by kind of edit"
-            className={cn(inputClass, "w-auto py-1.5")}
+            className={cn(inputClass, "h-9 min-h-9 w-auto py-1 text-sm")}
           >
             <option value="all">All kinds</option>
             {FEEDBACK_KINDS.map((entry) => (
@@ -394,9 +549,18 @@ function EditsTab({
               </option>
             ))}
           </select>
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value as SortOrder)}
+            aria-label="Sort edits"
+            className={cn(inputClass, "h-9 min-h-9 w-auto py-1 text-sm")}
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="page">By page</option>
+          </select>
         </div>
-      }
-    >
+      </div>
       {shown.length ? (
         <ul className="divide-y divide-slate-100">
           {shown.map((item) => (
@@ -406,12 +570,20 @@ function EditsTab({
       ) : (
         <div className="p-6">
           <Empty
-            title={filter === "open" ? "No pending edits" : "Nothing here yet"}
+            title={
+              terms.length || page !== "all" || kind !== "all"
+                ? "No edits match"
+                : filter === "todo"
+                  ? "Nothing to do"
+                  : "Nothing here yet"
+            }
             icon={<Crop className="size-5" />}
           >
-            {filter === "open"
-              ? "When your client boxes something on a page and leaves a note, it shows up here with the screenshot."
-              : "Resolved and closed edits are kept here for reference."}
+            {terms.length || page !== "all" || kind !== "all"
+              ? "Try another search or filter."
+              : filter === "todo"
+                ? "When someone marks part of a page and leaves a note, it appears here with the screenshot."
+                : "Edits move here as you set their status."}
           </Empty>
         </div>
       )}
@@ -419,17 +591,69 @@ function EditsTab({
   );
 }
 
+/** One-click status: New → In progress → Done, or Won't change. */
+function StatusControl({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: FeedbackStatus;
+  onChange: (status: FeedbackStatus) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Status"
+      className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100/80 p-1 sm:inline-grid sm:grid-cols-4"
+    >
+      {STATUS_OPTIONS.map((option) => {
+        const on = option.value === value;
+        const Icon = option.icon;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            title={option.hint}
+            disabled={disabled}
+            onClick={() => !on && onChange(option.value)}
+            className={cn(
+              "inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[0.78rem] font-medium transition-colors disabled:opacity-60",
+              on
+                ? cn("shadow-sm ring-1 ring-inset", option.on)
+                : "text-slate-600 hover:bg-white/70 hover:text-slate-900",
+            )}
+          >
+            <Icon className="size-3.5" /> {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function EditRow({ item, title }: { item: ReviewFeedback; title: string }) {
   const update = useUpdateFeedback();
   const remove = useDeleteFeedback();
-  const [replying, setReplying] = useState(false);
+  const [panel, setPanel] = useState<"reply" | "note" | null>(null);
   const [reply, setReply] = useState(item.response);
+  const [note, setNote] = useState(item.note ?? "");
   const spot = item.spot;
   const context = item.context;
   const DeviceIcon =
     spot?.device === "phone" ? Smartphone : spot?.device === "tablet" ? Tablet : Monitor;
+  const history = item.log ?? [];
+  const setStatus = (status: FeedbackStatus) => update.mutate({ id: item.id, status });
+
   return (
-    <li className="grid gap-4 px-4 py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:px-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <li
+      className={cn(
+        "grid gap-4 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:px-5 lg:grid-cols-[17rem_minmax(0,1fr)]",
+        !isPending(item) && "bg-slate-50/50",
+      )}
+    >
       {item.shot ? (
         <a
           href={item.shot}
@@ -465,13 +689,6 @@ function EditRow({ item, title }: { item: ReviewFeedback; title: string }) {
           <span className="text-xs font-semibold text-slate-400">{feedbackRef(item.number)}</span>
           <Pill tone={kindTone(item)}>{kindLabel(item)}</Pill>
           {item.source === "site" ? <Pill tone="slate">From the live site</Pill> : null}
-          <Pill tone={statusTone[item.status]} dot>
-            {item.status === "open"
-              ? "Pending"
-              : item.status === "resolved"
-                ? "Resolved"
-                : "Closed"}
-          </Pill>
           <span className="ml-auto text-xs text-slate-500">
             {item.by} · {timeAgo(item.at)}
           </span>
@@ -513,18 +730,53 @@ function EditRow({ item, title }: { item: ReviewFeedback; title: string }) {
           </p>
         </div>
         {context ? <TechnicalDetails context={context} /> : null}
-        {item.status !== "open" && item.response ? (
+
+        {/* Status, saved on click */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-slate-100 pt-3">
+          <StatusControl value={item.status} onChange={setStatus} disabled={update.isPending} />
+          <span className="text-[0.74rem] text-slate-500">
+            {update.isPending ? (
+              <span className="inline-flex items-center gap-1">
+                <Loader2 className="size-3 animate-spin" /> Saving…
+              </span>
+            ) : update.isError ? (
+              <span className="font-medium text-rose-700">
+                Couldn’t save. {update.error instanceof Error ? update.error.message : ""}
+              </span>
+            ) : history.length ? (
+              `${statusLabel(history.at(-1)!.status)} · ${history.at(-1)!.by}, ${timeAgo(history.at(-1)!.at)}`
+            ) : item.resolvedAt ? (
+              `${statusLabel(item.status)} · ${item.resolvedBy}, ${timeAgo(item.resolvedAt)}`
+            ) : (
+              "Saved automatically"
+            )}
+          </span>
+        </div>
+
+        {item.response && panel !== "reply" ? (
           <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-            <span className="font-semibold">Reply:</span> {item.response}
+            <span className="font-semibold">Reply to {item.by}:</span> {item.response}
           </p>
         ) : null}
-        {replying ? (
+        {item.note && panel !== "note" ? (
+          <p className="rounded-lg bg-amber-50/70 px-3 py-2 text-sm text-amber-950 ring-1 ring-inset ring-amber-100">
+            <span className="font-semibold">Developer note:</span> {item.note}
+          </p>
+        ) : null}
+
+        {panel ? (
           <div className="space-y-2">
             <textarea
-              value={reply}
-              onChange={(event) => setReply(event.target.value)}
+              value={panel === "reply" ? reply : note}
+              onChange={(event) =>
+                panel === "reply" ? setReply(event.target.value) : setNote(event.target.value)
+              }
               rows={2}
-              placeholder="Optional reply the client will see, e.g. “Swapped the photo.”"
+              placeholder={
+                panel === "reply"
+                  ? "Shown to the reviewer on the site, e.g. “Swapped the photo.”"
+                  : "Never shown to reviewers, e.g. “Waiting on a new photo.”"
+              }
               className={inputClass}
               autoFocus
             />
@@ -532,42 +784,57 @@ function EditRow({ item, title }: { item: ReviewFeedback; title: string }) {
               <Button
                 size="sm"
                 onClick={() => {
-                  update.mutate({ id: item.id, status: "resolved", response: reply });
-                  setReplying(false);
+                  update.mutate(
+                    panel === "reply"
+                      ? { id: item.id, response: reply.trim() }
+                      : { id: item.id, note: note.trim() },
+                  );
+                  setPanel(null);
                 }}
               >
-                <Check className="size-4" /> Mark resolved
+                <Check className="size-4" /> {panel === "reply" ? "Save reply" : "Save note"}
               </Button>
+              {panel === "reply" && isPending(item) ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    update.mutate({ id: item.id, response: reply.trim(), status: "resolved" });
+                    setPanel(null);
+                  }}
+                >
+                  Save and mark done
+                </Button>
+              ) : null}
               <Button
                 size="sm"
-                variant="secondary"
+                variant="ghost"
                 onClick={() => {
-                  update.mutate({ id: item.id, status: "dismissed", response: reply });
-                  setReplying(false);
+                  setReply(item.response);
+                  setNote(item.note ?? "");
+                  setPanel(null);
                 }}
               >
-                Close without change
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setReplying(false)}>
                 Cancel
               </Button>
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap gap-2 pt-0.5">
-            {item.status === "open" ? (
-              <Button size="sm" onClick={() => setReplying(true)}>
-                <Check className="size-4" /> Resolve
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => update.mutate({ id: item.id, status: "open" })}
-              >
-                <RotateCcw className="size-4" /> Reopen
-              </Button>
-            )}
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPanel("reply")}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              <Reply className="size-4" /> {item.response ? "Edit reply" : "Reply"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPanel("note")}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              <StickyNote className="size-4" /> {item.note ? "Edit note" : "Private note"}
+            </button>
             {item.path !== "site" ? (
               <>
                 <a
@@ -589,18 +856,38 @@ function EditRow({ item, title }: { item: ReviewFeedback; title: string }) {
                 </a>
               </>
             ) : null}
-            <Button
-              size="sm"
-              variant="ghost"
+            <button
+              type="button"
               onClick={() =>
-                window.confirm("Delete this edit and its screenshot permanently?") &&
-                remove.mutate(item.id)
+                window.confirm(
+                  `Delete ${feedbackRef(item.number)} and its screenshot permanently?`,
+                ) && remove.mutate(item.id)
               }
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50 sm:ml-auto"
             >
               <Trash2 className="size-4" /> Delete
-            </Button>
+            </button>
           </div>
         )}
+
+        {history.length ? (
+          <details className="text-xs text-slate-500">
+            <summary className="cursor-pointer select-none font-medium hover:text-slate-800">
+              Status history ({history.length})
+            </summary>
+            <ol className="mt-1.5 space-y-1 border-l border-slate-200 pl-3">
+              {[...history].reverse().map((entry) => (
+                <li key={`${entry.at}-${entry.status}`}>
+                  <span className="font-medium text-slate-700">{statusLabel(entry.status)}</span> ·{" "}
+                  {entry.by} ·{" "}
+                  <time dateTime={entry.at} title={new Date(entry.at).toLocaleString()}>
+                    {timeAgo(entry.at)}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </details>
+        ) : null}
       </div>
     </li>
   );
@@ -689,7 +976,7 @@ function PagesTab({ data }: { data: ReviewData }) {
           {rows.map((page) => {
             const mark = decisions.pages[page.path];
             const open = feedback.filter(
-              (item) => item.path === page.path && item.status === "open",
+              (item) => item.path === page.path && isPending(item),
             ).length;
             return (
               <li
@@ -762,7 +1049,7 @@ function ActivityTab({ data, titleOf }: { data: ReviewData; titleOf: (path: stri
           by: item.resolvedBy,
           text: `${feedbackRef(item.number)} ${item.response || ""}`,
           tone: "brand",
-          label: item.status === "resolved" ? "Resolved" : "Closed",
+          label: item.status === "resolved" ? "Done" : "Won’t change",
         });
     }
     return list.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 150);
@@ -790,7 +1077,7 @@ function ActivityTab({ data, titleOf }: { data: ReviewData; titleOf: (path: stri
       ) : (
         <div className="p-6">
           <Empty title="No activity yet" icon={<Rocket className="size-5" />}>
-            Share the review link with your client to get started.
+            Share the review link with your team to get started.
           </Empty>
         </div>
       )}

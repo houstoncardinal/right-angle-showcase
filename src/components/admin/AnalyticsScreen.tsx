@@ -783,11 +783,8 @@ function Content({ current, interests }: { current: Rows; interests: string[] })
         <RankList rows={active.rows} empty={active.empty} max={25} />
         {signal === "missing" && active.rows.length ? (
           <p className="mt-2 text-xs text-slate-500">
-            Broken links or old URLs people tried.{" "}
-            <Link to="/admin/support" search={{ new: 1 }} className="text-brand hover:underline">
-              Ask Support to redirect them
-            </Link>
-            .
+            Broken links or old URLs people tried. Send any that matter to Cardinal Consulting to
+            redirect.
           </p>
         ) : null}
       </Panel>

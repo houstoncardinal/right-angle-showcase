@@ -28,6 +28,7 @@ import { trackRequest } from "@/lib/analytics";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
 import { PrivacyNotice } from "./PrivacyNotice";
+import { QuickRequestForm } from "./QuickRequestForm";
 
 const HUB_ID = "8d2bd3bf-6d2b-4907-80a4-3cd808e2abe4";
 const FORM_ID = "61272";
@@ -53,7 +54,12 @@ export function ServiceRequestDialog({
   initialSource?: HTMLElement | true | null;
 }) {
   const [open, setOpen] = useState(false);
+  // Mounted (hidden) from the start so the form can be prepared before anyone clicks.
   const [mounted, setMounted] = useState(false);
+  const [warm, setWarm] = useState(false);
+  // Our own short form, used when Jobber's is blocked or slow (see QuickRequestForm).
+  const [fallback, setFallback] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [state, setState] = useState<LoadState>("idle");
   const returnFocus = useRef<HTMLElement | null>(null);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
@@ -102,6 +108,39 @@ export function ServiceRequestDialog({
     if (initial.current) show(true, initial.current === true ? null : initial.current);
     initial.current = null;
   }, [show]);
+
+  /*
+   * Prepare Jobber's form before it's asked for, so it opens ready: as soon
+   * as a visitor points at, touches or tabs to a Request Service link, and on
+   * a good connection a few seconds after the page settles. The form loads
+   * hidden; nothing is shown or tracked until the dialog actually opens.
+   */
+  useEffect(() => {
+    const flag = window as unknown as { rasRequestWarm?: boolean };
+    if (flag.rasRequestWarm) setWarm(true);
+    const onIntent = (event: Event) => {
+      const link = (event.target as HTMLElement | null)?.closest?.("a");
+      if (link && isJobberLink(link.getAttribute("href") ?? "")) setWarm(true);
+    };
+    const onWarm = () => setWarm(true);
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    const goodNetwork =
+      !connection || (!connection.saveData && !/2g/.test(connection.effectiveType ?? ""));
+    const idle = goodNetwork ? window.setTimeout(() => setWarm(true), 3500) : undefined;
+    document.addEventListener("pointerover", onIntent, { passive: true });
+    document.addEventListener("touchstart", onIntent, { passive: true });
+    document.addEventListener("focusin", onIntent);
+    window.addEventListener("ras-request-warm", onWarm);
+    return () => {
+      window.clearTimeout(idle);
+      document.removeEventListener("pointerover", onIntent);
+      document.removeEventListener("touchstart", onIntent);
+      document.removeEventListener("focusin", onIntent);
+      window.removeEventListener("ras-request-warm", onWarm);
+    };
+  }, []);
 
   // Turn every Jobber link on the site into a trigger for this dialog.
   useEffect(() => {
@@ -188,9 +227,9 @@ export function ServiceRequestDialog({
     }
   };
 
-  // Load Jobber's embed the first time the dialog opens.
+  // Load Jobber's embed once: when it's warmed up or the dialog first opens.
   useEffect(() => {
-    if (!open || started.current || !host) return;
+    if (!(open || warm) || started.current || !host) return;
     started.current = true;
     setState("loading");
 
@@ -222,6 +261,8 @@ export function ServiceRequestDialog({
           if (frameLoads.current === 1) {
             if (isOpen.current) trackRequest("loaded");
           } else markSent();
+          // Jobber sizes its frame to the form; make sure it's never collapsed while hidden.
+          if (!frame.style.minHeight) frame.style.minHeight = "40rem";
         });
       }
     });
@@ -243,12 +284,12 @@ export function ServiceRequestDialog({
 
     const slow = window.setTimeout(
       () => setState((current) => (current === "loading" ? "slow" : current)),
-      12000,
+      6000,
     );
     return () => window.clearTimeout(slow);
-  }, [open, host]);
+  }, [open, warm, host]);
 
-  const busy = state === "loading" || state === "slow" || state === "idle";
+  const busy = !fallback && (state === "loading" || state === "slow" || state === "idle");
 
   if (!mounted || typeof document === "undefined") return null;
 
@@ -328,15 +369,24 @@ export function ServiceRequestDialog({
               <Loader2 className="size-8 animate-spin text-brand" aria-hidden="true" />
               <p className="text-[0.95rem] font-medium text-brand-ink">Loading the request form…</p>
               {state === "slow" ? (
+                <button
+                  type="button"
+                  onClick={() => setFallback(true)}
+                  className="mt-2 inline-flex min-h-12 items-center justify-center rounded-sm bg-brand px-5 font-display text-sm font-semibold uppercase tracking-[0.14em] text-white hover:bg-primary-hover"
+                >
+                  Use the quick form instead
+                </button>
+              ) : null}
+              {state === "slow" ? (
                 <p className="max-w-sm text-[0.88rem] text-muted-foreground">
-                  Taking longer than usual.{" "}
+                  Or{" "}
                   <a
                     href={SERVICE_REQUEST_URL}
                     target="_blank"
                     rel="noreferrer"
                     className="font-semibold text-brand underline-offset-2 hover:underline"
                   >
-                    Open the form in a new tab
+                    open Jobber in a new tab
                   </a>{" "}
                   or call{" "}
                   <a href={OFFICE_TEL} className="font-semibold text-brand">
@@ -348,32 +398,23 @@ export function ServiceRequestDialog({
             </div>
           ) : null}
 
-          {state === "error" ? (
-            <div className="mx-auto max-w-md px-6 py-12 text-center">
-              <p className="font-display text-xl font-semibold uppercase text-brand-ink">
-                The form couldn’t load here
-              </p>
-              <p className="mt-2 text-[0.92rem] leading-relaxed text-muted-foreground">
-                You can still reach us right away—open the request form in a new tab or call our
-                team.
-              </p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          {fallback || state === "error" ? (
+            <div>
+              <div className="border-b border-border bg-white px-5 py-3 text-[0.86rem] text-muted-foreground sm:px-7">
+                {state === "error"
+                  ? "Our scheduling system is busy right now, so send your request here. It goes straight to our service team."
+                  : "Send your request here. It goes straight to our service team."}{" "}
                 <a
                   href={SERVICE_REQUEST_URL}
                   target="_blank"
                   rel="noreferrer"
                   data-ras-direct=""
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-display text-sm font-semibold uppercase tracking-[0.14em] text-white hover:bg-primary-hover"
+                  className="inline-flex items-center gap-1 font-semibold text-brand underline-offset-2 hover:underline"
                 >
-                  Open request form <ArrowUpRight className="size-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={OFFICE_TEL}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-border bg-white px-5 font-semibold text-brand-ink hover:border-brand"
-                >
-                  <Phone className="size-4 text-brand" aria-hidden="true" /> {OFFICE_PHONE}
+                  Or open Jobber <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </a>
               </div>
+              <QuickRequestForm onDone={() => show(false)} onSent={markSent} />
             </div>
           ) : null}
 
@@ -382,7 +423,7 @@ export function ServiceRequestDialog({
             id={CONTAINER_ID}
             className={cn(
               "jobber-host mx-auto w-full max-w-[47.5rem] px-2 py-3 sm:px-4 sm:py-5",
-              state === "error" && "hidden",
+              (state === "error" || fallback) && "hidden",
             )}
           />
           {state !== "error" ? (

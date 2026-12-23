@@ -28,6 +28,10 @@ const office = z.object({
   phone: text(30),
   email: text(160),
   pin: point,
+  lngLat: z
+    .tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)])
+    .nullable()
+    .default(null),
   labelSide: z.enum(["right", "left", "below", "above"]),
   published: z.boolean(),
   note: text(1000),

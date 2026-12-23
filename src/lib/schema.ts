@@ -11,6 +11,7 @@ import { branchOffices, contactOf, servedStates } from "./locations/model";
 import { locationSnapshot } from "./locations/snapshot";
 import { capabilityById, type Capability } from "@/data/capabilities";
 import type { Faq } from "@/data/faqs";
+import type { ServiceLine } from "@/data/service-lines";
 import { markets, type Market } from "@/data/markets";
 import {
   INDEED_URL,
@@ -422,7 +423,7 @@ export function divisionService(division: Division): Node {
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: `${division.title} services`,
+      name: `${division.title} division service lines`,
       itemListElement: division.capabilities.map((capability) => ({
         "@type": "OfferCatalog",
         name: capability.title,
@@ -432,6 +433,39 @@ export function divisionService(division: Division): Node {
           .filter((item) => !item.includes("{{"))
           .map((item) => serviceOffer(item, division.title)),
       })),
+    },
+    subjectOf: ref(`${url}#webpage`),
+  };
+}
+
+/** One service line (/divisions/…/…), linked to its division's Service. */
+export function serviceLineService(line: ServiceLine): Node {
+  const url = canonicalUrl(line.path);
+  const { capability, division } = line;
+  return {
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name: capability.title,
+    serviceType: capability.title,
+    description: capability.paragraphs.filter((text) => !text.includes("{{")).join(" "),
+    url,
+    image: absoluteUrl(capability.image),
+    provider: ref(ids.organization),
+    brand: ref(ids.organization),
+    areaServed: serviceArea(),
+    isRelatedTo: ref(`${canonicalUrl(division.path)}#service`),
+    availableChannel: {
+      "@type": "ServiceChannel",
+      serviceUrl: SERVICE_REQUEST_URL,
+      servicePhone: ref(ids.emergency),
+      availableLanguage: "English",
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `${capability.title} scope`,
+      itemListElement: capability.items
+        .filter((item) => !item.includes("{{"))
+        .map((item) => serviceOffer(item, division.title)),
     },
     subjectOf: ref(`${url}#webpage`),
   };

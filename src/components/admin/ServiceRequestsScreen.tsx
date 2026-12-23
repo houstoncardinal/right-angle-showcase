@@ -91,6 +91,7 @@ export function ServiceRequestsScreen() {
   const abandoned = count(current, "request_abandoned");
   const newTab = count(current, "request_new_tab");
   const failed = count(current, "request_failed");
+  const backup = count(current, "request_backup");
   const rate = opens ? Math.min(100, (sent / opens) * 100) : 0;
   const prevOpens = count(previous, "request_service");
   const prevSent = count(previous, "request_sent");
@@ -194,7 +195,7 @@ export function ServiceRequestsScreen() {
     <Screen>
       <PageHeader
         title="Service requests"
-        description="Every “Request Service” open on the website: where it was clicked and whether the Jobber request was sent. The requests themselves arrive in Jobber."
+        description="Every “Request Service” open on the website: where it was clicked and whether a request was sent. Jobber requests arrive in Jobber; backup-form requests arrive in Form submissions."
         actions={
           <>
             <Segmented
@@ -235,7 +236,7 @@ export function ServiceRequestsScreen() {
           value={sent.toLocaleString()}
           current={sent}
           previous={prevSent}
-          hint="Confirmed by Jobber’s form"
+          hint={backup ? `${backup} via the backup form` : "Jobber or the backup form"}
           icon={<CheckCircle2 />}
           spark={current.map((d) => d.events["request_sent"] ?? 0)}
         />
@@ -261,7 +262,7 @@ export function ServiceRequestsScreen() {
           fill
           className="lg:col-span-4"
           title="Request funnel"
-          subtitle="From the click to a request in Jobber"
+          subtitle="From the click to a request sent"
         >
           <ol className="space-y-3">
             {funnel.map((step, index) => (
@@ -287,7 +288,9 @@ export function ServiceRequestsScreen() {
             ))}
           </ol>
           <p className="mt-3 text-xs leading-relaxed text-slate-500">
-            “Sent” is detected when Jobber’s form confirms a submission inside the pop-up.
+            “Sent” is counted when Jobber’s form confirms a submission inside the pop-up, or when
+            the built-in backup form is sent (shown when Jobber is slow or blocked; those requests
+            land in Form submissions).
           </p>
         </Panel>
 

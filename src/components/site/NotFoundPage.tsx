@@ -34,6 +34,7 @@ export function NotFoundPage() {
       <img
         src="/images/field/ras-truck-sunrise.jpg"
         srcSet={srcSetFor("/images/field/ras-truck-sunrise.jpg")}
+        sizes="100vw"
         alt={altFor("/images/field/ras-truck-sunrise.jpg")}
         className="absolute inset-0 -z-20 size-full object-cover object-[72%_center] animate-in fade-in zoom-in-[1.04] duration-1000"
         fetchPriority="high"

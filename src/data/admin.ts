@@ -239,7 +239,8 @@ export type EventName = keyof typeof EVENTS;
 /** Other things visitors do — tracked, but not counted as conversions. */
 export const INTERACTIONS = {
   request_loaded: "Request form loaded",
-  request_sent: "Service requests sent (Jobber)",
+  request_sent: "Service requests sent",
+  request_backup: "Requests sent with the backup form (Jobber was slow or blocked)",
   request_abandoned: "Request form closed without sending",
   request_failed: "Request form failed to load",
   request_new_tab: "Request Service opened in a new tab",

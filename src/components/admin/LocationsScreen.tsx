@@ -49,8 +49,10 @@ import {
   directionsUrl,
   officeProblems,
   parseLatLng,
+  pointForLngLat,
   projectLatLng,
-  servedStates,
+  unprojectPoint,
+  type LngLat,
   stateAnchor,
   stateName,
   type LabelSide,
@@ -60,8 +62,10 @@ import {
   type ServiceArea,
   type SiteOffice,
 } from "@/lib/locations/model";
+import { describePoint, locateOffice, type GeoMatch } from "@/lib/geo-api";
 import { cn } from "@/lib/utils";
 import { useEditorName } from "./credentials-data";
+import { LocationsMapEditor, OfficePinPicker, type OfficeDraft } from "./LocationsMap";
 import {
   Button,
   Drawer,
@@ -70,8 +74,6 @@ import {
   Field,
   Fill,
   FormSection,
-  Kpi,
-  KpiRow,
   Loading,
   PageHeader,
   Panel,
@@ -92,7 +94,10 @@ import {
 } from "./locations-data";
 
 type Editing =
-  { kind: "office"; item: SiteOffice | null } | { kind: "area"; item: ServiceArea | null } | null;
+  | { kind: "office"; item: SiteOffice | null; draft?: OfficeDraft }
+  | { kind: "area"; item: ServiceArea | null }
+  | null;
+type MapView = "edit" | "preview";
 type Tab = "offices" | "areas" | "history";
 type Actions = ReturnType<typeof useLocationActions>;
 
@@ -106,6 +111,7 @@ export function LocationsScreen({ startNew }: { startNew?: "office" | "area" | u
   const [tab, setTab] = useState<Tab>("offices");
   const [editing, setEditing] = useState<Editing>(null);
   const [showHidden, setShowHidden] = useState<"live" | "all">("live");
+  const [mapView, setMapView] = useState<MapView>("edit");
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
@@ -160,12 +166,6 @@ export function LocationsScreen({ startNew }: { startNew?: "office" | "area" | u
         </Empty>
       </Screen>
     );
-
-  const hq = data.offices.find((office) => office.kind === "headquarters");
-  const branches = data.offices.filter((office) => office.kind === "office");
-  const hiddenOffices = data.offices.filter((office) => !office.published).length;
-  const hiddenAreas = data.areas.filter((area) => !area.published).length;
-  const covered = servedStates(data.areas.filter((area) => area.published));
 
   const move = (kind: "offices" | "areas", id: string, by: -1 | 1) => {
     const ids = (kind === "offices" ? data.offices : data.areas).map((item) => item.id);
@@ -237,91 +237,87 @@ export function LocationsScreen({ startNew }: { startNew?: "office" | "area" | u
         }
       />
 
-      <KpiRow>
-        <Kpi
-          label="Headquarters"
-          icon={<Building2 />}
-          value={
-            <span className="text-[1.2rem]">{hq ? `${hq.city}, ${hq.state}` : "Not set"}</span>
-          }
-          hint={hq?.street ? hq.street : "Add the street address for directions"}
-          tone={hq ? "default" : "alert"}
-        />
-        <Kpi
-          label="Field offices"
-          icon={<MapPin />}
-          value={branches.filter((office) => office.published).length}
-          hint={
-            hiddenOffices ? `${hiddenOffices} hidden from the website` : "All shown on the website"
-          }
-        />
-        <Kpi
-          label="Service areas"
-          icon={<MapPinned />}
-          value={data.areas.filter((area) => area.published).length}
-          hint={`${covered.length} states covered${hiddenAreas ? ` · ${hiddenAreas} hidden` : ""}`}
-        />
-        <Kpi
-          label="Last change"
-          icon={<Clock3 />}
-          value={
-            <span className="text-[1.2rem]">
-              {data.source === "seed" ? "Not yet" : timeAgo(data.updatedAt)}
-            </span>
-          }
-          hint={data.source === "seed" ? "Showing the built-in locations" : `by ${data.updatedBy}`}
-        />
-      </KpiRow>
-
       <StorageNote data={data} />
 
-      <Fill className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,26rem)]">
+      <Fill className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_25rem]">
         <Panel
           fill
-          className="order-2 lg:order-1"
-          title="Live preview"
-          subtitle="The map visitors see. Click pins and areas to check the details."
-          action={
-            <Segmented
-              label="Preview"
-              value={showHidden}
-              onChange={setShowHidden}
-              options={[
-                { value: "live", label: "On the website" },
-                { value: "all", label: "Include hidden" },
-              ]}
-            />
+          flush
+          title={mapView === "edit" ? "Map editor" : "Website preview"}
+          subtitle={
+            mapView === "edit"
+              ? "Move pins, add offices and assign states right on the map."
+              : "The map visitors see. Click pins and areas to check the details."
           }
-          bodyClassName="bg-slate-50/60"
+          action={
+            <div className="flex flex-wrap items-center gap-2">
+              {mapView === "preview" ? (
+                <Segmented
+                  label="Preview"
+                  value={showHidden}
+                  onChange={setShowHidden}
+                  options={[
+                    { value: "live", label: "On the website" },
+                    { value: "all", label: "Include hidden" },
+                  ]}
+                />
+              ) : null}
+              <Segmented
+                label="Map view"
+                value={mapView}
+                onChange={setMapView}
+                options={[
+                  { value: "edit", label: "Edit map" },
+                  { value: "preview", label: "Website preview" },
+                ]}
+              />
+            </div>
+          }
+          bodyClassName={cn(
+            "flex flex-col lg:overflow-hidden",
+            mapView === "preview" && "gap-3 bg-slate-50/60 p-3 sm:p-4",
+          )}
         >
-          <LocationsPreview value={preview}>
-            <CoveragePanel layout="stacked" />
-          </LocationsPreview>
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.76rem] text-slate-500">
-            <span>Appears on</span>
-            {[
-              ["Why Choose Us", "/why-choose-us#coverage"],
-              ["Contact", "/contact"],
-              ["Careers", "/careers"],
-            ].map(([label, href]) => (
-              <a
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-brand hover:underline"
-              >
-                {label} <ExternalLink className="size-3" />
-              </a>
-            ))}
-            <span>plus the location FAQs, Google business data and llms.txt.</span>
-          </p>
+          {mapView === "edit" ? (
+            <LocationsMapEditor
+              data={data}
+              actions={actions}
+              say={say}
+              onEditOffice={(office) => setEditing({ kind: "office", item: office })}
+              onEditArea={(area) => setEditing({ kind: "area", item: area })}
+              onNewOffice={(draft) => setEditing({ kind: "office", item: null, draft })}
+            />
+          ) : (
+            <>
+              <LocationsPreview value={preview}>
+                <CoveragePanel fit className="lg:min-h-0 lg:flex-1" />
+              </LocationsPreview>
+              <p className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-[0.76rem] text-slate-500">
+                <span>Appears on</span>
+                {[
+                  ["Why Choose Us", "/why-choose-us#coverage"],
+                  ["Contact", "/contact"],
+                  ["Careers", "/careers"],
+                ].map(([label, href]) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-brand hover:underline"
+                  >
+                    {label} <ExternalLink className="size-3" />
+                  </a>
+                ))}
+                <span>plus the location FAQs, Google business data and llms.txt.</span>
+              </p>
+            </>
+          )}
         </Panel>
 
         <Panel
           fill
           flush
-          className="order-1 lg:order-2"
           title={
             <Tabs
               label="Locations"
@@ -460,8 +456,9 @@ export function LocationsScreen({ startNew }: { startNew?: "office" | "area" | u
 
       {editing?.kind === "office" ? (
         <OfficeEditor
-          key={editing.item?.id ?? "new-office"}
+          key={editing.item?.id ?? `new-office-${editing.draft?.pin.join(",") ?? ""}`}
           item={editing.item}
+          draft={editing.draft}
           set={data}
           actions={actions}
           onClose={() => setEditing(null)}
@@ -890,8 +887,139 @@ const LABEL_SUGGESTIONS = [
   "Southeast field office",
 ];
 
+type LocateState =
+  | { status: "idle" | "looking" | "missed" | "manual" }
+  | { status: "found" | "kept"; match: GeoMatch }
+  | { status: "error" | "described"; text: string };
+
+/** How close the pin map shows a spot that was found for you. */
+function pinZoom(state: LocateState) {
+  if (state.status !== "found") return undefined;
+  return { address: 15, street: 13, zip: 11, city: 9.5, state: 5.5 }[state.match.precision];
+}
+
+/** What the automatic pin placement did, under the map. */
+function LocateStatus({
+  state,
+  city,
+  stateCode,
+  street,
+  manual,
+  canLocate,
+  onLocate,
+}: {
+  state: LocateState;
+  city: string;
+  stateCode: string;
+  street: string;
+  manual: boolean;
+  canLocate: boolean;
+  onLocate: () => void;
+}) {
+  const place = [city.trim(), stateCode].filter(Boolean).join(", ");
+  let tone: "info" | "ok" | "warn" = "info";
+  let icon = <MapPin className="size-4 shrink-0" />;
+  let text: React.ReactNode;
+  switch (state.status) {
+    case "looking":
+      icon = <Loader2 className="size-4 shrink-0 animate-spin" />;
+      text = `Finding ${place || "the address"}…`;
+      break;
+    case "found": {
+      tone = "ok";
+      icon = <CheckCircle2 className="size-4 shrink-0" />;
+      const { match } = state;
+      text =
+        match.precision === "address" ? (
+          <>
+            Pinned at the exact address: <strong className="font-semibold">{match.label}</strong>
+          </>
+        ) : street.trim() ? (
+          <>
+            Couldn&apos;t match the street address, so the pin is at the centre of{" "}
+            {match.precision === "zip"
+              ? `ZIP code ${match.label.split(",")[0]}`
+              : place || match.label}
+            . Check the street and ZIP, or drag the pin onto the building.
+          </>
+        ) : match.precision === "zip" ? (
+          <>
+            Pinned at the centre of ZIP code {match.label.split(",")[0]}. Add the street for the
+            exact building.
+          </>
+        ) : (
+          <>
+            Pinned at the centre of {place || match.label}. Add the street address for the exact
+            building.
+          </>
+        );
+      break;
+    }
+    case "kept":
+      tone = "ok";
+      icon = <CheckCircle2 className="size-4 shrink-0" />;
+      text = "Kept the spot you picked on the map. A street address will pin the exact building.";
+      break;
+    case "described":
+      tone = "ok";
+      icon = <CheckCircle2 className="size-4 shrink-0" />;
+      text = `Pinned where you clicked${state.text ? `, in ${state.text}` : ""}. Add the street address to pin the exact building.`;
+      break;
+    case "missed":
+      tone = "warn";
+      icon = <AlertTriangle className="size-4 shrink-0" />;
+      text = `Couldn’t find ${place || "that address"}. Check the spelling, or click the map for the exact spot.`;
+      break;
+    case "error":
+      tone = "warn";
+      icon = <AlertTriangle className="size-4 shrink-0" />;
+      text = state.text;
+      break;
+    case "manual":
+      text = "You placed this pin by hand, so typing won’t move it.";
+      break;
+    default:
+      text = manual
+        ? "You placed this pin by hand."
+        : "Type the city and state, and the pin places itself. A street address pins the exact building.";
+  }
+  const showLocate =
+    canLocate &&
+    state.status !== "looking" &&
+    (manual || state.status === "missed" || state.status === "error" || state.status === "kept");
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg px-3 py-2 text-[0.8rem] ring-1 ring-inset",
+        tone === "ok"
+          ? "bg-emerald-50 text-emerald-900 ring-emerald-200"
+          : tone === "warn"
+            ? "bg-amber-50 text-amber-900 ring-amber-200"
+            : "bg-slate-50 text-slate-700 ring-slate-200",
+      )}
+    >
+      <span className="flex min-w-0 flex-1 items-start gap-2">
+        <span className="mt-px">{icon}</span>
+        <span className="min-w-0">{text}</span>
+      </span>
+      {showLocate ? (
+        <button
+          type="button"
+          onClick={onLocate}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-[0.76rem] font-semibold text-brand ring-1 ring-inset ring-slate-200 hover:bg-slate-50"
+        >
+          <Crosshair className="size-3.5" /> Move pin to the address
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 function OfficeEditor({
   item,
+  draft,
   set,
   actions,
   onClose,
@@ -899,6 +1027,7 @@ function OfficeEditor({
   onDelete,
 }: {
   item: SiteOffice | null;
+  draft?: OfficeDraft | undefined;
   set: LocationSet;
   actions: Actions;
   onClose: () => void;
@@ -913,10 +1042,26 @@ function OfficeEditor({
         ...blankOffice(),
         kind: hasHq ? "office" : "headquarters",
         label: hasHq ? "Field office" : "Corporate headquarters",
+        ...(draft
+          ? {
+              pin: draft.pin,
+              lngLat: draft.lngLat,
+              state: draft.state,
+              areaId: areaForState(set.areas, draft.state)?.id ?? "",
+            }
+          : {}),
       },
   );
   const [form, setForm] = useState<SiteOffice>(start);
-  const [touched, setTouched] = useState({ label: !isNew, area: !isNew, pin: !isNew });
+  const [touched, setTouched] = useState({
+    label: !isNew,
+    area: !isNew,
+    /** The pin was placed by hand (clicked, dragged or typed coordinates). */
+    pin: false,
+  });
+  /** Dropped on the map editor: keep that spot unless an exact street address is found. */
+  const [fromMap, setFromMap] = useState(Boolean(draft));
+  const [locate, setLocate] = useState<LocateState>({ status: "idle" });
   const [tried, setTried] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState("");
@@ -938,13 +1083,17 @@ function OfficeEditor({
     if (fields[key as string]) setFields(({ [key as string]: _, ...rest }) => rest);
   };
 
-  const changeState = (code: string) =>
+  const changeState = (code: string) => {
+    const keep = touched.pin || fromMap || !code;
     setForm((current) => ({
       ...current,
       state: code,
       areaId: touched.area ? current.areaId : (areaForState(set.areas, code)?.id ?? ""),
-      pin: touched.pin || !code ? current.pin : stateAnchor(code),
+      pin: keep ? current.pin : stateAnchor(code),
+      lngLat: keep ? (current.lngLat ?? null) : null,
     }));
+    if (fields["state"]) setFields(({ state: _, ...rest }) => rest);
+  };
 
   const changeKind = (kind: SiteOffice["kind"]) =>
     setForm((current) => ({
@@ -958,10 +1107,109 @@ function OfficeEditor({
           : "Field office",
     }));
 
+  /** From the SVG map: the exact spot is the drawing point converted back. */
   const placePin = (point: MapPoint) => {
     setTouched((value) => ({ ...value, pin: true }));
-    set1("pin", point);
+    setFromMap(false);
+    setLocate({ status: "manual" });
+    setForm((current) => ({ ...current, pin: point, lngLat: unprojectPoint(point) }));
   };
+
+  /** From Mapbox or pasted coordinates: exact. */
+  const placeAt = (lngLat: LngLat) => {
+    setTouched((value) => ({ ...value, pin: true }));
+    setFromMap(false);
+    setLocate({ status: "manual" });
+    setForm((current) => ({
+      ...current,
+      lngLat,
+      pin: pointForLngLat(lngLat, current.state),
+    }));
+  };
+
+  // Places the pin from the address as it's typed: the exact building when
+  // there's a street address, otherwise the centre of the city.
+  const query = {
+    street: form.street.trim(),
+    city: form.city.trim(),
+    state: form.state,
+    zip: form.postalCode.trim(),
+  };
+  const queryKey = JSON.stringify(query);
+  const canLocate = Boolean(
+    (query.city && query.state) || (query.street && (query.city || query.zip)) || query.zip,
+  );
+  const lastQuery = useRef(isNew ? "" : queryKey);
+  const lookup = useRef(0);
+
+  const runLocate = async (force: boolean) => {
+    if (!canLocate) {
+      if (force) setLocate({ status: "error", text: "Add the city and state first." });
+      return;
+    }
+    lastQuery.current = queryKey;
+    const id = ++lookup.current;
+    const wanted = query;
+    setLocate({ status: "looking" });
+    try {
+      const hit = await locateOffice({ data: wanted });
+      if (id !== lookup.current) return;
+      if (!hit) return setLocate({ status: "missed" });
+      // A spot dropped on the map beats a city centre; only a street address moves it.
+      if (fromMap && !force && hit.precision !== "address")
+        return setLocate({ status: "kept", match: hit });
+      setForm((current) => ({
+        ...current,
+        lngLat: hit.lngLat,
+        pin: pointForLngLat(hit.lngLat, current.state),
+      }));
+      setTouched((value) => ({ ...value, pin: false }));
+      setFromMap(false);
+      setLocate({ status: "found", match: hit });
+    } catch (cause) {
+      if (id === lookup.current) setLocate({ status: "error", text: problemText(cause) });
+    }
+  };
+
+  useEffect(() => {
+    if (touched.pin || !canLocate || queryKey === lastQuery.current) return;
+    const timer = window.setTimeout(() => void runLocate(false), 650);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryKey, touched.pin, canLocate]);
+
+  // Dropped on the map editor: fill in the city from that spot.
+  useEffect(() => {
+    if (!draft?.lngLat || item) return;
+    let live = true;
+    void describePoint({ data: { lngLat: draft.lngLat } })
+      .then((place) => {
+        if (!live || !place) return;
+        setForm((current) => {
+          const next = {
+            ...current,
+            city: current.city || place.city,
+            state: current.state || place.state,
+          };
+          lastQuery.current = JSON.stringify({
+            street: next.street.trim(),
+            city: next.city.trim(),
+            state: next.state,
+            zip: next.postalCode.trim(),
+          });
+          return next;
+        });
+        setLocate({
+          status: "described",
+          text: [place.city, place.state].filter(Boolean).join(", "),
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const applyCoords = () => {
     const parsed = parseLatLng(coords);
@@ -970,14 +1218,18 @@ function OfficeEditor({
         text: "Paste it as “latitude, longitude”, e.g. 32.7767, -96.7970.",
         error: true,
       });
-    const point = projectLatLng(parsed.lat, parsed.lng);
-    if (!point)
+    if (parsed.lat < 17 || parsed.lat > 72 || parsed.lng < -180 || parsed.lng > -64)
       return setCoordsNote({
-        text: "That’s outside the lower 48 states. Alaska and Hawaii pins sit at the state’s centre; click the map instead.",
+        text: "Those coordinates are outside the United States.",
         error: true,
       });
-    placePin(point);
-    setCoordsNote({ text: "Pin placed from the coordinates.", error: false });
+    placeAt([parsed.lng, parsed.lat]);
+    setCoordsNote({
+      text: projectLatLng(parsed.lat, parsed.lng)
+        ? "Pin placed from the coordinates."
+        : "Placed. On the built-in map, Alaska and Hawaii pins sit at the state’s centre.",
+      error: false,
+    });
   };
 
   const close = () => {
@@ -1242,22 +1494,35 @@ function OfficeEditor({
           title="Map pin"
           required
           done={needs.pin}
-          description={
-            touched.pin
-              ? "Click the map to move it, or use the arrow keys."
-              : "Placed in the middle of the state. Click the map or paste coordinates for the exact spot."
-          }
+          description="Placed for you from the city, state and street address. Click or drag on the map to fine-tune it."
           columns={1}
         >
-          <PickerMap
-            mode="point"
+          <OfficePinPicker
+            office={form}
             areas={set.areas}
-            offices={others}
-            pin={form.pin}
-            pinText={form.city || "New office"}
-            pinSide={form.labelSide}
-            pinIsHq={isHq}
-            onPoint={placePin}
+            zoom={pinZoom(locate)}
+            onPlace={({ lngLat }) => placeAt(lngLat)}
+            fallback={
+              <PickerMap
+                mode="point"
+                areas={set.areas}
+                offices={others}
+                pin={form.pin}
+                pinText={form.city || "New office"}
+                pinSide={form.labelSide}
+                pinIsHq={isHq}
+                onPoint={placePin}
+              />
+            }
+          />
+          <LocateStatus
+            state={locate}
+            city={form.city}
+            stateCode={form.state}
+            street={form.street}
+            manual={touched.pin}
+            canLocate={canLocate}
+            onLocate={() => void runLocate(true)}
           />
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <Field
@@ -1269,9 +1534,9 @@ function OfficeEditor({
               }
               error={coordsNote?.error ? coordsNote.text : undefined}
             >
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
-                  className={cn(inputClass, "font-mono")}
+                  className={cn(inputClass, "min-w-[12rem] flex-1 font-mono")}
                   value={coords}
                   inputMode="decimal"
                   placeholder="32.7767, -96.7970"
@@ -1323,7 +1588,7 @@ function OfficeEditor({
           id="office-contact"
           title="Address & contact"
           optional
-          defaultOpen={Boolean(form.street || form.phone || form.email) || isHq}
+          defaultOpen={Boolean(form.street || form.phone || form.email) || isHq || isNew}
           done={Boolean(form.street || form.phone || form.email)}
           description="Leave blank to show the city only, with the main phone line and inbox."
         >
@@ -1333,8 +1598,8 @@ function OfficeEditor({
             error={errors["street"]}
             hint={
               form.street.trim()
-                ? "Visitors get a Directions button for this address."
-                : "Only add an address you want public. It adds a Directions button."
+                ? "The pin moves to this exact address. Visitors get a Directions button."
+                : "Only add an address you want public. The pin moves to the exact building."
             }
           >
             <input

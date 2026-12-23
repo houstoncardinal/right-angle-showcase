@@ -120,7 +120,8 @@ export function LandingHero({
   title: ReactNode;
   text: ReactNode;
   actions?: ReactNode;
-  image: string;
+  /** Background photo. Leave out for a plain branded band (legal pages). */
+  image?: string | undefined;
   /** Defaults to the photo's description in the image catalog. */
   imageAlt?: string | undefined;
   imagePosition?: string;
@@ -146,19 +147,32 @@ export function LandingHero({
           : "min-h-[480px] py-12 sm:min-h-[540px] sm:py-16 lg:min-h-[580px] 2xl:min-h-[620px]",
       )}
     >
-      <div className="absolute inset-0 -z-20 overflow-hidden">
-        <img
-          src={image}
-          srcSet={srcSetFor(image)}
-          alt={imageAlt || altFor(image)}
-          className="size-full object-cover animate-in fade-in zoom-in-[1.03] duration-1000"
-          style={{ objectPosition: imagePosition }}
-          fetchPriority="high"
-        />
-        <PhotoCredit src={image} className="bottom-2 right-2" />
-      </div>
-      <div className="hero-overlay absolute inset-0 -z-10" aria-hidden="true" />
-      <div className="absolute inset-0 -z-10 bg-navy-deep/45 md:hidden" aria-hidden="true" />
+      {image ? (
+        <>
+          <div className="absolute inset-0 -z-20 overflow-hidden">
+            <img
+              src={image}
+              srcSet={srcSetFor(image)}
+              sizes="100vw"
+              alt={imageAlt || altFor(image)}
+              className="size-full object-cover animate-in fade-in zoom-in-[1.03] duration-1000"
+              style={{ objectPosition: imagePosition }}
+              fetchPriority="high"
+            />
+            <PhotoCredit src={image} className="bottom-2 right-2" />
+          </div>
+          <div className="hero-overlay absolute inset-0 -z-10" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-navy-deep/45 md:hidden" aria-hidden="true" />
+        </>
+      ) : (
+        // No photo: the navy band with a faint drafting grid fading out to the left.
+        <div
+          className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_85%_20%,color-mix(in_oklab,var(--brand)_45%,transparent),transparent_60%)]"
+          aria-hidden="true"
+        >
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:linear-gradient(to_left,black,transparent_75%)]" />
+        </div>
+      )}
       <div
         className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,color-mix(in_oklab,var(--navy-deep)_55%,transparent),transparent_35%)]"
         aria-hidden="true"
@@ -713,6 +727,7 @@ export function PanelStrip({
           <img
             src={background}
             srcSet={srcSetFor(background)}
+            sizes="100vw"
             alt={altFor(background)}
             className="absolute inset-x-0 bottom-0 -z-20 h-full w-full object-cover object-bottom opacity-35 max-lg:hidden"
             loading="lazy"
@@ -894,6 +909,7 @@ function PanelStack({
                 <img
                   src={panel.image}
                   srcSet={srcSetFor(panel.image)}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   alt={panel.imageAlt ?? altFor(panel.image)}
                   loading="lazy"
                   decoding="async"
@@ -1045,6 +1061,7 @@ function StripPanel({
         <img
           src={panel.image}
           srcSet={srcSetFor(panel.image)}
+          sizes="(min-width: 1024px) 50vw, 100vw"
           alt={panel.imageAlt ?? altFor(panel.image)}
           className="market-photo absolute inset-0 size-full object-cover"
           loading="lazy"
@@ -1260,6 +1277,7 @@ export function PartnerBand({
       <img
         src={image}
         srcSet={srcSetFor(image)}
+        sizes="100vw"
         alt={altFor(image)}
         className="absolute inset-0 -z-20 size-full object-cover object-[center_70%]"
         loading="lazy"

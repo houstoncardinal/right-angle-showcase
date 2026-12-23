@@ -37,13 +37,14 @@ import {
   REVIEW_GROUPS,
   feedbackRef,
   groupFor,
+  isPending,
 } from "@/data/site-review";
 import { saveReviewInventory } from "@/lib/review-api";
 import { cn } from "@/lib/utils";
 import { listPages, scanChrome, scanPage, type PageScan } from "./review-extract";
 import { progressOf, type Progress } from "./review-model";
 import { ReviewFeedback } from "./ReviewFeedback";
-import { ReviewPage, type PageTab } from "./ReviewPage";
+import { ReviewPage } from "./ReviewPage";
 import {
   ComposerProvider,
   LiveThumb,
@@ -64,7 +65,6 @@ export type ReviewSearch = {
   mode?: ReviewMode | undefined;
   page?: string | undefined;
   view?: ReviewView | undefined;
-  tab?: PageTab | undefined;
 };
 type PageFilter = "all" | "todo" | "changes" | "approved";
 
@@ -111,6 +111,15 @@ function Shell({
   const [found, setFound] = useState<string | undefined>();
   const [filter, setFilter] = useState<PageFilter>("all");
   const [menuOpen, setMenuOpen] = useState(false);
+  // Focus: hide the page list so the live preview gets the full width (remembered).
+  const [focus, setFocusState] = useState(false);
+  useEffect(() => {
+    setFocusState(window.localStorage.getItem("ras-review-focus") === "1");
+  }, []);
+  const setFocus = useCallback((value: boolean) => {
+    setFocusState(value);
+    window.localStorage.setItem("ras-review-focus", value ? "1" : "0");
+  }, []);
 
   // Find every page, then read them a few at a time (the open page first).
   useEffect(() => {
@@ -187,10 +196,10 @@ function Shell({
     [navigate],
   );
   const openPage = useCallback(
-    (path: string, tab?: PageTab) => {
+    (path: string) => {
       setFound(undefined);
       setQuery("");
-      go({ mode: "pages", page: path, tab: tab ?? "review" });
+      go({ mode: "pages", page: path });
     },
     [go],
   );
@@ -217,7 +226,7 @@ function Shell({
     return null;
   };
   const openEdits = (path: string) =>
-    feedback.filter((item) => item.path === path && item.status === "open").length;
+    feedback.filter((item) => item.path === path && isPending(item)).length;
 
   const results = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -405,7 +414,7 @@ function Shell({
         titleOf={title}
         onOpen={(path) => {
           const term = query.trim();
-          openPage(path, "text");
+          openPage(path);
           setFound(term);
         }}
       />
@@ -417,12 +426,19 @@ function Shell({
         scan={scans[search.page]}
         title={title(search.page)}
         path={search.page}
-        tab={search.tab ?? "review"}
-        onTab={(tab) => navigate({ ...search, tab })}
-        onOpenPage={(path) => openPage(path, search.tab)}
+        onOpenPage={openPage}
         prev={index > 0 ? pages[index - 1]! : null}
         next={index >= 0 && index < pages.length - 1 ? pages[index + 1]! : null}
         nextToReview={nextToReview(index)}
+        nextTitle={(() => {
+          const target =
+            nextToReview(index) ?? (index < pages.length - 1 ? pages[index + 1] : undefined);
+          return target ? title(target) : undefined;
+        })()}
+        position={{ index: index + 1, total: pages.length }}
+        approved={progress.pages.approved}
+        focus={focus}
+        onFocus={setFocus}
         query={found}
       />
     );
@@ -560,7 +576,7 @@ function Shell({
       </header>
 
       <div className="flex">
-        {mode === "pages" ? (
+        {mode === "pages" && !(focus && search.page) ? (
           <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-72 shrink-0 overflow-y-auto border-r border-slate-200/80 bg-white px-3 py-4 lg:block">
             {pageList}
           </aside>
@@ -596,7 +612,13 @@ function Shell({
           </div>
         ) : null}
 
-        <main id="main" className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+        <main
+          id="main"
+          className={cn(
+            "min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7",
+            search.page && "py-4 lg:py-5",
+          )}
+        >
           <div className={cn(mode !== "pages" && "mx-auto max-w-4xl")}>{content}</div>
         </main>
       </div>
@@ -944,7 +966,8 @@ function Overview({
               Open any page to see it live. Box anything you’d change, remove or add to, then
               approve the page. You can also do it right on the website: press the small{" "}
               <PenLine className="inline size-3.5 align-[-2px] text-brand" /> “Suggest edits” tab on
-              the right edge of the screen. Everything reaches the RAS team instantly.
+              the right edge of the screen. Everything reaches Cardinal Consulting, your web
+              developer, instantly.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {nextUp ? (
@@ -1079,7 +1102,7 @@ function Overview({
                 const mark = decisions.pages[path];
                 const status = mark?.status;
                 const open = feedback.filter(
-                  (item) => item.path === path && item.status === "open",
+                  (item) => item.path === path && isPending(item),
                 ).length;
                 return (
                   <button

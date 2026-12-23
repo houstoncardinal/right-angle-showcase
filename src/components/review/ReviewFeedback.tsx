@@ -2,6 +2,7 @@
 import { MessageSquarePlus } from "lucide-react";
 import { useState } from "react";
 
+import { isPending } from "@/data/site-review";
 import { cn } from "@/lib/utils";
 import { FeedbackCard } from "./ReviewPage";
 import { useComposer } from "./ReviewParts";
@@ -19,8 +20,8 @@ export function ReviewFeedback({
   const { feedback, reviewer, withdraw } = useReview();
   const compose = useComposer();
   const [filter, setFilter] = useState<Filter>("open");
-  const open = feedback.filter((item) => item.status === "open");
-  const resolved = feedback.filter((item) => item.status !== "open");
+  const open = feedback.filter((item) => isPending(item));
+  const resolved = feedback.filter((item) => !isPending(item));
   const mine = feedback.filter((item) => item.by === reviewer);
   const shown =
     filter === "open"
@@ -40,8 +41,8 @@ export function ReviewFeedback({
               Edits
             </h1>
             <p className="mt-1.5 text-[0.95rem] leading-relaxed text-slate-600">
-              Everything you’ve marked or noted. It goes straight to the RAS team, and their replies
-              appear here as each edit is made.
+              Everything you’ve marked or noted. It goes straight to Cardinal Consulting, your web
+              developer, and their replies appear here as each edit is made.
             </p>
           </div>
           <button

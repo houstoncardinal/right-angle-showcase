@@ -480,18 +480,18 @@ export const divisions: Division[] = [
     lines: ["When ordinary", "construction isn’t enough."],
     statement: ["Complex sites.", "Live operations.", "Precision", "execution."],
     metaTitle: "Specialty Division: Civil, Welding & Design-Build | RAS",
-    heading: "Civil infrastructure, design-build & certified welding",
+    heading: "Civil infrastructure, design-build & welding",
     metaDescription:
-      "Civil and utility infrastructure, design-build, live-venue construction, and certified welding and fabrication for work ordinary contractors can’t deliver.",
+      "Civil and utility infrastructure, design-build, live-venue construction, and welding and fabrication for work ordinary contractors can’t deliver.",
     heroText:
-      "Civil and utility infrastructure, design-build projects, live-venue work, and certified welding and fabrication—for projects that demand more than an ordinary contractor.",
+      "Civil and utility infrastructure, design-build projects, live-venue work, and welding and fabrication—for projects that demand more than an ordinary contractor.",
     overview:
-      "Civil and utility infrastructure, design-build and special projects, live-venue construction, and certified welding and fabrication.",
+      "Civil and utility infrastructure, design-build and special projects, live-venue construction, and welding and fabrication.",
     intro: {
       title: "Built for the projects others pass on.",
       paragraphs: [
         "Some work happens where timelines are compressed, information is incomplete, and the operation can’t stop. For more than 13 years RAS has delivered infrastructure management, water systems, and special projects at a major theme park resort, where every task is planned around millions of guests.",
-        "We bring the same discipline to civil and utility infrastructure, design-build facility improvements for aerospace clients, and certified welding and fabrication. Certified (AWS, ASME, API) welding, AWS CWI inspection, and in-house and mobile fabrication let us solve problems in place.",
+        "We bring the same discipline to civil and utility infrastructure, design-build facility improvements for aerospace clients, and welding and fabrication. Structural, pipe and duct welding with in-house and mobile fabrication let us solve problems in place.",
         "Every specialty project is assessed from a mission perspective: operational impact, stakeholders, safety, schedule, regulatory obligations, and long-term consequences—before the first shovel goes in the ground.",
       ],
     },
@@ -550,14 +550,13 @@ export const divisions: Division[] = [
       },
       {
         id: "welding-fabrication",
-        title: "Certified Welding & Fabrication",
-        lines: ["AWS · ASME · API", "certified welding."],
+        title: "Welding & Fabrication",
+        lines: ["Welding and fabrication,", "in-house or on site."],
         paragraphs: [
-          "Custom fabrication, structural, pipe, and duct welding, and structural erection—certified (AWS, ASME, API) and non-certified, with AWS CWI inspectors, in-house and mobile capability, and underwater welding and repairs.",
+          "Custom fabrication, structural, pipe, and duct welding, and structural erection, with in-house and mobile capability and underwater welding and repairs.",
         ],
         items: [
-          "AWS, ASME & API certified welding",
-          "AWS CWI inspection",
+          "Structural, pipe & duct welding",
           "Custom & structural fabrication",
           "Structural steel & metal building erection",
           "Underwater welding & repairs",
@@ -576,7 +575,7 @@ export const divisions: Division[] = [
     stats: [
       { value: "13+", label: "Years", caption: "Of live-venue support", icon: CalendarDays },
       { value: "24/7/365", label: "", caption: "Live-venue emergency response", icon: Clock3 },
-      { value: "AWS · ASME", label: "· API", caption: "Certified welding", icon: Flame },
+      { value: "In-house", label: "& mobile", caption: "Welding & fabrication", icon: Flame },
       {
         value: "Design-Build",
         label: "",
@@ -588,12 +587,12 @@ export const divisions: Division[] = [
       {
         question: "What makes Specialty different from general construction?",
         answer:
-          "Specialty projects happen in live, high-consequence environments—theme parks, aerospace facilities, utility systems—where operations continue during the work. RAS plans these projects around operational impacts, stakeholders, safety, and schedule, and self-performs civil, design-build, and certified welding scopes.",
+          "Specialty projects happen in live, high-consequence environments—theme parks, aerospace facilities, utility systems—where operations continue during the work. RAS plans these projects around operational impacts, stakeholders, safety, and schedule, and self-performs civil, design-build, and welding and fabrication scopes.",
       },
       {
-        question: "Does RAS provide certified welding?",
+        question: "Does RAS provide welding and fabrication?",
         answer:
-          "Yes. RAS provides certified (AWS, ASME, API) and non-certified welding, AWS CWI inspection, custom and structural fabrication, and underwater welding and repairs, with in-house and mobile capability.",
+          "Yes. RAS provides structural, pipe and duct welding, custom and structural fabrication, structural steel erection, and underwater welding and repairs, with in-house and mobile capability. Ask us for the welder qualifications that apply to your project.",
       },
       {
         question: "What civil and utility work does RAS perform?",
@@ -618,7 +617,7 @@ export const divisions: Division[] = [
     highlights: [
       "Civil & utility infrastructure",
       "Design-build & live venues",
-      "Certified welding & fabrication",
+      "Welding & fabrication",
     ],
   },
 
@@ -757,9 +756,9 @@ export const divisions: Division[] = [
       label: "Schedule a Planning Session",
     },
     images: {
-      hero: field("crew-trio-golden-hour"),
+      hero: field("site-plan-review"),
       feature: field("golden-hour-walkthrough"),
-      card: field("site-plan-review"),
+      card: field("crew-trio-golden-hour"),
     },
     icon: {
       light: "/images/pillars/strategic-light.svg",
@@ -793,7 +792,7 @@ export const divisions: Division[] = [
       title: "The right people make everything possible.",
       paragraphs: [
         "RAS is structured to rapidly assess complex challenges, mobilize resources, and execute in active operational environments. When a client needs labor, equipment, and expertise on site—across the country or outside the continental United States—we deploy a team that arrives ready to work.",
-        "Our people are uniformed, trained, and credentialed: skilled facility technicians, certified welders and inspectors, and confined space specialists. Training and credentials include {{training}}. That’s how we’ve supported our longest-standing client for more than 13 years and run nationwide multi-site programs.",
+        "Our people are uniformed, trained, and credentialed: skilled facility technicians, welders and fabricators, and confined space specialists. Training and credentials include {{training}}. That’s how we’ve supported our longest-standing client for more than 13 years and run nationwide multi-site programs.",
         "Remote, contingency, and expeditionary requirements are part of our capability, too—with a single point of accountability from mobilization to demobilization.",
       ],
     },
@@ -841,7 +840,7 @@ export const divisions: Division[] = [
         ],
         items: [
           "Skilled facility technicians",
-          "Certified welders & CWI inspectors",
+          "Welders & fabricators",
           "Confined space entry supervisors",
           "{{cred:twic}} credential holders",
           "{{cred:osha-10-30}} & {{cred:hazwoper-40}} trained",
@@ -892,7 +891,7 @@ export const divisions: Division[] = [
       {
         question: "What kinds of personnel does RAS deploy?",
         answer:
-          "RAS deploys skilled facility technicians, certified welders and CWI inspectors, confined space entry supervisors and rescue teams, and on-call facility staff. Training and credentials include {{training}}.",
+          "RAS deploys skilled facility technicians, welders and fabricators, confined space entry supervisors and rescue teams, and on-call facility staff. Training and credentials include {{training}}.",
       },
     ],
     cta: {

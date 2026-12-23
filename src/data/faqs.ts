@@ -5,6 +5,8 @@
 import type { Market } from "./markets";
 import { companyInfo, coreCapabilities, specialEquipment } from "./company";
 import { EMERGENCY_PHONE, OFFICE_PHONE, divisions, type Division } from "./site";
+import { serviceLineContent } from "./service-line-content";
+import type { ServiceLine } from "./service-lines";
 
 /**
  * An answer may use {{tokens}} for credential details (UEI, licenses, NAICS…)
@@ -96,7 +98,7 @@ export const whyFaqs: Faq[] = [
   {
     question: "How is RAS different from a general contractor?",
     answer:
-      "A general contractor mostly manages subcontractors. RAS self-performs across trades—facility maintenance, construction and renovation, civil and utility work, certified welding and fabrication, water systems and safety services—and coordinates them as one team. One partner owns scope, schedule, safety and quality, so nothing falls between contracts.",
+      "A general contractor mostly manages subcontractors. RAS self-performs across trades—facility maintenance, construction and renovation, civil and utility work, welding and fabrication, water systems and safety services—and coordinates them as one team. One partner owns scope, schedule, safety and quality, so nothing falls between contracts.",
   },
   {
     question: "Is RAS a certified minority-owned business?",
@@ -182,3 +184,33 @@ export const contactFaqs: Faq[] = [
   },
   bondingFaq,
 ];
+
+/**
+ * Service-line pages (/divisions/…/…): built only from the service line's own
+ * copy and its division's, plus the site-wide coverage, emergency and
+ * getting-started answers.
+ */
+export function serviceLineFaqs(line: ServiceLine): Faq[] {
+  const { capability, division } = line;
+  const name = lowerTitle(capability.title);
+  const included = capability.items.filter((item) => !item.includes("{{")).map(inline);
+  const siblings = division.capabilities
+    .filter((item) => item.id !== capability.id)
+    .map((item) => lowerTitle(item.title));
+  return [
+    ...(serviceLineContent(division.slug, capability.id)?.faqs ?? []),
+    {
+      question: `What does RAS’s ${name} service include?`,
+      answer: `${capability.paragraphs[0] ?? ""}${
+        included.length ? ` The scope includes ${listSentence(included)}.` : ""
+      }`.trim(),
+    },
+    {
+      question: `Which RAS division delivers ${name}?`,
+      answer: `${capability.title} is part of the RAS ${division.title} division (“${division.tagline}”), alongside ${listSentence(siblings)}. ${division.overview}`,
+    },
+    coverageFaq,
+    emergencyFaq,
+    startFaq,
+  ];
+}

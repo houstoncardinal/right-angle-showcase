@@ -28,9 +28,8 @@ export function DivisionsPage() {
         }
         subtitle="Safety, facility services, specialty construction, planning, workforce & water"
         text="Self-performed services, broad technical expertise, and disciplined execution—organized into six divisions that work as one team for commercial, industrial, and government organizations."
-        image="/images/ras/safety-environmental-team.jpg"
-        imageAlt="RAS team members in safety vests and protective equipment on an active site"
-        imagePosition="center 30%"
+        image="/images/field/crate-rigging-team.jpg"
+        imagePosition="65% 30%"
         actions={
           <>
             <ButtonLink href="#division-detail">Explore divisions</ButtonLink>
@@ -94,6 +93,7 @@ export function DivisionsPage() {
                     <img
                       src={division.images.hero}
                       srcSet={srcSetFor(division.images.hero)}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       alt={altFor(division.images.hero, `${division.title} division work by RAS`)}
                       loading="lazy"
                       className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"

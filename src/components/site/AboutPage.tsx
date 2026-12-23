@@ -101,6 +101,7 @@ export function AboutPage() {
             <img
               src="/images/field/golden-hour-walkthrough.jpg"
               srcSet={srcSetFor("/images/field/golden-hour-walkthrough.jpg")}
+              sizes="(min-width: 1024px) 45vw, 100vw"
               alt="Two RAS crew members in safety vests walking through staged equipment at golden hour"
               loading="lazy"
               className="aspect-[4/3] w-full rounded-sm object-cover shadow-card"
@@ -158,6 +159,7 @@ export function AboutPage() {
                 <img
                   src={photo.src}
                   srcSet={srcSetFor(photo.src)}
+                  sizes="(min-width: 1024px) 25vw, 50vw"
                   alt={photo.alt}
                   loading="lazy"
                   className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
@@ -231,6 +233,7 @@ export function AboutPage() {
               <img
                 src={about.images.leadership}
                 srcSet={srcSetFor(about.images.leadership)}
+                sizes="(min-width: 1024px) 40vw, 100vw"
                 alt={altFor(about.images.leadership)}
                 loading="lazy"
                 className="aspect-[6/5] w-full object-cover opacity-90"

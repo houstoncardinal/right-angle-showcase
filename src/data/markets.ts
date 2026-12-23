@@ -68,7 +68,7 @@ export const markets: Market[] = [
       "Industrial services, facility maintenance, MRO, construction and multi-site programs for commercial and industrial facilities—trusted by Fortune 50 clients.",
     intro: [
       "Downtime isn’t an option for manufacturing plants, distribution centers, aerospace facilities, and live venues. RAS keeps commercial and industrial facilities safe, compliant, and productive—with facility maintenance, MRO, industrial services and construction delivered inside active operations where the line keeps running while the work gets done.",
-      "Our record speaks for itself: nationwide facility operations, maintenance, and construction programs for a global food and beverage manufacturer; more than 13 years of continuous support at a major theme park resort; design-build improvements for an aerospace manufacturer; and a multi-site EV charging program across manufacturing plants.",
+      "Our record speaks for itself: nationwide facility operations, maintenance, and construction programs for a global food and beverage manufacturer; more than 13 years of support at a major theme park resort; design-build improvements for an aerospace manufacturer; and a multi-site EV charging program across manufacturing plants.",
     ],
     highlights: ["Fortune 50 clients.", "Multi-site programs.", "Active facilities."],
     sectors: [

@@ -45,16 +45,20 @@ export const NETLIFY_FORMS = {
     "message",
     "dashboard",
   ],
-  /** Support tickets raised from /admin › Support. */
-  "support-ticket": [
-    "ticket",
-    "subject",
-    "category",
-    "priority",
+  /**
+   * Edits and questions from the pre-launch website review (/site-review and
+   * review mode on the live site), emailed to the web developer. The full
+   * record, screenshot included, is in /admin › Launch readiness.
+   */
+  "site-review-edit": [
+    "reference",
+    "type",
     "page",
-    "name",
-    "email",
-    "description",
+    "where",
+    "marked",
+    "note",
+    "by",
+    "screenshot",
     "dashboard",
   ],
 } as const;

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { AutoLink } from "./AutoLink";
 import { BadgeCheck, House, Clock3, MapPinned, ShieldCheck, Siren } from "lucide-react";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Phone, Star } from "@/components/site/icons";
+import { ArrowRight, ArrowUpRight, Check, Phone, Star } from "@/components/site/icons";
 import {
   useEffect,
   useRef,
@@ -256,6 +257,7 @@ export function PageHero({
       <img
         src={image}
         srcSet={srcSetFor(image)}
+        sizes="100vw"
         alt={imageAlt || altFor(image)}
         className="absolute inset-0 -z-20 size-full object-cover animate-in fade-in zoom-in-[1.03] duration-1000"
         style={{ objectPosition: imagePosition }}
@@ -528,8 +530,8 @@ function BadgeLogo({ badge }: { badge: PublicCredential }) {
  */
 export function TrustBadges({
   layout = "band",
-  eyebrow = "Safety credentials & memberships",
-  text = "The safety credentials and memberships procurement and safety teams look for.",
+  eyebrow = "Safety & compliance",
+  text = "Industry-recognized safety credentials and memberships that support the RAS safety program.",
   className,
 }: {
   layout?: "band" | "inline" | "card";
@@ -652,6 +654,7 @@ export function ServicePartnerCta({
       <img
         src={image}
         srcSet={srcSetFor(image)}
+        sizes="100vw"
         alt={altFor(image)}
         className="absolute inset-0 -z-20 size-full object-cover object-[center_40%] opacity-55"
         loading="lazy"
@@ -760,26 +763,10 @@ export function EmergencyBanner() {
   );
 }
 
-/* ------------------------------------------------------------ Read more -- */
+/* ----------------------------------------------------------- Paragraphs -- */
 
-/**
- * Body copy that stays short on phones: the first `visible` paragraphs show,
- * the rest open with "Read more". Tablets and desktops always show everything.
- */
-export function Paragraphs({
-  items,
-  visible = 1,
-  className,
-  collapse = "mobile",
-}: {
-  items: readonly string[];
-  visible?: number;
-  className?: string;
-  /** "mobile" (default): extra paragraphs fold away on phones only. "all": on every screen. */
-  collapse?: "mobile" | "all";
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const extra = items.length - visible;
+/** Body copy paragraphs, always shown in full (no "Read more" folding). */
+export function Paragraphs({ items, className }: { items: readonly string[]; className?: string }) {
   return (
     <div
       className={cn(
@@ -787,28 +774,11 @@ export function Paragraphs({
         className,
       )}
     >
-      {items.map((paragraph, index) => (
-        <p
-          key={paragraph}
-          className={cn(
-            index >= visible && !expanded && (collapse === "all" ? "hidden" : "hidden md:block"),
-          )}
-        >
+      {items.map((paragraph) => (
+        <p key={paragraph}>
           <ContactText text={paragraph} />
         </p>
       ))}
-      {extra > 0 && !expanded ? (
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          className={cn(
-            "inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-brand",
-            collapse === "mobile" && "md:hidden",
-          )}
-        >
-          Read more <ChevronDown className="size-4" aria-hidden="true" />
-        </button>
-      ) : null}
     </div>
   );
 }
@@ -909,7 +879,7 @@ const CONTACT_PATTERN = /(\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b|[\w.+-]+@[\w-]+
  */
 export function ContactText({ text, linkClassName }: { text: string; linkClassName?: string }) {
   const parts = text.split(CONTACT_PATTERN);
-  if (parts.length === 1) return <>{text}</>;
+  if (parts.length === 1) return <AutoLink text={text} />;
   const linkClass = cn(
     "font-semibold text-brand underline-offset-2 hover:underline",
     linkClassName,
@@ -917,7 +887,7 @@ export function ContactText({ text, linkClassName }: { text: string; linkClassNa
   return (
     <>
       {parts.map((part, index) => {
-        if (index % 2 === 0) return part;
+        if (index % 2 === 0) return part ? <AutoLink key={index} text={part} /> : null;
         if (part.includes("@"))
           return (
             <a key={index} href={`mailto:${part.toLowerCase()}`} className={linkClass}>
@@ -994,4 +964,75 @@ export function useInView(ref: RefObject<Element | null>, rootMargin = "0px 0px 
     return () => observer.disconnect();
   }, [ref, inView, rootMargin]);
   return inView;
+}
+
+/**
+ * An endless, edge-to-edge row of partner logos on white. The list is drawn
+ * twice and slid left by exactly one copy, so the loop has no seam. It pauses
+ * on hover or keyboard focus, and stands still (as a centred, wrapping row)
+ * for visitors who prefer reduced motion.
+ */
+export function LogoMarquee({
+  logos,
+  label,
+  seconds = 36,
+  className,
+}: {
+  logos: { name: string; image: string; href?: string }[];
+  label: string;
+  /** Time for one full pass; longer is calmer. */
+  seconds?: number;
+  className?: string;
+}) {
+  // Short lists repeat so one copy is wider than the widest screen.
+  const items = logos.length < 10 ? [...logos, ...logos] : logos;
+  const row = (copy: number) => (
+    <ul
+      className="logo-marquee-row flex shrink-0 items-center gap-14 pr-14 sm:gap-20 sm:pr-20"
+      aria-hidden={copy > 0 ? true : undefined}
+    >
+      {items.map((logo, index) => {
+        const hidden = copy > 0 || index >= logos.length;
+        const image = (
+          <img
+            src={logo.image}
+            alt={hidden ? "" : logo.name}
+            loading="lazy"
+            decoding="async"
+            className="h-9 w-auto max-w-[10rem] object-contain sm:h-11 sm:max-w-[12rem]"
+          />
+        );
+        return (
+          <li key={`${logo.name}-${index}`} className="shrink-0" aria-hidden={hidden || undefined}>
+            {logo.href ? (
+              <a
+                href={logo.href}
+                target="_blank"
+                rel="noreferrer"
+                tabIndex={hidden ? -1 : undefined}
+                className="block rounded-sm opacity-90 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4"
+              >
+                {image}
+              </a>
+            ) : (
+              image
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      className={cn("logo-marquee relative overflow-hidden bg-white", className)}
+      style={{ ["--marquee-duration" as string]: `${seconds}s` }}
+    >
+      <div className="logo-marquee-track flex w-max">
+        {row(0)}
+        {row(1)}
+      </div>
+    </div>
+  );
 }

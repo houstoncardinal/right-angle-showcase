@@ -397,6 +397,7 @@ export function ContactPage() {
         <img
           src={contact.images.hero}
           srcSet={srcSetFor(contact.images.hero)}
+          sizes="(min-width: 1024px) 60vw, 100vw"
           alt={altFor(contact.images.hero)}
           fetchPriority="high"
           className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-30 lg:w-[60%] lg:opacity-55"
@@ -1032,6 +1033,7 @@ export function ContactPage() {
             <img
               src={contact.images.careers}
               srcSet={srcSetFor(contact.images.careers)}
+              sizes="100vw"
               alt="RAS crew members in RAS safety vests reviewing equipment on site at sunrise"
               loading="lazy"
               className="absolute inset-0 -z-20 size-full object-cover object-[70%_center]"

@@ -450,14 +450,14 @@ function Composer({ request, onClose }: { request: ComposerRequest; onClose: () 
               onChange={(event) => setName(event.target.value)}
               maxLength={80}
               autoComplete="name"
-              placeholder="So the RAS team knows who to follow up with"
+              placeholder="So Cardinal Consulting knows who to follow up with"
               className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-[0.95rem] outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
             />
           </label>
         ) : null}
         <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-slate-500">
-            Sent to the RAS team’s launch review. ⌘/Ctrl + Enter to save.
+            Sent to Cardinal Consulting, your web developer. ⌘/Ctrl + Enter to save.
           </p>
           <div className="flex gap-2">
             <button
@@ -516,8 +516,8 @@ export function NamePrompt() {
           Who’s reviewing?
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Your name is saved with each approval and comment so the RAS team knows who to follow up
-          with.
+          Your name is saved with each approval and comment so Cardinal Consulting knows who to
+          follow up with.
         </p>
         <input
           ref={field}

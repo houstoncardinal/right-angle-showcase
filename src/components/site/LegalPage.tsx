@@ -40,7 +40,9 @@ export function LegalPage({ type }: { type: "privacy" | "terms" | "accessibility
         text={
           type === "accessibility"
             ? "This website is built so everyone can use it—and you can tailor it to how you see, read and move."
-            : "How Right Angle Solutions handles your information and the terms that govern use of this website."
+            : type === "terms"
+              ? "The terms that govern your use of the Right Angle Solutions website and its content."
+              : "How Right Angle Solutions collects, uses and protects the information you share through this website."
         }
         actions={
           type === "accessibility" ? (
@@ -53,7 +55,7 @@ export function LegalPage({ type }: { type: "privacy" | "terms" | "accessibility
             </button>
           ) : undefined
         }
-        image="/images/field/crew-huddle.jpg"
+        compact
       />
 
       <section className="bg-background">

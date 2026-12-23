@@ -179,6 +179,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
               <img
                 src={current.image}
                 srcSet={srcSetFor(current.image)}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt={`${current.title} by Right Angle Solutions`}
                 className="absolute inset-0 size-full object-cover"
               />
@@ -236,6 +237,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
                       <img
                         src={line.image}
                         srcSet={srcSetFor(line.image)}
+                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         alt={`${line.title} by Right Angle Solutions`}
                         loading="lazy"
                         className="mb-5 aspect-[16/9] w-full rounded-sm object-cover"
@@ -300,6 +302,7 @@ export function ResponseBand({
       <img
         src="/images/ras/environment-crew.jpg"
         srcSet={srcSetFor("/images/ras/environment-crew.jpg")}
+        sizes="100vw"
         alt={altFor("/images/ras/environment-crew.jpg")}
         loading="lazy"
         className="absolute inset-0 -z-20 size-full object-cover opacity-30"
@@ -584,6 +587,7 @@ export function SwitcherRail({
                   <img
                     src={item.image}
                     srcSet={srcSetFor(item.image)}
+                    sizes="40px"
                     alt=""
                     className={cn(
                       "size-10 shrink-0 rounded-sm object-cover transition-opacity",

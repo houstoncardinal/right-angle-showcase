@@ -50,17 +50,72 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${ch
 
 /* ------------------------------------------------------------- Config -- */
 
-export function supabaseConfig() {
-  const rawUrl = process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"] || "";
-  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"] || process.env["SUPABASE_SECRET_KEY"] || "";
-  let url = "";
-  try {
-    // Accept the project URL with or without a path (e.g. ".../rest/v1/").
-    url = rawUrl ? new URL(rawUrl).origin : "";
-  } catch {
-    url = "";
+/**
+ * Reads the Supabase settings under any of the names hosts use: our own
+ * (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY), Lovable's (VITE_SUPABASE_*) and
+ * Netlify's Supabase extension (SUPABASE_DATABASE_URL, SUPABASE_ANON_KEY).
+ */
+/**
+ * Public values baked in at build time, written out statically so Vite inlines
+ * them (a dynamic import.meta.env[name] lookup isn't). They keep public pages
+ * reading from Supabase even when the host only exposes variables to builds.
+ * Only browser-safe VITE_ values: the secret key is never inlined.
+ */
+const BUILT: Record<string, string | undefined> = {
+  VITE_SUPABASE_URL: import.meta.env?.VITE_SUPABASE_URL,
+  VITE_SUPABASE_PROJECT_ID: import.meta.env?.VITE_SUPABASE_PROJECT_ID,
+  VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY as
+    string | undefined,
+};
+
+const firstEnv = (...names: string[]) => {
+  const vite = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
+  for (const name of names) {
+    const value = (process.env[name] || vite[name] || BUILT[name] || "").trim();
+    if (value) return { name, value };
   }
-  return { url, key, configured: Boolean(url), ready: Boolean(url && key) };
+  return { name: "", value: "" };
+};
+
+const httpsOrigin = (raw: string) => {
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : "";
+  } catch {
+    return "";
+  }
+};
+
+export function supabaseEnv() {
+  const urlVar = firstEnv(
+    "SUPABASE_URL",
+    "VITE_SUPABASE_URL",
+    "SUPABASE_DATABASE_URL",
+    "VITE_SUPABASE_DATABASE_URL",
+    "NEXT_PUBLIC_SUPABASE_URL",
+  );
+  const projectId = firstEnv("VITE_SUPABASE_PROJECT_ID", "SUPABASE_PROJECT_ID").value;
+  const url = httpsOrigin(urlVar.value) || (projectId ? `https://${projectId}.supabase.co` : "");
+  const secret = firstEnv("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY");
+  const publishable = firstEnv(
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_ANON_KEY",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  );
+  return {
+    url,
+    secretKey: secret.value,
+    publishableKey: publishable.value,
+    /** Which variable names were found (never the values), for the admin status panel. */
+    found: [urlVar.name, secret.name, publishable.name].filter(Boolean),
+  };
+}
+
+export function supabaseConfig() {
+  const { url, secretKey } = supabaseEnv();
+  return { url, key: secretKey, configured: Boolean(url), ready: Boolean(url && secretKey) };
 }
 
 let clientPromise: Promise<SupabaseClient> | undefined;

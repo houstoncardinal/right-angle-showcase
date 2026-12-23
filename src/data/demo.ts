@@ -13,7 +13,6 @@ import {
   type SubmissionContext,
   type Submission,
   type SubmissionStatus,
-  type Ticket,
 } from "./admin";
 
 export const isDemoId = (id: string) => id.startsWith("demo-");
@@ -100,7 +99,7 @@ const REQUESTS: DemoRequest[] = [
     "Chen",
     "Summit Aerostructures",
     "Specialty",
-    "Design-build tenant improvement for a 12,000 sq ft composites shop, including a structural steel mezzanine and certified welding.",
+    "Design-build tenant improvement for a 12,000 sq ft composites shop, including a structural steel mezzanine and structural welding.",
     74,
     "in_progress",
     true,
@@ -266,124 +265,6 @@ export function demoSubmissions(now = Date.now()): Submission[] {
       };
     },
   );
-}
-
-export function demoTickets(now = Date.now()): Ticket[] {
-  const client = { name: "RAS Operations", email: "info@rightanglesolutionsinc.com" };
-  const team = "Web Team";
-  const base = { ...client, replies: [] as Ticket["replies"] };
-  return [
-    {
-      ...base,
-      id: "demo-t05",
-      number: 1005,
-      subject: "Contact form messages should also email dispatch",
-      category: "Forms & email",
-      priority: "high",
-      status: "open",
-      page: "/contact",
-      description:
-        "Please have new website requests copy our dispatch inbox so the on-call supervisor sees them after hours.",
-      createdAt: ago(now, 3),
-      updatedAt: ago(now, 3),
-    },
-    {
-      ...base,
-      id: "demo-t04",
-      number: 1004,
-      subject: "Replace the hero photo on the Safety division page",
-      category: "Photos & media",
-      priority: "normal",
-      status: "in_progress",
-      page: "/divisions/safety",
-      description:
-        "We have a new photo of our confined space rescue team from the Camp Pendleton job. Please use it as the Safety page hero.",
-      createdAt: ago(now, 30),
-      updatedAt: ago(now, 6),
-      replies: [
-        {
-          id: "demo-r1",
-          at: ago(now, 26),
-          author: team,
-          side: "support",
-          text: "Great shot — we’ll swap it in. Could you send the full-resolution original (at least 2400px wide)?",
-        },
-        {
-          id: "demo-r2",
-          at: ago(now, 6),
-          author: client.name,
-          side: "requester",
-          text: "Uploaded to the shared folder as safety-hero-2026.jpg.",
-        },
-      ],
-    },
-    {
-      ...base,
-      id: "demo-t03",
-      number: 1003,
-      subject: "Add a new project to past performance",
-      category: "New page or feature",
-      priority: "low",
-      status: "open",
-      page: "/capabilities",
-      description:
-        "We completed a stormwater culvert rehabilitation for a municipal client. We’d like it added to past performance once we have photos and the client’s approval.",
-      createdAt: ago(now, 75),
-      updatedAt: ago(now, 75),
-    },
-    {
-      ...base,
-      id: "demo-t02",
-      number: 1002,
-      subject: "Capability statement link not opening on iPhone",
-      category: "Bug or broken page",
-      priority: "high",
-      status: "resolved",
-      page: "/capabilities",
-      description:
-        "A contracting officer said the capability statement wouldn’t open from her iPhone.",
-      createdAt: ago(now, 170),
-      updatedAt: ago(now, 150),
-      replies: [
-        {
-          id: "demo-r3",
-          at: ago(now, 160),
-          author: team,
-          side: "support",
-          text: "Found it — Safari was blocking the download. The PDF now opens in a new tab on all devices.",
-        },
-        {
-          id: "demo-r4",
-          at: ago(now, 150),
-          author: client.name,
-          side: "requester",
-          text: "Confirmed working. Thank you!",
-        },
-      ],
-    },
-    {
-      ...base,
-      id: "demo-t01",
-      number: 1001,
-      subject: "Add holiday office hours",
-      category: "Content update",
-      priority: "normal",
-      status: "resolved",
-      page: "/contact",
-      description: "Office closed Dec 24–25 and Jan 1. The 24/7 emergency line stays open.",
-      createdAt: ago(now, 320),
-      updatedAt: ago(now, 300),
-      replies: [
-        {
-          id: "demo-r5",
-          at: ago(now, 300),
-          author: team,
-          side: "support",
-          text: "Done — the hours are on the Contact page and the announcement banner is scheduled.",
-        },
-      ],
-    },
-  ];
 }
 
 /* ------------------------------------------------------------ Analytics -- */

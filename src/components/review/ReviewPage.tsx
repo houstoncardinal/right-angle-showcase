@@ -1,8 +1,8 @@
 /**
- * One page in the client website review. "Live page" shows the real page at
- * any screen size; "Mark an edit" lets the reviewer box anything on it and
- * leave a note (sent with a screenshot). The other tabs list the page's text,
- * images, links and how it appears on Google and when shared.
+ * One page in the client website review: the live page, full width, at any
+ * screen size. "Mark an edit" boxes anything on it and leaves a note (sent
+ * with a screenshot); the bar along the bottom approves the page and moves to
+ * the next one, so a reviewer can work through every page in one sitting.
  */
 import {
   ArrowLeft,
@@ -11,27 +11,35 @@ import {
   Crop,
   ExternalLink,
   Laptop,
+  ListChecks,
   LocateFixed,
   MapPin,
   MessageSquarePlus,
   Monitor,
+  PanelLeftClose,
+  PanelLeftOpen,
   RotateCw,
+  SkipForward,
   Smartphone,
   Tablet,
   Trash2,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { editLink, feedbackRef, groupFor, type ReviewFeedback } from "@/data/site-review";
+import {
+  editLink,
+  feedbackRef,
+  groupFor,
+  type ReviewFeedback,
+  isPending,
+} from "@/data/site-review";
 import { cn } from "@/lib/utils";
 import type { PageScan } from "./review-extract";
 import { MarkupLayer } from "./ReviewMarkup";
 import { KindPill } from "./review-kinds";
-import { TextDocument } from "./ReviewText";
-import { StatusPill, Tabs, timeAgo, useComposer } from "./ReviewParts";
+import { StatusPill, timeAgo, useComposer } from "./ReviewParts";
 import { useReview } from "./useReview";
-
-export type PageTab = "review" | "text" | "media" | "links" | "search";
 
 const DEVICES = [
   { id: "desktop", label: "Desktop", width: 1440, icon: Monitor },
@@ -51,58 +59,76 @@ export function ReviewPage({
   scan,
   title,
   path,
-  tab,
-  onTab,
   onOpenPage,
   prev,
   next,
   nextToReview,
+  nextTitle,
+  position,
+  approved,
+  focus,
+  onFocus,
   query,
 }: {
   scan: PageScan | undefined;
   title: string;
   path: string;
-  tab: PageTab;
-  onTab: (tab: PageTab) => void;
   onOpenPage: (path: string) => void;
   prev: string | null;
   next: string | null;
   /** The next page nobody has decided on yet. */
   nextToReview: string | null;
+  /** Title of the page "Approve & next" goes to. */
+  nextTitle?: string | undefined;
+  /** This page's place in the list (1-based) and the total. */
+  position: { index: number; total: number };
+  /** Pages approved so far, site-wide. */
+  approved: number;
+  /** Page list hidden, so the preview gets the whole width. */
+  focus: boolean;
+  onFocus: (focus: boolean) => void;
+  /** Text to find and highlight on the page (from the text search). */
   query?: string | undefined;
 }) {
   const { decisions, feedback, decide } = useReview();
+  const compose = useComposer();
   const group = groupFor(path);
   const status = decisions.pages[path]?.status;
   const pageFeedback = useMemo(
     () => feedback.filter((item) => item.path === path),
     [feedback, path],
   );
-  const open = pageFeedback.filter((item) => item.status === "open").length;
+  const open = pageFeedback.filter((item) => isPending(item)).length;
   const [marking, setMarking] = useState(false);
+  const [editsOpen, setEditsOpen] = useState(false);
+  const target = nextToReview ?? next;
 
   const approve = () => {
     decide([{ type: "page", key: path, status: "approved" }]);
-    const target = nextToReview ?? next;
     if (target) onOpenPage(target);
   };
   const mark = () => {
-    if (tab !== "review") onTab("review");
+    setEditsOpen(false);
     setMarking((value) => !value);
   };
+  const note = () => compose({ path, kind: "change", title: "Add a note" });
 
-  // Keyboard: A approve & next, E mark an edit, ← → previous / next page.
-  const actions = useRef({ approve, mark, prev, next });
-  actions.current = { approve, mark, prev, next };
+  // Keyboard: A approve & next, E mark an edit, N add a note, ← → pages, Esc closes.
+  const actions = useRef({ approve, mark, note, prev, next });
+  actions.current = { approve, mark, note, prev, next };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
       if (document.querySelector('[aria-modal="true"]')) return;
-      const { approve, mark, prev, next } = actions.current;
+      const { approve, mark, note, prev, next } = actions.current;
       const key = event.key.toLowerCase();
       if (key === "a") approve();
       else if (key === "e") mark();
-      else if (event.key === "ArrowLeft" && prev) onOpenPage(prev);
+      else if (key === "n") note();
+      else if (event.key === "Escape") {
+        setMarking(false);
+        setEditsOpen(false);
+      } else if (event.key === "ArrowLeft" && prev) onOpenPage(prev);
       else if (event.key === "ArrowRight" && next) onOpenPage(next);
       else return;
       event.preventDefault();
@@ -111,42 +137,63 @@ export function ReviewPage({
     return () => window.removeEventListener("keydown", onKey);
   }, [onOpenPage]);
 
+  const percent = position.total ? Math.round((approved / position.total) * 100) : 0;
+  const navButton =
+    "grid size-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-brand-ink disabled:opacity-40 sm:size-10";
+
   return (
-    <div className="space-y-4 pb-24">
-      {/* Page header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="flex flex-col gap-3 pb-24">
+      {/* Page header: one compact row */}
+      <div className="flex items-start justify-between gap-3 sm:items-center">
         <div className="min-w-0">
-          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-brand">
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-brand">
             {group.label}
+            <span className="ml-2 font-medium normal-case tracking-normal text-slate-400">
+              Page {position.index} of {position.total}
+            </span>
           </p>
-          <h1 className="mt-0.5 font-display text-[1.65rem] font-bold uppercase leading-tight tracking-[0.01em] text-brand-ink sm:text-[2rem]">
-            {scan ? title : "Loading…"}
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
-            <a
-              href={path}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-w-0 items-center gap-1.5 break-all font-mono text-[0.78rem] text-slate-500 hover:text-brand"
-            >
-              {SITE}
-              {path === "/" ? "" : path}
-              <ExternalLink className="size-3.5 shrink-0" />
-            </a>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="font-display text-[1.4rem] font-bold uppercase leading-tight tracking-[0.01em] text-brand-ink sm:text-[1.6rem]">
+              {scan ? title : "Loading…"}
+            </h1>
             <StatusPill status={status} />
             {open ? (
-              <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[0.75rem] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
+              <button
+                type="button"
+                onClick={() => setEditsOpen(true)}
+                className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[0.75rem] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200 hover:bg-rose-100"
+              >
                 {open} open {open === 1 ? "edit" : "edits"}
-              </span>
+              </button>
             ) : null}
           </div>
+          <a
+            href={path}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-0.5 inline-flex min-w-0 items-center gap-1.5 break-all font-mono text-[0.74rem] text-slate-500 hover:text-brand"
+          >
+            {SITE}
+            {path === "/" ? "" : path}
+            <ExternalLink className="size-3 shrink-0" />
+          </a>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => onFocus(!focus)}
+            className="hidden h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[0.8rem] font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-brand-ink lg:inline-flex"
+            title={focus ? "Show the page list" : "Hide the page list for a wider preview"}
+            aria-pressed={focus}
+          >
+            {focus ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+            {focus ? "Page list" : "Focus"}
+          </button>
           <button
             type="button"
             disabled={!prev}
             onClick={() => prev && onOpenPage(prev)}
-            className="grid size-10 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-40"
+            className={navButton}
             aria-label="Previous page"
             title="Previous page (←)"
           >
@@ -156,7 +203,7 @@ export function ReviewPage({
             type="button"
             disabled={!next}
             onClick={() => next && onOpenPage(next)}
-            className="grid size-10 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-40"
+            className={navButton}
             aria-label="Next page"
             title="Next page (→)"
           >
@@ -165,52 +212,28 @@ export function ReviewPage({
         </div>
       </div>
 
-      <Tabs
-        value={tab}
-        onChange={(value) => {
-          setMarking(false);
-          onTab(value);
+      <Preview
+        path={path}
+        marking={marking}
+        onMarking={setMarking}
+        feedback={pageFeedback}
+        highlight={query}
+        editsOpen={editsOpen}
+        onEditsOpen={(value) => {
+          if (value) setMarking(false);
+          setEditsOpen(value);
         }}
-        tabs={[
-          { id: "review", label: "Live page" },
-          {
-            id: "text",
-            label: "Text",
-            count: scan?.sections.reduce((sum, section) => sum + section.blocks.length, 0),
-          },
-          {
-            id: "media",
-            label: "Images",
-            count: scan ? scan.images.length + scan.videos.length : undefined,
-          },
-          { id: "links", label: "Links", count: scan?.links.length },
-          { id: "search", label: "Google & sharing" },
-        ]}
+        onNote={note}
+        openCount={open}
       />
 
-      {tab === "review" ? (
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-          <Preview path={path} marking={marking} onMarking={setMarking} feedback={pageFeedback} />
-          <aside className="space-y-4 xl:sticky xl:top-[5.25rem] xl:max-h-[calc(100vh-10.5rem)] xl:overflow-y-auto">
-            <HowTo marking={marking} onMark={mark} path={path} />
-            <FeedbackList path={path} feedback={pageFeedback} title="Edits on this page" />
-          </aside>
-        </div>
-      ) : null}
-      {!scan && tab !== "review" ? (
-        <p className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
-          Reading this page…
-        </p>
-      ) : null}
-      {scan && tab === "text" ? (
-        <TextTab scan={scan} query={query} feedback={pageFeedback} />
-      ) : null}
-      {scan && tab === "media" ? <MediaTab scan={scan} /> : null}
-      {scan && tab === "links" ? <LinksTab scan={scan} onOpenPage={onOpenPage} /> : null}
-      {scan && tab === "search" ? <SearchTab scan={scan} path={path} /> : null}
-
       {/* Decision bar */}
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_-20px_rgb(15_23_42/0.35)] backdrop-blur md:bottom-0 lg:left-72">
+      <div
+        className={cn(
+          "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_-20px_rgb(15_23_42/0.35)] backdrop-blur md:bottom-0",
+          focus ? "lg:left-0" : "lg:left-72",
+        )}
+      >
         <div className="mx-auto flex max-w-6xl items-center gap-2.5 sm:gap-3">
           <div className="hidden min-w-0 flex-1 items-center gap-3 text-sm text-slate-600 sm:flex">
             <StatusPill status={status} />
@@ -224,12 +247,36 @@ export function ReviewPage({
                 Reset
               </button>
             ) : null}
-            <span className="hidden truncate text-xs text-slate-400 lg:inline">
-              Keys: <kbd className="font-semibold text-slate-500">E</kbd> mark an edit ·{" "}
+            <span
+              className="hidden items-center gap-2 md:flex"
+              title={`${percent}% of pages approved`}
+            >
+              <span className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200">
+                <span
+                  className="block h-full rounded-full bg-emerald-500 transition-[width] duration-500"
+                  style={{ width: `${percent}%` }}
+                />
+              </span>
+              <span className="whitespace-nowrap text-xs font-medium tabular-nums text-slate-500">
+                {approved} of {position.total} approved
+              </span>
+            </span>
+            <span className="hidden truncate text-xs text-slate-400 xl:inline">
+              <kbd className="font-semibold text-slate-500">E</kbd> mark ·{" "}
+              <kbd className="font-semibold text-slate-500">N</kbd> note ·{" "}
               <kbd className="font-semibold text-slate-500">A</kbd> approve ·{" "}
               <kbd className="font-semibold text-slate-500">← →</kbd> pages
             </span>
           </div>
+          <button
+            type="button"
+            disabled={!next}
+            onClick={() => next && onOpenPage(next)}
+            className="hidden items-center gap-1.5 rounded-lg px-3 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40 md:inline-flex"
+            title="Next page without deciding (→)"
+          >
+            <SkipForward className="size-4" /> Skip
+          </button>
           <button
             type="button"
             onClick={mark}
@@ -247,6 +294,7 @@ export function ReviewPage({
           <button
             type="button"
             onClick={approve}
+            title={target && nextTitle ? `Approve, then open ${nextTitle}` : "Approve this page"}
             className={cn(
               "inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-white transition sm:flex-none",
               status === "approved" ? "bg-emerald-700" : "bg-emerald-600 hover:bg-emerald-700",
@@ -256,64 +304,14 @@ export function ReviewPage({
             <span className="whitespace-nowrap">
               {status === "approved" ? "Approved" : "Approve"}
               <span className="max-[400px]:hidden">
-                {status === "approved" ? " · next" : " & next"}
+                {target ? (status === "approved" ? " · next" : " & next") : ""}
               </span>
             </span>
-            <ArrowRight className="size-4 shrink-0" />
+            {target ? <ArrowRight className="size-4 shrink-0" /> : null}
           </button>
         </div>
       </div>
     </div>
-  );
-}
-
-/** The three steps, with the main action. */
-function HowTo({ marking, onMark, path }: { marking: boolean; onMark: () => void; path: string }) {
-  const compose = useComposer();
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42/0.04)]">
-      <ol className="space-y-2.5 text-[0.84rem] leading-snug text-slate-600">
-        {[
-          ["Look it over", "Scroll the live page. Try each screen size."],
-          ["Mark anything to change", "Drag a box over it and add a note."],
-          ["Approve the page", "When it’s right, approve and move on."],
-        ].map(([heading, body], index) => (
-          <li key={heading} className="flex gap-3">
-            <span
-              className={cn(
-                "grid size-6 shrink-0 place-items-center rounded-full text-[0.72rem] font-bold",
-                index === 1 ? "bg-safety-red text-white" : "bg-mist-soft text-brand-ink",
-              )}
-            >
-              {index + 1}
-            </span>
-            <span>
-              <span className="block font-semibold text-slate-900">{heading}</span>
-              {body}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onMark}
-          className={cn(
-            "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-semibold transition",
-            marking ? "bg-navy-deep text-white" : "bg-brand text-white hover:bg-brand-ink",
-          )}
-        >
-          <Crop className="size-4" /> {marking ? "Marking…" : "Mark an edit"}
-        </button>
-        <button
-          type="button"
-          onClick={() => compose({ path, kind: "change", title: "Add a note" })}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          <MessageSquarePlus className="size-4" /> Add a note
-        </button>
-      </div>
-    </section>
   );
 }
 
@@ -322,16 +320,26 @@ export function FeedbackList({
   path,
   feedback,
   title = "Feedback on this page",
+  bare = false,
 }: {
   path: string;
   feedback: ReviewFeedback[];
   title?: string;
+  /** No card or heading (inside the preview's edits drawer). */
+  bare?: boolean;
 }) {
   const { reviewer, withdraw } = useReview();
   const compose = useComposer();
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+    <section
+      className={cn(!bare && "overflow-hidden rounded-2xl border border-slate-200 bg-white")}
+    >
+      <div
+        className={cn(
+          "flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5",
+          bare && "hidden",
+        )}
+      >
         <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-slate-700">
           {title} <span className="text-slate-400">({feedback.length})</span>
         </h2>
@@ -360,6 +368,17 @@ export function FeedbackList({
           on the page, or add a note.
         </p>
       )}
+      {bare ? (
+        <div className="border-t border-slate-100 p-3">
+          <button
+            type="button"
+            onClick={() => compose({ path, kind: "change" })}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-brand hover:bg-mist-soft"
+          >
+            <MessageSquarePlus className="size-4" /> Add a note
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -385,12 +404,20 @@ export function FeedbackCard({
         <span
           className={cn(
             "rounded-full px-2 py-0.5 font-semibold",
-            item.status === "open"
-              ? "bg-slate-100 text-slate-600"
-              : "bg-emerald-50 text-emerald-700",
+            item.status === "in_progress"
+              ? "bg-blue-50 text-blue-700"
+              : isPending(item)
+                ? "bg-slate-100 text-slate-600"
+                : "bg-emerald-50 text-emerald-700",
           )}
         >
-          {item.status === "open" ? "Open" : item.status === "resolved" ? "Resolved" : "Closed"}
+          {item.status === "in_progress"
+            ? "In progress"
+            : isPending(item)
+              ? "Open"
+              : item.status === "resolved"
+                ? "Resolved"
+                : "Closed"}
         </span>
         {showPage ? (
           <button
@@ -433,7 +460,7 @@ export function FeedbackCard({
         </blockquote>
       ) : null}
       <p className="whitespace-pre-line text-sm text-slate-800">{item.body}</p>
-      {item.status !== "open" ? (
+      {!isPending(item) ? (
         <p className="rounded-lg bg-emerald-50 px-3 py-2 text-[0.82rem] text-emerald-900">
           <span className="font-semibold">
             ✓ {item.status === "resolved" ? "Resolved" : "Closed"} by {item.resolvedBy || "RAS"}
@@ -468,22 +495,59 @@ export function FeedbackCard({
 
 /* ------------------------------------------------------------ Preview -- */
 
+/** Wraps the first match of `term` on the page in a highlight and scrolls to it. */
+function highlightIn(doc: Document, term: string) {
+  const needle = term.trim().toLowerCase();
+  if (needle.length < 2 || !doc.body) return;
+  doc.querySelectorAll("mark[data-review-find]").forEach((mark) => {
+    mark.replaceWith(doc.createTextNode(mark.textContent ?? ""));
+  });
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? "";
+    const at = text.toLowerCase().indexOf(needle);
+    if (at < 0 || !(node.parentElement?.offsetParent ?? node.parentElement?.closest("body")))
+      continue;
+    const range = doc.createRange();
+    range.setStart(node, at);
+    range.setEnd(node, at + needle.length);
+    const mark = doc.createElement("mark");
+    mark.dataset["reviewFind"] = "";
+    mark.style.cssText =
+      "background:#fde047;color:inherit;border-radius:2px;box-shadow:0 0 0 3px #facc15;scroll-margin:40vh";
+    range.surroundContents(mark);
+    mark.scrollIntoView({ block: "center" });
+    return;
+  }
+}
+
 function Preview({
   path,
   marking,
   onMarking,
   feedback,
+  highlight,
+  editsOpen,
+  onEditsOpen,
+  onNote,
+  openCount,
 }: {
   path: string;
   marking: boolean;
   onMarking: (value: boolean) => void;
   feedback: ReviewFeedback[];
+  highlight?: string | undefined;
+  editsOpen: boolean;
+  onEditsOpen: (value: boolean) => void;
+  onNote: () => void;
+  openCount: number;
 }) {
   const [device, setDevice] = useState<Device>("desktop");
   const [key, setKey] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [boxWidth, setBoxWidth] = useState(1000);
+  const [height, setHeight] = useState(720);
   const [scrollY, setScrollY] = useState(0);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -496,12 +560,21 @@ function Preview({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  // Fill the screen down to the decision bar, so the page reads like the real thing.
+  useEffect(() => {
+    const fit = () => {
+      const node = box.current;
+      if (!node) return;
+      const top = node.getBoundingClientRect().top + window.scrollY;
+      const bar = window.innerWidth < 768 ? 140 : 84;
+      setHeight(Math.max(420, Math.round(window.innerHeight - Math.min(top, 240) - bar)));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   const width = DEVICES.find((item) => item.id === device)!.width;
   const scale = Math.min(1, boxWidth / width);
-  const height = Math.max(
-    460,
-    Math.min(860, (typeof window === "undefined" ? 900 : window.innerHeight) - 250),
-  );
 
   // Follow the page's scroll so marked edits stay pinned where they were drawn.
   const onLoad = useCallback(() => {
@@ -510,17 +583,21 @@ function Preview({
     if (!win) return;
     setScrollY(win.scrollY);
     win.addEventListener("scroll", () => setScrollY(win.scrollY), { passive: true });
-  }, []);
+    if (highlight)
+      window.setTimeout(() => win.document && highlightIn(win.document, highlight), 600);
+  }, [highlight]);
   // The frame can finish loading before React hydrates and misses onLoad.
   useEffect(() => {
     const doc = frame.current?.contentDocument;
     if (doc?.readyState === "complete" && doc.URL !== "about:blank") onLoad();
   }, [onLoad, device, key, path]);
   const pins = feedback.filter((item) => item.spot && item.spot.width === width);
+  const tool =
+    "inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[0.8rem] font-semibold transition sm:px-2.5";
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5 sm:px-4">
+    <div className="relative min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-2.5 py-2 sm:px-3">
         <div
           className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5"
           role="group"
@@ -538,19 +615,20 @@ function Preview({
               aria-pressed={device === item.id}
               title={`${item.label} (${item.width}px)`}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[0.8rem] font-semibold",
+                "inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[0.8rem] font-semibold sm:px-2.5",
+                item.id === "laptop" && "max-sm:hidden",
                 device === item.id
                   ? "bg-white text-brand-ink shadow-sm"
                   : "text-slate-500 hover:text-brand-ink",
               )}
             >
               <item.icon className="size-3.5" />
-              <span className="hidden sm:inline">{item.label}</span>
+              <span className="hidden md:inline">{item.label}</span>
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-1 text-xs text-slate-500">
-          <span className="hidden px-1 tabular-nums md:inline">
+        <div className="flex items-center gap-0.5 text-slate-500">
+          <span className="hidden px-1.5 text-xs tabular-nums xl:inline">
             {width}px{scale < 1 ? ` · ${Math.round(scale * 100)}%` : ""}
           </span>
           <button
@@ -558,37 +636,71 @@ function Preview({
             onClick={() => onMarking(!marking)}
             aria-pressed={marking}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-semibold",
+              tool,
               marking ? "bg-navy-deep text-white" : "text-brand hover:bg-mist-soft",
             )}
+            title="Box anything on the page and add a note (E)"
           >
-            <Crop className="size-3.5" /> {marking ? "Cancel" : "Mark an edit"}
+            <Crop className="size-3.5" />
+            <span className="hidden sm:inline">{marking ? "Cancel" : "Mark an edit"}</span>
           </button>
+          <button
+            type="button"
+            onClick={onNote}
+            className={cn(tool, "text-slate-600 hover:bg-slate-100")}
+            title="Add a note about this page (N)"
+          >
+            <MessageSquarePlus className="size-3.5" />
+            <span className="hidden sm:inline">Note</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onEditsOpen(!editsOpen)}
+            aria-pressed={editsOpen}
+            className={cn(
+              tool,
+              editsOpen ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100",
+            )}
+            title="Edits marked on this page"
+          >
+            <ListChecks className="size-3.5" />
+            <span className="hidden sm:inline">Edits</span>
+            <span
+              className={cn(
+                "rounded-full px-1.5 text-[0.68rem] tabular-nums",
+                openCount ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-500",
+                editsOpen && !openCount && "bg-white/20 text-white",
+              )}
+            >
+              {feedback.length}
+            </span>
+          </button>
+          <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true" />
           <button
             type="button"
             onClick={() => {
               setLoaded(false);
               setKey((value) => value + 1);
             }}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 font-semibold text-slate-600 hover:bg-slate-100"
+            className={cn(tool, "px-2 text-slate-600 hover:bg-slate-100 max-sm:hidden")}
             title="Reload"
+            aria-label="Reload"
           >
             <RotateCw className="size-3.5" />
-            <span className="sr-only sm:not-sr-only">Reload</span>
           </button>
           <a
             href={path}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 font-semibold text-slate-600 hover:bg-slate-100"
+            className={cn(tool, "px-2 text-slate-600 hover:bg-slate-100")}
             title="Open in a new tab"
+            aria-label="Open in a new tab"
           >
             <ExternalLink className="size-3.5" />
-            <span className="sr-only sm:not-sr-only">Open</span>
           </a>
         </div>
       </div>
-      <div ref={box} className="bg-[linear-gradient(180deg,#eef1f7,#e6eaf3)] p-0">
+      <div ref={box} className="relative bg-[linear-gradient(180deg,#eef1f7,#e6eaf3)]">
         <div
           className="relative mx-auto overflow-hidden bg-white"
           style={{ width: width * scale, height }}
@@ -602,6 +714,11 @@ function Preview({
             className="origin-top-left border-0 bg-white"
             style={{ width, height: height / scale, transform: `scale(${scale})` }}
           />
+          {!loaded ? (
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-brand/10">
+              <span className="block h-full w-1/3 animate-[review-load_1.1s_ease-in-out_infinite] bg-brand" />
+            </div>
+          ) : null}
           {/* Edits already marked here (at this screen size). */}
           {loaded && !marking
             ? pins.map((item) => {
@@ -614,7 +731,7 @@ function Preview({
                     key={item.id}
                     className={cn(
                       "pointer-events-none absolute rounded-[3px] border-2 border-dashed",
-                      item.status === "open" ? "border-safety-red" : "border-emerald-500",
+                      isPending(item) ? "border-safety-red" : "border-emerald-500",
                     )}
                     style={{
                       left: spot.x * scale,
@@ -626,7 +743,7 @@ function Preview({
                     <span
                       className={cn(
                         "absolute -left-2 -top-2.5 rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold text-white shadow",
-                        item.status === "open" ? "bg-safety-red" : "bg-emerald-600",
+                        isPending(item) ? "bg-safety-red" : "bg-emerald-600",
                       )}
                     >
                       {feedbackRef(item.number)}
@@ -645,89 +762,34 @@ function Preview({
             />
           ) : null}
         </div>
+
+        {/* Edits on this page: slides over the preview instead of taking its width. */}
+        {editsOpen ? (
+          <div className="absolute inset-y-0 right-0 z-10 flex w-[min(24rem,100%)] flex-col border-l border-slate-200 bg-white shadow-[-20px_0_40px_-24px_rgb(15_23_42/0.45)] animate-in slide-in-from-right-4 fade-in duration-200">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
+              <p className="text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-slate-700">
+                Edits on this page <span className="text-slate-400">({feedback.length})</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => onEditsOpen(false)}
+                className="grid size-8 place-items-center rounded-md text-slate-500 hover:bg-slate-100"
+                aria-label="Close edits"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <FeedbackList path={path} feedback={feedback} bare />
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
 }
 
-/* --------------------------------------------------------------- Text -- */
-
-function TextTab({
-  scan,
-  query,
-  feedback,
-}: {
-  scan: PageScan;
-  query?: string | undefined;
-  feedback: ReviewFeedback[];
-}) {
-  const compose = useComposer();
-  return (
-    <TextDocument
-      sections={scan.sections}
-      feedback={feedback}
-      query={query}
-      onComment={(quote) => compose({ path: scan.path, kind: "change", quote })}
-    />
-  );
-}
-
 /* -------------------------------------------------------------- Media -- */
-
-function MediaTab({ scan }: { scan: PageScan }) {
-  const groups = [
-    { id: "photo", label: "Photos" },
-    { id: "logo", label: "Logos & badges" },
-    { id: "icon", label: "Icons & graphics" },
-  ] as const;
-  return (
-    <div className="space-y-6">
-      {scan.videos.length ? (
-        <div>
-          <h3 className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-slate-600">
-            Video
-          </h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {scan.videos.map((video) => (
-              <figure
-                key={video.src}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white"
-              >
-                <video
-                  src={video.src}
-                  poster={video.poster}
-                  controls
-                  muted
-                  playsInline
-                  preload="none"
-                  className="aspect-video w-full bg-black"
-                />
-                <figcaption className="px-3 py-2 font-mono text-xs text-slate-500">
-                  {video.src}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      ) : null}
-      {groups.map((group) => {
-        const items = scan.images.filter((image) => image.kind === group.id);
-        if (!items.length) return null;
-        return (
-          <div key={group.id}>
-            <h3 className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-slate-600">
-              {group.label} <span className="text-slate-400">({items.length})</span>
-            </h3>
-            <ImageGrid images={items} path={scan.path} />
-          </div>
-        );
-      })}
-      {!scan.images.length && !scan.videos.length ? (
-        <p className="text-sm text-slate-500">This page has no images.</p>
-      ) : null}
-    </div>
-  );
-}
 
 export function ImageGrid({
   images,
@@ -852,204 +914,5 @@ export function ImageGrid({
         </div>
       ) : null}
     </>
-  );
-}
-
-/* -------------------------------------------------------------- Links -- */
-
-const KIND_LABEL = {
-  page: "Pages on this site",
-  section: "Jump to a section",
-  external: "Other websites",
-  phone: "Phone calls",
-  email: "Emails",
-  file: "File downloads",
-} as const;
-
-function LinksTab({ scan, onOpenPage }: { scan: PageScan; onOpenPage: (path: string) => void }) {
-  const unique = useMemo(() => {
-    const map = new Map<string, { text: Set<string>; kind: keyof typeof KIND_LABEL }>();
-    for (const link of scan.links) {
-      if (link.href.startsWith("mailto:?")) continue;
-      const entry = map.get(link.href) ?? { text: new Set<string>(), kind: link.kind };
-      entry.text.add(link.text);
-      map.set(link.href, entry);
-    }
-    return [...map.entries()];
-  }, [scan.links]);
-  const order: (keyof typeof KIND_LABEL)[] = [
-    "phone",
-    "email",
-    "page",
-    "external",
-    "section",
-    "file",
-  ];
-  return (
-    <div className="space-y-5">
-      <p className="text-sm text-slate-600">
-        Every link in this page’s content. Click a page link to review that page; open the others to
-        make sure they go to the right place.
-      </p>
-      {order.map((kind) => {
-        const rows = unique.filter(([, entry]) => entry.kind === kind);
-        if (!rows.length) return null;
-        return (
-          <div key={kind} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <p className="border-b border-slate-100 bg-slate-50/80 px-4 py-2.5 text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-slate-600">
-              {KIND_LABEL[kind]} <span className="text-slate-400">({rows.length})</span>
-            </p>
-            <ul className="divide-y divide-slate-100">
-              {rows.map(([href, entry]) => {
-                const internal = kind === "page" && href.startsWith("/");
-                return (
-                  <li
-                    key={href}
-                    className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4"
-                  >
-                    <span className="text-slate-800">{[...entry.text].join(" · ")}</span>
-                    {internal ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenPage(href.split("#")[0]!.split("?")[0]!)}
-                        className="truncate text-left font-mono text-[0.78rem] text-brand hover:underline"
-                      >
-                        {href}
-                      </button>
-                    ) : (
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="truncate font-mono text-[0.78rem] text-brand hover:underline"
-                      >
-                        {href.replace(/^tel:|^mailto:/, "")}
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------- Search -- */
-
-function SearchTab({ scan, path }: { scan: PageScan; path: string }) {
-  const compose = useComposer();
-  const { meta } = scan;
-  const count = (value: string, min: number, max: number) => (
-    <span
-      className={cn(
-        "text-xs font-medium",
-        value.length < min || value.length > max ? "text-amber-700" : "text-emerald-700",
-      )}
-    >
-      {value.length} characters (ideal {min}–{max})
-    </span>
-  );
-  return (
-    <div className="grid gap-5 xl:grid-cols-2">
-      <div className="space-y-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
-            How it appears on Google
-          </p>
-          <div className="mt-3 rounded-lg border border-slate-100 p-4">
-            <p className="text-[0.8rem] text-slate-600">
-              {SITE} {path === "/" ? "" : `› ${path.slice(1).split("/").join(" › ")}`}
-            </p>
-            <p className="mt-0.5 text-[1.15rem] leading-snug text-[#1a0dab]">{meta.title}</p>
-            <p className="mt-1 text-[0.86rem] leading-snug text-slate-600">{meta.description}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              compose({
-                path,
-                kind: "change",
-                quote: `Google listing: ${meta.title} — ${meta.description}`,
-                placeholder: "e.g. Mention our Anaheim headquarters in the description.",
-              })
-            }
-            className="mt-3 inline-flex items-center gap-1 text-[0.8rem] font-semibold text-brand hover:underline"
-          >
-            <MessageSquarePlus className="size-4" /> Comment on the Google listing
-          </button>
-        </div>
-        <dl className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 text-sm">
-          <div>
-            <dt className="font-semibold text-slate-800">Page title</dt>
-            <dd className="mt-0.5 text-slate-700">{meta.title}</dd>
-            <dd>{count(meta.title, 30, 60)}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-slate-800">Description</dt>
-            <dd className="mt-0.5 text-slate-700">{meta.description}</dd>
-            <dd>{count(meta.description, 110, 160)}</dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-slate-800">Search engines</dt>
-            <dd className="mt-0.5 text-slate-700">
-              {meta.robots.startsWith("noindex")
-                ? "Hidden from search results"
-                : "Shown in search results"}
-            </dd>
-          </div>
-          {meta.schema.length ? (
-            <div>
-              <dt className="font-semibold text-slate-800">Structured data for Google</dt>
-              <dd className="mt-1 flex flex-wrap gap-1">
-                {meta.schema.map((type) => (
-                  <span
-                    key={type}
-                    className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.7rem] text-slate-600"
-                  >
-                    {type}
-                  </span>
-                ))}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-      </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
-          When this link is shared (LinkedIn, Facebook, X, texts)
-        </p>
-        <div className="mt-3 overflow-hidden rounded-lg border border-slate-200">
-          {meta.ogImage ? (
-            <img
-              src={meta.ogImage}
-              alt={meta.ogAlt}
-              className="aspect-[1.91/1] w-full object-cover"
-            />
-          ) : null}
-          <div className="border-t border-slate-200 bg-slate-50 px-4 py-3">
-            <p className="text-[0.72rem] uppercase text-slate-500">{SITE}</p>
-            <p className="mt-0.5 font-semibold leading-snug text-slate-900">{meta.title}</p>
-            <p className="mt-0.5 line-clamp-2 text-[0.82rem] text-slate-600">{meta.description}</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            compose({
-              path,
-              kind: "change",
-              quote: `Share image: ${meta.ogImage.split("?")[0]}`,
-              placeholder: "e.g. Use a different photo on this share image.",
-            })
-          }
-          className="mt-3 inline-flex items-center gap-1 text-[0.8rem] font-semibold text-brand hover:underline"
-        >
-          <MessageSquarePlus className="size-4" /> Comment on the share image
-        </button>
-      </div>
-    </div>
   );
 }

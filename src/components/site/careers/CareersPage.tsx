@@ -84,6 +84,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
         <img
           src="/images/field/crew-huddle.jpg"
           srcSet={srcSetFor("/images/field/crew-huddle.jpg")}
+          sizes="(min-width: 1024px) 60vw, 100vw"
           alt={altFor("/images/field/crew-huddle.jpg")}
           fetchPriority="high"
           className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-30 lg:w-[60%] lg:opacity-55"

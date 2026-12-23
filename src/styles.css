@@ -6,11 +6,31 @@
 
 /* Brand typefaces, self-hosted from /fonts (latin subset, SIL Open Font
    License): no third-party request, no render-blocking font stylesheet. */
+/* Size-matched stand-ins shown only until the brand fonts arrive, so a late
+   font swaps in without the text visibly jumping or reflowing. */
+@font-face {
+  font-family: "Barlow Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 94%;
+  ascent-override: 106%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Barlow Condensed Fallback";
+  src:
+    local("Arial Narrow"), local("Roboto Condensed"), local("Avenir Next Condensed"), local("Arial");
+  size-adjust: 84%;
+  ascent-override: 118%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: "Barlow";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: fallback;
   src: url("/fonts/barlow-normal-400.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -20,7 +40,7 @@
   font-family: "Barlow";
   font-style: normal;
   font-weight: 500;
-  font-display: swap;
+  font-display: fallback;
   src: url("/fonts/barlow-normal-500.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -30,7 +50,7 @@
   font-family: "Barlow";
   font-style: normal;
   font-weight: 600;
-  font-display: swap;
+  font-display: fallback;
   src: url("/fonts/barlow-normal-600.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -40,7 +60,7 @@
   font-family: "Barlow";
   font-style: normal;
   font-weight: 700;
-  font-display: swap;
+  font-display: fallback;
   src: url("/fonts/barlow-normal-700.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -50,7 +70,7 @@
   font-family: "Barlow Condensed";
   font-style: normal;
   font-weight: 500;
-  font-display: swap;
+  font-display: fallback;
   src: url("/fonts/barlow-condensed-normal-500.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -60,7 +80,7 @@
   font-family: "Barlow Condensed";
   font-style: normal;
   font-weight: 600;
-  font-display: swap;
+  font-display: fallback;
   src: url("/fonts/barlow-condensed-normal-600.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -70,7 +90,7 @@
   font-family: "Barlow Condensed";
   font-style: normal;
   font-weight: 700;
-  font-display: swap;
+  font-display: fallback;
   src: url("/fonts/barlow-condensed-normal-700.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -120,8 +140,8 @@
   --color-mist: var(--mist);
   --color-mist-soft: var(--mist-soft);
   --color-eyebrow: var(--eyebrow);
-  --font-sans: "Barlow", sans-serif;
-  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Barlow", "Barlow Fallback", sans-serif;
+  --font-display: "Barlow Condensed", "Barlow Condensed Fallback", sans-serif;
   /* Article body text on /blog (loaded on blog pages only). */
   --font-serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --shadow-card: 0 16px 40px -24px color-mix(in oklab, var(--navy) 32%, transparent);
@@ -392,7 +412,15 @@ a[href^="tel:"],
 }
 /* Phones: the footage window fades into the navy below the vest logo. */
 .home-hero-fade {
-  background-image: linear-gradient(180deg, transparent 72%, var(--navy-deep) 100%);
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--navy-deep) 30%, transparent) 0%,
+      color-mix(in oklab, var(--navy-deep) 62%, transparent) 28%,
+      color-mix(in oklab, var(--navy-deep) 70%, transparent) 62%,
+      color-mix(in oklab, var(--navy-deep) 90%, transparent) 100%
+    ),
+    linear-gradient(90deg, color-mix(in oklab, var(--navy-deep) 55%, transparent), transparent 75%);
 }
 
 @utility market-shade {
@@ -1188,5 +1216,407 @@ body {
   }
   .service-chip {
     @apply inline-flex items-center gap-2 rounded-sm border border-border bg-tint px-3 py-1.5 text-[0.9rem] leading-snug text-foreground;
+  }
+}
+
+/* Partner logo carousel (LogoMarquee): two copies slide left by one copy. */
+.logo-marquee {
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+.logo-marquee-track {
+  animation: logo-marquee var(--marquee-duration, 36s) linear infinite;
+}
+.logo-marquee:hover .logo-marquee-track,
+.logo-marquee:focus-within .logo-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes logo-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-marquee {
+    mask-image: none;
+  }
+  .logo-marquee-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .logo-marquee-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 1.5rem;
+  }
+  .logo-marquee-row[aria-hidden="true"] {
+    display: none;
+  }
+}
+:root[data-a11y-still] .logo-marquee-track {
+  animation: none;
+}
+
+/* ------------------------------------------------------- Mapbox maps -- */
+/* Pins, area chips and popups for src/components/site/mapbox (Mapbox maps).
+   The built-in SVG map doesn't use these. */
+/* mapbox-gl.css sets `.mapboxgl-map { position: relative }` outside any layer,
+   which beats Tailwind's `absolute inset-0` and leaves the map 0px tall. */
+.map-canvas,
+.map-canvas.mapboxgl-map {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+/* On phone-sized maps the country is small, so labels shrink to stay apart. */
+@container (max-width: 30rem) {
+  .map-canvas .map-chip {
+    min-height: 1.45rem;
+    padding: 0 0.5em;
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+  .map-canvas .map-pin__label {
+    font-size: 0.62rem;
+  }
+}
+.map-canvas .mapboxgl-ctrl-group {
+  background: color-mix(in oklab, var(--navy-deep) 92%, transparent);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
+  border-radius: 0.5rem;
+}
+.map-canvas .mapboxgl-ctrl-group button {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.map-canvas .mapboxgl-ctrl-group button + button {
+  border-top-color: rgb(255 255 255 / 0.12);
+}
+.map-canvas .mapboxgl-ctrl-group .mapboxgl-ctrl-icon {
+  filter: invert(1);
+}
+.map-canvas .mapboxgl-ctrl-group button:focus-visible {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.map-canvas .mapboxgl-ctrl-attrib {
+  font-size: 0.65rem;
+}
+
+.map-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.map-pin:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.map-pin__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--safety-red);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 2px 6px rgb(0 0 0 / 0.45);
+  transition: transform 0.2s ease;
+}
+.map-pin--hq .map-pin__dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+}
+.map-pin--hq::before {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--safety-red) 40%, transparent);
+  animation: map-pin-pulse 2.4s ease-out infinite;
+}
+.map-pin:hover .map-pin__dot,
+.map-pin[aria-pressed="true"] .map-pin__dot {
+  transform: scale(1.45);
+}
+.map-pin__label {
+  position: absolute;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    0 1px 2px #0f1830,
+    0 0 6px #0f1830,
+    0 0 10px #0f1830;
+  pointer-events: none;
+}
+.map-pin__label b {
+  margin-left: 0.3em;
+  padding: 0.15em 0.35em;
+  border-radius: 3px;
+  background: var(--safety-red);
+  text-shadow: none;
+  font-weight: 700;
+}
+.map-pin--right .map-pin__label {
+  left: calc(100% - 0.5rem);
+}
+.map-pin--left .map-pin__label {
+  right: calc(100% - 0.5rem);
+}
+.map-pin--below .map-pin__label {
+  top: calc(100% - 0.35rem);
+}
+.map-pin--above .map-pin__label {
+  bottom: calc(100% - 0.35rem);
+}
+.map-pin--dragging {
+  cursor: grabbing;
+}
+.map-pin--draggable {
+  cursor: grab;
+}
+.map-pin--ghost .map-pin__dot {
+  background: #fff;
+  box-shadow:
+    0 0 0 3px var(--safety-red),
+    0 2px 8px rgb(0 0 0 / 0.5);
+}
+@keyframes map-pin-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 1.9rem;
+  padding: 0 0.7em;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--navy-deep) 86%, transparent);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.map-chip:hover {
+  background: var(--navy-deep);
+}
+.map-chip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.map-chip > span {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 999px;
+}
+
+.map-popup .mapboxgl-popup-content {
+  padding: 0.85rem 2.25rem 0.85rem 0.95rem;
+  border-radius: 0.65rem;
+  box-shadow: 0 18px 40px -18px rgb(5 10 25 / 0.75);
+}
+.map-popup .mapboxgl-popup-close-button {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.15rem;
+  color: #64748b;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-pin--hq::before {
+    animation: none;
+  }
+}
+:root[data-a11y-still] .map-pin--hq::before {
+  animation: none;
+}
+
+/* Website review: the thin loading bar over the live preview. */
+@keyframes review-load {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+/* Contextual links in body copy (AutoLink) stay legible on dark bands. */
+.surface-dark .smart-link {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.surface-dark .smart-link:hover {
+  color: var(--mist);
+  text-decoration-color: currentColor;
+}
+
+/* ===================================================== Golden ratio ===
+ * Proportion system: Fibonacci spacing, a fluid φ type scale and 1.618:1
+ * layout splits. Tokens are global so they can be adopted site-wide;
+ * the rules below apply them only inside `.golden` (the homepage for now).
+ *
+ * Type: every clamp() runs linearly from a 390px phone to a 1440px desktop.
+ * Phones sit on a Major Third (×1.25) so headings never crowd a small
+ * screen; desktop reaches the full golden ratio (×1.618).
+ */
+:root {
+  --phi: 1.618;
+  /* Fibonacci spacing: 8 · 13 · 21 · 34 · 55 · 89 · 144 px */
+  --fib-8: 0.5rem;
+  --fib-13: 0.8125rem;
+  --fib-21: 1.3125rem;
+  --fib-34: 2.125rem;
+  --fib-55: 3.4375rem;
+  --fib-89: 5.5625rem;
+  --fib-144: 9rem;
+
+  /* Fluid rhythm built from neighbouring Fibonacci steps */
+  --gr-gap: clamp(var(--fib-13), 0.6268rem + 0.7619vw, var(--fib-21)); /* 13 → 21 */
+  --gr-stack: clamp(var(--fib-21), 1.0107rem + 1.2381vw, var(--fib-34)); /* 21 → 34 */
+  --gr-split: clamp(var(--fib-34), 1.6375rem + 2vw, var(--fib-55)); /* 34 → 55 */
+  --gr-section-compact: clamp(var(--fib-34), 1.6375rem + 2vw, var(--fib-55)); /* 34 → 55 */
+  --gr-section: clamp(var(--fib-55), 2.6482rem + 3.2381vw, var(--fib-89)); /* 55 → 89 */
+
+  /* Type scale (base 16px): phone ×1.25ⁿ → desktop ×1.618ⁿ */
+  --gr-small: 0.8125rem; /* 13px: eyebrows, labels (a Fibonacci size) */
+  --gr-0: clamp(1rem, 0.9768rem + 0.0952vw, 1.0625rem); /* body 16 → 17 */
+  --gr-half: clamp(1.0625rem, 0.9847rem + 0.3192vw, 1.272rem); /* lede 17 → 20.4 (φ^½) */
+  --gr-1: clamp(1.25rem, 1.1133rem + 0.5608vw, 1.618rem); /* 20 → 25.9 (φ¹) */
+  --gr-2: clamp(1.953rem, 1.706rem + 1.0133vw, 2.618rem); /* 31.3 → 41.9 (1.25³ → φ²) */
+  --gr-4: clamp(3.052rem, 1.6398rem + 5.7935vw, 6.854rem); /* 48.8 → 109.7 (1.25⁵ → φ⁴) */
+}
+
+/* ---- Section rhythm: major bands 55 → 89, compact bands 34 → 55 ---- */
+.golden > section:not(:first-child):not(:nth-child(2)) > .site-container {
+  padding-block: var(--gr-section);
+}
+.golden > #all-capabilities > .site-container,
+.golden > #credentials > .site-container {
+  padding-block: var(--gr-section-compact);
+}
+
+/* ---- Headings ---- */
+.golden .eyebrow {
+  font-size: var(--gr-small);
+}
+.golden .eyebrow + :is(h1, h2) {
+  margin-top: var(--fib-8);
+}
+.golden > section h2.display-title {
+  font-size: var(--gr-2);
+  line-height: 0.98;
+}
+.golden > #all-capabilities h2 {
+  font-size: var(--gr-1);
+  margin-top: var(--fib-8);
+}
+
+/* Heading row → content: 21 → 34 */
+.golden > section > .site-container > :first-child + * {
+  margin-top: var(--gr-stack);
+}
+.golden > #all-capabilities .site-container > ul {
+  margin-top: var(--gr-gap);
+}
+
+/* Heading rows split 1.618 : 1 (headline : lead) */
+@media (min-width: 64rem) {
+  .golden > :is(#divisions, #markets, #water) > .site-container > .reveal:first-child {
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+    column-gap: var(--gr-split);
+  }
+  /* Credentials: summary : card = 1 : 1.618 */
+  .golden > #credentials > .site-container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+    column-gap: var(--gr-split);
+  }
+  /* Closing band: statement : actions = 1.618 : 1 */
+  .golden > section:last-child > .site-container {
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+    column-gap: var(--fib-89);
+  }
+}
+
+/* Leads beside headlines */
+.golden
+  > :is(#divisions, #markets, #water)
+  > .site-container
+  > .reveal:first-child
+  > div:nth-child(2) {
+  font-size: var(--gr-half);
+  line-height: 1.5;
+}
+@media (min-width: 64rem) {
+  .golden
+    > :is(#divisions, #markets, #water)
+    > .site-container
+    > .reveal:first-child
+    > div:nth-child(2) {
+    padding-left: var(--fib-21);
+  }
+}
+
+/* Division cells: title φ¹, Fibonacci padding inside each cell */
+.golden > #divisions h3 {
+  margin-top: var(--fib-21);
+  font-size: var(--gr-1);
+}
+.golden > #divisions h3 + p {
+  margin-top: var(--fib-8);
+}
+
+/* ---- Hero ---- */
+.golden > section:first-child {
+  padding-block: var(--gr-section);
+}
+.golden > section:first-child h1 {
+  margin-top: var(--fib-13);
+  font-size: var(--gr-4);
+  line-height: 0.9;
+}
+.golden > section:first-child h1 > span + span {
+  margin-top: var(--fib-13);
+  font-size: var(--gr-half);
+  line-height: 1.3;
+}
+.golden > section:first-child h1 + p {
+  margin-top: var(--fib-21);
+  font-size: var(--gr-half);
+  line-height: var(--phi);
+}
+.golden > section:first-child .hero-cta {
+  margin-top: var(--gr-stack);
+  gap: var(--fib-13);
+}
+@media (min-width: 64rem) {
+  /* Copy column ≈ 1 / φ of the container beside the footage */
+  .golden > section:first-child .site-container > div {
+    max-width: min(44rem, 61.8%);
   }
 }

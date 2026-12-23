@@ -12,7 +12,7 @@ import {
   ClipboardCheck,
   Eye,
   Inbox,
-  LifeBuoy,
+  Rocket,
   PenLine,
   Phone,
   Plus,
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { EVENTS, ticketRef, type Submission } from "@/data/admin";
+import { EVENTS, type Submission } from "@/data/admin";
 import { applicationRef, isLive, type Application } from "@/data/careers";
 import { cn } from "@/lib/utils";
 import { TrafficChart } from "./AnalyticsScreen";
@@ -45,6 +45,7 @@ import {
 } from "./kit";
 import { seoIssues, sitePages } from "./seo-pages";
 import { credentialAlerts, useAdminCredentials } from "./credentials-data";
+import { useLaunchReview } from "./LaunchReviewScreen";
 
 type Days = Analytics["current"];
 
@@ -53,6 +54,7 @@ const callsOf = (rows: Days) => ev(rows, "call_emergency") + ev(rows, "call_offi
 
 export function DashboardScreen() {
   const { data, isLoading } = useAdminData();
+  const launch = useLaunchReview();
   const month = useAnalytics(30);
   const careers = useCareers();
   const credentialsQuery = useAdminCredentials();
@@ -81,8 +83,9 @@ export function DashboardScreen() {
 
   const unread = real.filter((s) => !s.read);
   const emergencies = unread.filter((s) => s.tags?.includes("emergency"));
-  const openTickets = data.tickets.filter((t) => t.status !== "resolved");
-  const waitingTickets = openTickets.filter((t) => t.status === "waiting");
+  const pendingEdits = (launch.data?.feedback ?? []).filter(
+    (item) => item.status === "open" || item.status === "in_progress",
+  );
   const seoProblems = sitePages.filter((page) => seoIssues(page).length).length;
   const credentialAlert = credentialAlerts(credentialsQuery.data?.items ?? []);
   const lapsing = [...credentialAlert.expired, ...credentialAlert.expiring];
@@ -226,22 +229,18 @@ export function DashboardScreen() {
               }
             />
             <Task
-              done={!waitingTickets.length}
-              to="/admin/support"
-              icon={<LifeBuoy className="size-4" />}
+              done={!pendingEdits.length}
+              to="/admin/launch-review"
+              icon={<Rocket className="size-4" />}
               title={
-                waitingTickets.length
-                  ? `${waitingTickets.length} ticket${waitingTickets.length === 1 ? "" : "s"} waiting on you`
-                  : openTickets.length
-                    ? `${openTickets.length} open support ticket${openTickets.length === 1 ? "" : "s"}`
-                    : "No open support tickets"
+                pendingEdits.length
+                  ? `${pendingEdits.length} suggested edit${pendingEdits.length === 1 ? "" : "s"} to address`
+                  : "No suggested edits waiting"
               }
               body={
-                waitingTickets.length
-                  ? "Your web team asked a question."
-                  : openTickets.length
-                    ? `Latest: ${ticketRef(openTickets[0]!.number)} ${openTickets[0]!.subject}`
-                    : "Need a website change? Send a ticket anytime."
+                pendingEdits.length
+                  ? "Open Launch readiness to work through them."
+                  : "New edits from the review link appear in Launch readiness."
               }
             />
             <Task
@@ -518,7 +517,7 @@ function Task({
   urgent?: boolean;
   to:
     | "/admin/requests"
-    | "/admin/support"
+    | "/admin/launch-review"
     | "/admin/website"
     | "/admin/careers"
     | "/admin/credentials";

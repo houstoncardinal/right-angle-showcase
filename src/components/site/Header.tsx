@@ -80,6 +80,14 @@ function DeferredDialogs() {
       setWanted((current) => ({ ...current, request: true }));
       load();
     };
+    // Pointing at or touching a Request Service link: load the dialog and
+    // have it prepare Jobber's form right away (see ServiceRequestDialog).
+    const onIntent = (event: Event) => {
+      const link = (event.target as HTMLElement | null)?.closest?.("a");
+      if (!link || !(link.getAttribute("href") ?? "").includes("clienthub.getjobber.com")) return;
+      (window as unknown as { rasRequestWarm?: boolean }).rasRequestWarm = true;
+      load();
+    };
     const onA11y = () => {
       setWanted((current) => ({ ...current, a11y: true }));
       load();
@@ -91,6 +99,9 @@ function DeferredDialogs() {
       }
     };
     document.addEventListener("click", onClick);
+    document.addEventListener("pointerover", onIntent, { passive: true });
+    document.addEventListener("touchstart", onIntent, { passive: true });
+    document.addEventListener("focusin", onIntent);
     window.addEventListener("ras-request-open", onRequest);
     window.addEventListener("ras-a11y-open", onA11y);
     window.addEventListener("keydown", onKey);
@@ -101,6 +112,9 @@ function DeferredDialogs() {
     return () => {
       cancelled = true;
       document.removeEventListener("click", onClick);
+      document.removeEventListener("pointerover", onIntent);
+      document.removeEventListener("touchstart", onIntent);
+      document.removeEventListener("focusin", onIntent);
       window.removeEventListener("ras-request-open", onRequest);
       window.removeEventListener("ras-a11y-open", onA11y);
       window.removeEventListener("keydown", onKey);

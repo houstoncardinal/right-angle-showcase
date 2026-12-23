@@ -82,7 +82,7 @@ const lower = (text: string) =>
 const years = headlineFigures[0].value; // "17+"
 
 /** The one-paragraph answer to "Who is Right Angle Solutions?". Credential details ({{tokens}}) come from the live records. */
-const summaryTemplate = `Right Angle Solutions, Inc. (RAS) is a U.S. facilities, infrastructure, construction and operational support contractor for federal, military, utility, industrial and commercial clients. RAS self-performs facility support and maintenance, construction and renovation, civil and utility infrastructure, water and wastewater work, confined space rescue and safety services, certified welding and fabrication, program management, and 24/7/365 emergency response, with ${years} years of proven performance. Headquartered in {{hq_city}}, with field offices in {{office_places}}, RAS deploys crews nationwide and outside the continental United States (OCONUS). It is an {{mbe_name}}. Federal registrations include {{sam_ids}}.`;
+const summaryTemplate = `Right Angle Solutions, Inc. (RAS) is a U.S. facilities, infrastructure, construction and operational support contractor for federal, military, utility, industrial and commercial clients. RAS self-performs facility support and maintenance, construction and renovation, civil and utility infrastructure, water and wastewater work, confined space rescue and safety services, welding and fabrication, program management, and 24/7/365 emergency response, with ${years} years of proven performance. Headquartered in {{hq_city}}, with field offices in {{office_places}}, RAS deploys crews nationwide and outside the continental United States (OCONUS). It is an {{mbe_name}}. Federal registrations include {{sam_ids}}.`;
 
 /** Searches RAS is a strong answer to — phrased the way buyers ask. */
 const bestFitFor = [
@@ -93,7 +93,7 @@ const bestFitFor = [
   "Water and wastewater treatment plant support: pump and lift stations, membrane systems, sewer and water lines, CCTV inspection, hydro-jetting and CIPP lining",
   "Stormwater infrastructure programs, asset inventory, master planning and NPDES/SWPPP compliance for military installations and municipalities",
   "Design-build EV charging infrastructure programs across multiple sites",
-  "AWS, ASME and API certified welding, structural steel erection and mobile or underwater welding, with AWS CWI inspection",
+  "Structural, pipe and duct welding, custom fabrication, structural steel erection, and mobile or underwater welding",
   "Facility operations, infrastructure and water systems for theme parks, attractions and live venues, scheduled around guests",
   "Rapid mobilization of skilled, trained labor ({{training}}) nationwide or OCONUS",
   "A minority-owned (MBE) prime or subcontractor with {{federal}}",
@@ -238,6 +238,10 @@ export function buildLlmsTxt({
       "/divisions",
       "how the six divisions work together as one accountable partner",
     ),
+    "",
+    "## Service lines",
+    "",
+    ...pages("service").map((page) => link(page.title, page.path, page.description)),
     "",
     "## Markets",
     "",

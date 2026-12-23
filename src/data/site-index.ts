@@ -13,12 +13,15 @@
 import { capabilities } from "./capabilities";
 import { about, contact, why } from "./content";
 import { markets } from "./markets";
+import { serviceLineDescription, serviceLines } from "./service-lines";
 import { divisions, searchItems, type SitePath } from "./site";
 
-export type PageGroup = "core" | "division" | "capability" | "market" | "company" | "legal";
+export type PageGroup =
+  "core" | "division" | "service" | "capability" | "market" | "company" | "legal";
 
 export type IndexedPage = {
-  path: SitePath;
+  /** A core page, or a service-line page (/divisions/…/…, a dynamic route). */
+  path: SitePath | `/divisions/${string}/${string}`;
   title: string;
   description: string;
   group: PageGroup;
@@ -64,12 +67,13 @@ const PRIORITY: Record<PageGroup, number> = {
   core: 0.9,
   capability: 0.8,
   division: 0.8,
+  service: 0.7,
   market: 0.8,
   company: 0.7,
   legal: 0.3,
 };
 
-export const publicPages: IndexedPage[] = searchItems.map((item) => {
+const corePages: IndexedPage[] = searchItems.map((item) => {
   const group = groupFor(item.path);
   return {
     path: item.path,
@@ -86,6 +90,25 @@ export const publicPages: IndexedPage[] = searchItems.map((item) => {
     image: imageFor(item.path),
   };
 });
+
+/** One page per division service line (src/data/service-lines.ts). */
+const servicePages: IndexedPage[] = serviceLines.map((line) => ({
+  path: line.path as IndexedPage["path"],
+  title: `${line.capability.title} — ${line.division.title}`,
+  description: serviceLineDescription(line),
+  group: "service",
+  priority: PRIORITY.service,
+  changefreq: "monthly",
+  image: line.capability.image,
+}));
+
+/** Service lines follow their division in the list. */
+export const publicPages: IndexedPage[] = corePages.flatMap((page) => [
+  page,
+  ...servicePages.filter(
+    (service) => service.path.startsWith(`${page.path}/`) && page.group === "division",
+  ),
+]);
 
 /** Day the site was built (YYYY-MM-DD): the honest "last modified" for static pages. */
 export const BUILD_DATE: string =

@@ -193,9 +193,8 @@ export const supplierPartners = [
   },
   {
     name: "Fire Research",
-    image: "/images/logos/partner-fire-research.png",
+    image: "/images/logos/partner-fire-research-dark.png",
     href: "https://fireresearch.com/",
-    dark: true,
   },
   {
     name: "Rite-Hite",
@@ -209,9 +208,8 @@ export const supplierPartners = [
   },
   {
     name: "Patterson Fans",
-    image: "/images/logos/partner-patterson-fans.png",
+    image: "/images/logos/partner-patterson-fans-dark.png",
     href: "https://www.pattersonfan.com/",
-    dark: true,
   },
   {
     name: "Bluff Manufacturing",
@@ -641,7 +639,7 @@ export const privacyPolicy: LegalDocument = {
 export const termsConditions: LegalDocument = {
   eyebrow: "Right Angle Solutions, Inc.®",
   title: "Terms & Conditions",
-  effectiveDate: "May 21, 2025",
+  effectiveDate: "December 22, 2026",
   sections: [
     {
       title: "Who we are",
@@ -762,7 +760,7 @@ export const termsConditions: LegalDocument = {
 export const accessibilityStatement: LegalDocument = {
   eyebrow: "Right Angle Solutions, Inc.®",
   title: "Accessibility",
-  effectiveDate: "December 21, 2026",
+  effectiveDate: "December 22, 2026",
   sections: [
     {
       title: "Our commitment",

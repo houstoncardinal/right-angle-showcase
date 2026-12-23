@@ -7,6 +7,7 @@ import { capabilityStatement, naicsDivision } from "@/data/company";
 import { ofCategory } from "@/lib/credentials/model";
 import { useCredentials, useFill } from "./credentials/context";
 import { divisionFaqs } from "@/data/faqs";
+import { serviceLines } from "@/data/service-lines";
 import { markets } from "@/data/markets";
 import {
   EMERGENCY_PHONE,
@@ -43,6 +44,39 @@ export const actionPromises = [
     to: "/contact" as const,
   },
 ];
+
+/** "Explore {service line}": opens the service line's own page. */
+function ServiceLineLink({
+  division,
+  id,
+  title,
+  className,
+}: {
+  division: Division;
+  id: string;
+  title: string;
+  className?: string;
+}) {
+  const line = serviceLines.find(
+    (item) => item.division.slug === division.slug && item.capability.id === id,
+  );
+  if (!line) return null;
+  return (
+    <Link
+      to="/divisions/$division/$service"
+      params={{ division: division.slug, service: line.slug }}
+      className={cn(
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-brand px-5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+        className,
+      )}
+    >
+      <span className="sr-only">Explore </span>
+      <span aria-hidden="true">Service details</span>
+      <span className="sr-only">{title}</span>
+      <ArrowRight className="size-4" aria-hidden="true" />
+    </Link>
+  );
+}
 
 /**
  * The division's service lines.
@@ -243,38 +277,23 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                 ))}
               </div>
               <CheckList items={current.items} columns={2} className="mt-4" />
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                <ServiceLineLink division={division} id={current.id} title={current.title} />
                 <ButtonLink
                   href={SERVICE_REQUEST_URL}
                   icon="external"
+                  variant="ghost"
                   className="min-h-11 px-5 text-[0.8rem]"
                 >
                   Request this service
                 </ButtonLink>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => select(active - 1)}
-                    aria-label={`Previous: ${items[(active - 1 + items.length) % items.length]!.title}`}
-                    className="grid size-11 place-items-center rounded-full border border-border text-brand-ink transition-colors hover:border-brand hover:text-brand"
-                  >
-                    <ArrowRight className="size-4 rotate-180" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => select(active + 1)}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border pl-4 pr-3 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-brand-ink transition-colors hover:border-brand hover:text-brand"
-                  >
-                    Next: {items[(active + 1) % items.length]!.title}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
               </div>
             </div>
             <div className="relative min-h-[26rem] overflow-hidden bg-navy">
               <img
                 src={current.image}
                 srcSet={srcSetFor(current.image)}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt={altFor(current.image, `${current.title} by Right Angle Solutions`)}
                 loading="lazy"
                 className="absolute inset-0 size-full object-cover"
@@ -362,6 +381,7 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                         <img
                           src={item.image}
                           srcSet={srcSetFor(item.image)}
+                          sizes="(min-width: 1024px) 33vw, 100vw"
                           alt={altFor(item.image, `${item.title} by Right Angle Solutions`)}
                           loading="lazy"
                           className="absolute inset-0 size-full object-cover"
@@ -377,23 +397,20 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                       </div>
                       <CheckList items={item.items} columns={2} className="mt-3" />
                       <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                        <ServiceLineLink
+                          division={division}
+                          id={item.id}
+                          title={item.title}
+                          className="min-h-12 w-full"
+                        />
                         <ButtonLink
                           href={SERVICE_REQUEST_URL}
                           icon="external"
-                          className="w-full min-h-12 text-[0.82rem]"
+                          variant="ghost"
+                          className="min-h-12 w-full text-[0.82rem]"
                         >
                           Request this service
                         </ButtonLink>
-                        {index < items.length - 1 ? (
-                          <button
-                            type="button"
-                            onClick={() => toggle(index + 1)}
-                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-border font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-brand-ink transition-colors hover:border-brand hover:text-brand"
-                          >
-                            Next: {items[index + 1]!.title}
-                            <ArrowRight className="size-4" aria-hidden="true" />
-                          </button>
-                        ) : null}
                       </div>
                     </div>
                   </div>
@@ -575,9 +592,7 @@ export function DivisionPage({ division }: { division: Division }) {
         }
       />
 
-      {division.slug === "safety" ? (
-        <TrustBadges text="The credentials and memberships behind the RAS safety program." />
-      ) : null}
+      {division.slug === "safety" ? <TrustBadges /> : null}
 
       {/* 1. What we do */}
       <ServiceExplorer division={division} number={number} />
@@ -599,7 +614,7 @@ export function DivisionPage({ division }: { division: Division }) {
               >
                 {division.intro.title}
               </h2>
-              <Paragraphs items={introParagraphs} visible={1} collapse="all" />
+              <Paragraphs items={introParagraphs} />
               {/* How we deliver — the four commitments, condensed */}
               <div className="mt-6">
                 <h3 className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
@@ -649,6 +664,7 @@ export function DivisionPage({ division }: { division: Division }) {
               <img
                 src={division.images.feature}
                 srcSet={srcSetFor(division.images.feature)}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt={altFor(
                   division.images.feature,
                   `${division.title} work by Right Angle Solutions`,
@@ -719,6 +735,7 @@ export function DivisionPage({ division }: { division: Division }) {
                         <img
                           src={market.card.image.src}
                           srcSet={srcSetFor(market.card.image.src)}
+                          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 160px"
                           alt=""
                           loading="lazy"
                           className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04] motion-reduce:transition-none"

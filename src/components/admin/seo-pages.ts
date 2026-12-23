@@ -6,6 +6,7 @@
 import { capabilities } from "@/data/capabilities";
 import { PAGE_KEYWORDS, SBA_KEYWORDS } from "@/data/keywords";
 import { markets } from "@/data/markets";
+import { serviceLineDescription, serviceLines, serviceLineTitle } from "@/data/service-lines";
 import { divisions } from "@/data/site";
 
 export type PageRow = {
@@ -30,6 +31,13 @@ export const sitePages: PageRow[] = [
     path: d.path,
     metaTitle: d.metaTitle,
     description: d.metaDescription,
+  })),
+  ...serviceLines.map((line) => ({
+    group: "Service lines",
+    title: `${line.capability.title} (${line.division.title})`,
+    path: line.path,
+    metaTitle: serviceLineTitle(line),
+    description: serviceLineDescription(line),
   })),
   ...capabilities.map((c) => ({
     group: "Capabilities",

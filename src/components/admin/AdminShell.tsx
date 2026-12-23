@@ -14,11 +14,9 @@ import {
   CornerDownLeft,
   ExternalLink,
   FileText,
-  FolderOpen,
   Globe2,
   Inbox,
   LayoutDashboard,
-  LifeBuoy,
   MapPin,
   Menu,
   Newspaper,
@@ -33,6 +31,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { searchItems } from "@/data/site";
+import { isPending } from "@/data/site-review";
 import { cn } from "@/lib/utils";
 import { useAdminData, useAnalytics, useCareers, useSetDemoMode } from "./kit";
 import { useLaunchReview } from "./LaunchReviewScreen";
@@ -48,8 +47,6 @@ export type AdminPath =
   | "/admin/website"
   | "/admin/credentials"
   | "/admin/locations"
-  | "/admin/support"
-  | "/admin/resources"
   | "/admin/launch-review";
 
 type NavItem = {
@@ -74,17 +71,6 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
         label: "Analytics",
         icon: BarChart3,
         hint: "Visitors, pages and behavior",
-      },
-    ],
-  },
-  {
-    heading: "Launch",
-    items: [
-      {
-        to: "/admin/launch-review",
-        label: "Launch readiness",
-        icon: Rocket,
-        hint: "Client approvals and feedback before launch",
       },
     ],
   },
@@ -115,10 +101,16 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
     heading: "Website",
     items: [
       {
+        to: "/admin/launch-review",
+        label: "Launch readiness",
+        icon: Rocket,
+        hint: "Suggested edits and page sign-offs before launch",
+      },
+      {
         to: "/admin/website",
         label: "Website & SEO",
         icon: Globe2,
-        hint: "Pages, search snippets, site health and data",
+        hint: "Search rankings health, page speed and fixes",
       },
       {
         to: "/admin/credentials",
@@ -138,18 +130,6 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
         icon: Newspaper,
         hint: "Articles that bring in new clients",
       },
-      {
-        to: "/admin/resources",
-        label: "Company resources",
-        icon: FolderOpen,
-        hint: "Registrations, codes and brand assets",
-      },
-    ],
-  },
-  {
-    heading: "Help",
-    items: [
-      { to: "/admin/support", label: "Support", icon: LifeBuoy, hint: "Tickets to your web team" },
     ],
   },
 ];
@@ -192,7 +172,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return alerts.expired.length + alerts.expiring.length;
   })();
   const unread = data?.submissions.filter((item) => !item.read && !item.spam).length ?? 0;
-  const openTickets = data?.tickets.filter((ticket) => ticket.status !== "resolved").length ?? 0;
   const newApplicants =
     careers.data?.applications.filter((item) => !item.read && !item.spam).length ?? 0;
   const requestsToday = today.data?.current.at(-1)?.events["request_service"] ?? 0;
@@ -204,12 +183,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const counts: Partial<Record<AdminPath, number>> = {
     "/admin/requests": unread,
-    "/admin/support": openTickets,
     "/admin/careers": newApplicants,
     "/admin/credentials": credentialAlert,
     "/admin/service-requests": requestsToday,
-    "/admin/launch-review":
-      launch.data?.feedback.filter((item) => item.status === "open").length ?? 0,
+    "/admin/launch-review": launch.data?.feedback.filter((item) => isPending(item)).length ?? 0,
   };
 
   const nav = (
@@ -538,13 +515,6 @@ function CreateMenu() {
       icon: MapPin,
       search: { new: "office" },
     },
-    {
-      to: "/admin/support",
-      label: "Support ticket",
-      hint: "Ask the web team",
-      icon: LifeBuoy,
-      search: { new: 1 },
-    },
   ];
   return (
     <div ref={ref} className="relative">
@@ -653,14 +623,6 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         hint: "Locations",
         icon: MapPin,
         run: go("/admin/locations", { new: "area" }),
-      },
-      {
-        id: "ticket",
-        group: "Actions",
-        label: "Ask the web team for a change",
-        hint: "Support",
-        icon: LifeBuoy,
-        run: go("/admin/support"),
       },
       ...ALL_ITEMS.map((item) => ({
         id: item.to,
@@ -818,11 +780,7 @@ function SampleDataBar() {
         type="button"
         disabled={setDemo.isPending}
         onClick={() => {
-          if (
-            window.confirm(
-              "Remove all sample requests, tickets and traffic? Real data is not affected.",
-            )
-          )
+          if (window.confirm("Remove all sample requests and traffic? Real data is not affected."))
             setDemo.mutate(false);
         }}
         className="shrink-0 self-start rounded-md border border-blue-200 bg-white px-3 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100 disabled:opacity-50 sm:self-auto"

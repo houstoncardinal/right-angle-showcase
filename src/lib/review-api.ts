@@ -17,6 +17,7 @@ import { z } from "zod";
 
 import {
   FEEDBACK_KIND_IDS,
+  FEEDBACK_STATUS_IDS,
   LIMITS,
   describeEdit,
   emptyDecisions,
@@ -62,7 +63,10 @@ const key = z.string().min(1).max(LIMITS.key);
 
 /* --------------------------------------------------------------- Read -- */
 
-export const getReview = createServerFn({ method: "GET" }).handler(async () => {
+/** An edit as reviewers see it: without the developer's private note. */
+const forReviewers = ({ note: _note, ...item }: ReviewFeedback): ReviewFeedback => item;
+
+async function readReview(withNotes: boolean) {
   const store = await kv();
   const [decisions, feedback, inventory] = await Promise.all([
     store.get<ReviewDecisions>(DECISIONS),
@@ -71,11 +75,19 @@ export const getReview = createServerFn({ method: "GET" }).handler(async () => {
   ]);
   return {
     decisions: { ...emptyDecisions(), ...decisions },
-    feedback: feedback.sort((a, b) => b.number - a.number),
+    feedback: feedback
+      .map((item) => (withNotes ? item : forReviewers(item)))
+      .sort((a, b) => b.number - a.number),
     inventory,
     storage: store.mode,
   };
-});
+}
+
+/** For the review page and review mode on the site. */
+export const getReview = createServerFn({ method: "GET" }).handler(() => readReview(false));
+
+/** For /admin › Launch readiness: includes the developer's private notes. */
+export const getReviewAdmin = createServerFn({ method: "GET" }).handler(() => readReview(true));
 
 /* ---------------------------------------------------------- Decisions -- */
 
@@ -383,7 +395,7 @@ export const editReviewFeedback = createServerFn({ method: "POST" })
     const body = cleanText(data.body, LIMITS.body);
     if (!body) throw visibleError("Please add a note.");
     const by = cleanLine(data.reviewer, LIMITS.name);
-    return store.update<ReviewFeedback>(id, (item) => {
+    const next = await store.update<ReviewFeedback>(id, (item) => {
       if (!item) throw visibleError("That edit was removed.");
       if (item.status !== "open" || item.by !== by)
         throw visibleError("Only open edits you added can be changed.");
@@ -392,6 +404,7 @@ export const editReviewFeedback = createServerFn({ method: "POST" })
         : undefined;
       return { ...item, kind: data.kind, body, ...(context ? { context } : {}) };
     });
+    return forReviewers(next);
   });
 
 /**
@@ -405,15 +418,18 @@ export const setReviewFeedbackStatus = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const store = await guard(400);
     const by = cleanLine(data.reviewer, LIMITS.name);
-    return store.update<ReviewFeedback>(`${FEEDBACK}${data.id}`, (item) => {
+    const next = await store.update<ReviewFeedback>(`${FEEDBACK}${data.id}`, (item) => {
       if (!item) throw visibleError("That edit was removed.");
+      const at = new Date().toISOString();
       return {
         ...item,
         status: data.status,
         resolvedBy: data.status === "open" ? "" : by,
-        resolvedAt: data.status === "open" ? "" : new Date().toISOString(),
+        resolvedAt: data.status === "open" ? "" : at,
+        log: [...(item.log ?? []), { status: data.status, by, at }].slice(-50),
       };
     });
+    return forReviewers(next);
   });
 
 /* ---------------------------------------------------------- Inventory -- */
@@ -451,30 +467,41 @@ export const saveReviewInventory = createServerFn({ method: "POST" })
 
 /* -------------------------------------------------------------- Admin -- */
 
-/** The RAS team resolves, dismisses or reopens feedback, with an optional reply. */
+/**
+ * The developer sets an edit's status (open, in progress, done, closed),
+ * with an optional reply to the reviewer and a private note. Each change is
+ * logged with who made it and when.
+ */
 export const updateReviewFeedback = createServerFn({ method: "POST" })
   .validator(
     z.object({
       id: z.string().min(1).max(64),
-      status: z.enum(["open", "resolved", "dismissed"]),
+      status: z.enum(FEEDBACK_STATUS_IDS).optional(),
       response: z.string().max(LIMITS.body).optional(),
+      note: z.string().max(LIMITS.body).optional(),
       by: z.string().max(LIMITS.name).default("RAS team"),
     }),
   )
   .handler(async ({ data }) => {
     const store = await kv();
-    const id = `${FEEDBACK}${data.id}`;
-    const item = await store.get<ReviewFeedback>(id);
-    if (!item) throw new Error("Feedback not found");
-    const next: ReviewFeedback = {
-      ...item,
-      status: data.status,
-      response: data.response !== undefined ? cleanText(data.response, LIMITS.body) : item.response,
-      resolvedBy: data.status === "open" ? "" : cleanLine(data.by, LIMITS.name) || "RAS team",
-      resolvedAt: data.status === "open" ? "" : new Date().toISOString(),
-    };
-    await store.set(id, next);
-    return next;
+    const by = cleanLine(data.by, LIMITS.name) || "RAS team";
+    const now = new Date().toISOString();
+    return store.update<ReviewFeedback>(`${FEEDBACK}${data.id}`, (item) => {
+      if (!item) throw visibleError("That edit was removed.");
+      const status = data.status ?? item.status;
+      const changed = status !== item.status;
+      const done = status === "resolved" || status === "dismissed";
+      return {
+        ...item,
+        status,
+        response:
+          data.response !== undefined ? cleanText(data.response, LIMITS.body) : item.response,
+        ...(data.note !== undefined ? { note: cleanText(data.note, LIMITS.body) } : {}),
+        resolvedBy: done ? (changed ? by : item.resolvedBy || by) : "",
+        resolvedAt: done ? (changed ? now : item.resolvedAt || now) : "",
+        log: changed ? [...(item.log ?? []), { status, by, at: now }].slice(-50) : (item.log ?? []),
+      };
+    });
   });
 
 export const deleteReviewFeedback = createServerFn({ method: "POST" })

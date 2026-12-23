@@ -30,9 +30,7 @@ import { Route as AdminCredentialsRouteImport } from './routes/admin.credentials
 import { Route as AdminLaunchReviewRouteImport } from './routes/admin.launch-review'
 import { Route as AdminLocationsRouteImport } from './routes/admin.locations'
 import { Route as AdminRequestsRouteImport } from './routes/admin.requests'
-import { Route as AdminResourcesRouteImport } from './routes/admin.resources'
 import { Route as AdminServiceRequestsRouteImport } from './routes/admin.service-requests'
-import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminWebsiteRouteImport } from './routes/admin.website'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -67,6 +65,7 @@ import { Route as MarketsCommercialIndustrialRouteImport } from './routes/market
 import { Route as MarketsFederalDefenseRouteImport } from './routes/markets.federal-defense'
 import { Route as MarketsInfrastructureRouteImport } from './routes/markets.infrastructure'
 import { Route as MarketsSustainabilityRouteImport } from './routes/markets.sustainability'
+import { Route as DivisionsDivisionServiceRouteImport } from './routes/divisions.$division.$service'
 import { Route as MediaBlogFileRouteImport } from './routes/media.blog.$file'
 import { Route as MediaReviewFileRouteImport } from './routes/media.review.$file'
 import { Route as MediaSupportFileRouteImport } from './routes/media.support.$file'
@@ -176,19 +175,9 @@ const AdminRequestsRoute = AdminRequestsRouteImport.update({
   path: '/requests',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminResourcesRoute = AdminResourcesRouteImport.update({
-  id: '/resources',
-  path: '/resources',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminServiceRequestsRoute = AdminServiceRequestsRouteImport.update({
   id: '/service-requests',
   path: '/service-requests',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSupportRoute = AdminSupportRouteImport.update({
-  id: '/support',
-  path: '/support',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminWebsiteRoute = AdminWebsiteRouteImport.update({
@@ -375,6 +364,12 @@ const MarketsSustainabilityRoute = MarketsSustainabilityRouteImport.update({
   path: '/markets/sustainability',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DivisionsDivisionServiceRoute =
+  DivisionsDivisionServiceRouteImport.update({
+    id: '/divisions/$division/$service',
+    path: '/divisions/$division/$service',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const MediaBlogFileRoute = MediaBlogFileRouteImport.update({
   id: '/media/blog/$file',
   path: '/media/blog/$file',
@@ -412,9 +407,7 @@ export interface FileRoutesByFullPath {
   '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/requests': typeof AdminRequestsRoute
-  '/admin/resources': typeof AdminResourcesRoute
   '/admin/service-requests': typeof AdminServiceRequestsRoute
-  '/admin/support': typeof AdminSupportRoute
   '/admin/website': typeof AdminWebsiteRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
@@ -450,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/careers/': typeof CareersIndexRoute
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
+  '/divisions/$division/$service': typeof DivisionsDivisionServiceRoute
   '/media/blog/$file': typeof MediaBlogFileRoute
   '/media/review/$file': typeof MediaReviewFileRoute
   '/media/support/$file': typeof MediaSupportFileRoute
@@ -474,9 +468,7 @@ export interface FileRoutesByTo {
   '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/requests': typeof AdminRequestsRoute
-  '/admin/resources': typeof AdminResourcesRoute
   '/admin/service-requests': typeof AdminServiceRequestsRoute
-  '/admin/support': typeof AdminSupportRoute
   '/admin/website': typeof AdminWebsiteRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
@@ -512,6 +504,7 @@ export interface FileRoutesByTo {
   '/careers': typeof CareersIndexRoute
   '/divisions': typeof DivisionsIndexRoute
   '/markets': typeof MarketsIndexRoute
+  '/divisions/$division/$service': typeof DivisionsDivisionServiceRoute
   '/media/blog/$file': typeof MediaBlogFileRoute
   '/media/review/$file': typeof MediaReviewFileRoute
   '/media/support/$file': typeof MediaSupportFileRoute
@@ -538,9 +531,7 @@ export interface FileRoutesById {
   '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/requests': typeof AdminRequestsRoute
-  '/admin/resources': typeof AdminResourcesRoute
   '/admin/service-requests': typeof AdminServiceRequestsRoute
-  '/admin/support': typeof AdminSupportRoute
   '/admin/website': typeof AdminWebsiteRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/rss.xml': typeof BlogRssDotxmlRoute
@@ -576,6 +567,7 @@ export interface FileRoutesById {
   '/careers/': typeof CareersIndexRoute
   '/divisions/': typeof DivisionsIndexRoute
   '/markets/': typeof MarketsIndexRoute
+  '/divisions/$division/$service': typeof DivisionsDivisionServiceRoute
   '/media/blog/$file': typeof MediaBlogFileRoute
   '/media/review/$file': typeof MediaReviewFileRoute
   '/media/support/$file': typeof MediaSupportFileRoute
@@ -603,9 +595,7 @@ export interface FileRouteTypes {
     | '/admin/launch-review'
     | '/admin/locations'
     | '/admin/requests'
-    | '/admin/resources'
     | '/admin/service-requests'
-    | '/admin/support'
     | '/admin/website'
     | '/blog/$slug'
     | '/blog/rss.xml'
@@ -641,6 +631,7 @@ export interface FileRouteTypes {
     | '/careers/'
     | '/divisions/'
     | '/markets/'
+    | '/divisions/$division/$service'
     | '/media/blog/$file'
     | '/media/review/$file'
     | '/media/support/$file'
@@ -665,9 +656,7 @@ export interface FileRouteTypes {
     | '/admin/launch-review'
     | '/admin/locations'
     | '/admin/requests'
-    | '/admin/resources'
     | '/admin/service-requests'
-    | '/admin/support'
     | '/admin/website'
     | '/blog/$slug'
     | '/blog/rss.xml'
@@ -703,6 +692,7 @@ export interface FileRouteTypes {
     | '/careers'
     | '/divisions'
     | '/markets'
+    | '/divisions/$division/$service'
     | '/media/blog/$file'
     | '/media/review/$file'
     | '/media/support/$file'
@@ -728,9 +718,7 @@ export interface FileRouteTypes {
     | '/admin/launch-review'
     | '/admin/locations'
     | '/admin/requests'
-    | '/admin/resources'
     | '/admin/service-requests'
-    | '/admin/support'
     | '/admin/website'
     | '/blog/$slug'
     | '/blog/rss.xml'
@@ -766,6 +754,7 @@ export interface FileRouteTypes {
     | '/careers/'
     | '/divisions/'
     | '/markets/'
+    | '/divisions/$division/$service'
     | '/media/blog/$file'
     | '/media/review/$file'
     | '/media/support/$file'
@@ -818,6 +807,7 @@ export interface RootRouteChildren {
   CareersIndexRoute: typeof CareersIndexRoute
   DivisionsIndexRoute: typeof DivisionsIndexRoute
   MarketsIndexRoute: typeof MarketsIndexRoute
+  DivisionsDivisionServiceRoute: typeof DivisionsDivisionServiceRoute
   MediaBlogFileRoute: typeof MediaBlogFileRoute
   MediaReviewFileRoute: typeof MediaReviewFileRoute
   MediaSupportFileRoute: typeof MediaSupportFileRoute
@@ -972,25 +962,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRequestsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/resources': {
-      id: '/admin/resources'
-      path: '/resources'
-      fullPath: '/admin/resources'
-      preLoaderRoute: typeof AdminResourcesRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/service-requests': {
       id: '/admin/service-requests'
       path: '/service-requests'
       fullPath: '/admin/service-requests'
       preLoaderRoute: typeof AdminServiceRequestsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/support': {
-      id: '/admin/support'
-      path: '/support'
-      fullPath: '/admin/support'
-      preLoaderRoute: typeof AdminSupportRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/website': {
@@ -1231,6 +1207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketsSustainabilityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/divisions/$division/$service': {
+      id: '/divisions/$division/$service'
+      path: '/divisions/$division/$service'
+      fullPath: '/divisions/$division/$service'
+      preLoaderRoute: typeof DivisionsDivisionServiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/media/blog/$file': {
       id: '/media/blog/$file'
       path: '/media/blog/$file'
@@ -1263,9 +1246,7 @@ interface AdminRouteChildren {
   AdminLaunchReviewRoute: typeof AdminLaunchReviewRoute
   AdminLocationsRoute: typeof AdminLocationsRoute
   AdminRequestsRoute: typeof AdminRequestsRoute
-  AdminResourcesRoute: typeof AdminResourcesRoute
   AdminServiceRequestsRoute: typeof AdminServiceRequestsRoute
-  AdminSupportRoute: typeof AdminSupportRoute
   AdminWebsiteRoute: typeof AdminWebsiteRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -1278,9 +1259,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminLaunchReviewRoute: AdminLaunchReviewRoute,
   AdminLocationsRoute: AdminLocationsRoute,
   AdminRequestsRoute: AdminRequestsRoute,
-  AdminResourcesRoute: AdminResourcesRoute,
   AdminServiceRequestsRoute: AdminServiceRequestsRoute,
-  AdminSupportRoute: AdminSupportRoute,
   AdminWebsiteRoute: AdminWebsiteRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -1344,6 +1323,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareersIndexRoute: CareersIndexRoute,
   DivisionsIndexRoute: DivisionsIndexRoute,
   MarketsIndexRoute: MarketsIndexRoute,
+  DivisionsDivisionServiceRoute: DivisionsDivisionServiceRoute,
   MediaBlogFileRoute: MediaBlogFileRoute,
   MediaReviewFileRoute: MediaReviewFileRoute,
   MediaSupportFileRoute: MediaSupportFileRoute,

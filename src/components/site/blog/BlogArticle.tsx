@@ -408,6 +408,7 @@ export function BlogArticle({
             <img
               src={post.cover.src}
               srcSet={srcSetFor(post.cover.src)}
+              sizes="100vw"
               alt={post.cover.alt}
               fetchPriority="high"
               className="aspect-[4/3] w-full object-cover sm:aspect-[16/8] lg:aspect-[21/9]"
@@ -624,6 +625,7 @@ export function BlogArticle({
                       <img
                         src={service.image}
                         srcSet={srcSetFor(service.image)}
+                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         alt={altFor(service.image)}
                         loading="lazy"
                         className="aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
@@ -704,6 +706,7 @@ export function BlogArticle({
         <img
           src={post.cover.src}
           srcSet={srcSetFor(post.cover.src)}
+          sizes="100vw"
           alt=""
           loading="lazy"
           className="absolute inset-0 -z-20 size-full object-cover opacity-25"

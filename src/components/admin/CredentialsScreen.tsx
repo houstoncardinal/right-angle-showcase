@@ -37,6 +37,7 @@ import {
 import { cn } from "@/lib/utils";
 import { CredentialIcon } from "@/components/site/credentials/parts";
 import { CredentialEditor, LiveLine } from "./CredentialEditor";
+import { CredentialsOverview } from "./CredentialsOverview";
 import {
   GROUPS,
   NUMBER_LABEL,
@@ -58,6 +59,7 @@ import { Button, Empty, Loading, PageHeader, Screen, Segmented } from "./kit";
 /** What the right-hand panel shows: a group, everything, what needs attention, or removed. */
 type View = { kind: "group"; index: number } | { kind: "all" | "attention" | "removed" };
 type Show = "all" | "showing" | "hidden";
+type Sort = "order" | "expiry" | "name";
 type Status = { text: string; live?: LiveStatus; undo?: () => void };
 type Change = Partial<ReturnType<typeof toInput>>;
 
@@ -74,6 +76,7 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
   const [view, setView] = useState<View>({ kind: "group", index: 0 });
   const [show, setShow] = useState<Show>("all");
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<Sort>("order");
   const [editing, setEditing] = useState<{
     item?: AdminCredential;
     start: ReturnType<typeof blankInput>;
@@ -91,7 +94,6 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
   );
   const removed = useMemo(() => items.filter((item) => item.deletedAt), [items]);
   const alerts = useMemo(() => credentialAlerts(items, today), [items, today]);
-  const urgent = [...alerts.expired, ...alerts.expiring];
   const attentionIds = useMemo(
     () =>
       new Set([...alerts.expired, ...alerts.expiring, ...alerts.unchecked].map((item) => item.id)),
@@ -130,7 +132,16 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
       : group
         ? group.categories.includes(item.category)
         : true;
-  const shown = active.filter((item) => inView(item) && matches(item) && passesShow(item));
+  const shown = active
+    .filter((item) => inView(item) && matches(item) && passesShow(item))
+    .sort((a, b) =>
+      sort === "name"
+        ? a.name.localeCompare(b.name)
+        : sort === "expiry"
+          ? (a.expirationDate ?? "9999").localeCompare(b.expirationDate ?? "9999") ||
+            a.name.localeCompare(b.name)
+          : 0,
+    );
   const sections = (group ? [group] : GROUPS)
     .map((entry) => ({
       ...entry,
@@ -290,29 +301,17 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
           Local preview: changes here are held in memory and reset when the dev server restarts.
         </Notice>
       ) : null}
-      {urgent.length ? (
-        <Notice>
-          <span>
-            {urgent.length === 1 ? (
-              <>
-                <b>{urgent[0]!.name}</b> {expiryText(urgent[0]!, today).toLowerCase()}.
-              </>
-            ) : (
-              <>
-                <b>{urgent.length} credentials</b> are expired or expire within 90 days.
-              </>
-            )}{" "}
-            <button
-              type="button"
-              className="font-medium underline underline-offset-2"
-              onClick={() =>
-                urgent.length === 1 ? open(urgent[0]!) : setView({ kind: "attention" })
-              }
-            >
-              {urgent.length === 1 ? "Update it" : "Review them"}
-            </button>
-          </span>
-        </Notice>
+      {active.length ? (
+        <CredentialsOverview
+          items={active}
+          alerts={alerts}
+          today={today}
+          onAttention={() => {
+            setQuery("");
+            setView({ kind: "attention" });
+          }}
+          onOpen={open}
+        />
       ) : null}
 
       <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-4">
@@ -414,7 +413,19 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
               </span>
             </h2>
             {current.kind !== "removed" ? (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex items-center gap-1.5 text-[0.76rem] text-slate-500">
+                  <span className="sr-only sm:not-sr-only">Sort</span>
+                  <select
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value as Sort)}
+                    className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-[0.8rem] text-slate-700 outline-none focus:border-brand"
+                  >
+                    <option value="order">List order</option>
+                    <option value="expiry">Expires soonest</option>
+                    <option value="name">Name A–Z</option>
+                  </select>
+                </label>
                 <Segmented
                   label="Show"
                   value={show}
@@ -494,17 +505,18 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
                           today={today}
                           onShowing={(value) => void setShowing(item, value)}
                           onEdit={() => open(item)}
+                          onDelete={() => void removeItem(item)}
                         />
                       ))}
                     </ul>
                   ) : (
                     <>
-                      <div className="hidden grid-cols-[minmax(0,1fr)_9rem_9.5rem_2.75rem_2.25rem] gap-3 2xl:grid-cols-[minmax(0,1fr)_10rem_10.5rem_8.5rem_2.25rem] border-b border-slate-100 px-4 py-1.5 text-[0.7rem] font-medium text-slate-500 lg:grid">
+                      <div className="hidden grid-cols-[minmax(0,1fr)_9rem_9.5rem_2.75rem_4.75rem] gap-3 2xl:grid-cols-[minmax(0,1fr)_10rem_10.5rem_8.5rem_4.75rem] border-b border-slate-100 px-4 py-1.5 text-[0.7rem] font-medium text-slate-500 lg:grid">
                         <span>Credential</span>
                         <span>Number</span>
                         <span>Expires</span>
                         <span>Website</span>
-                        <span className="sr-only">Edit</span>
+                        <span className="sr-only">Edit or delete</span>
                       </div>
                       <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white lg:rounded-none lg:border-0">
                         {section.rows.map((item) => (
@@ -515,6 +527,7 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
                             onChange={(change) => void update(item, change)}
                             onShowing={(value) => void setShowing(item, value)}
                             onEdit={() => open(item)}
+                            onDelete={() => void removeItem(item)}
                           />
                         ))}
                       </ul>
@@ -693,18 +706,20 @@ function Row({
   onChange,
   onShowing,
   onEdit,
+  onDelete,
 }: {
   item: AdminCredential;
   today: string;
   onChange: (change: Change) => void;
   onShowing: (value: boolean) => void;
   onEdit: () => void;
+  onDelete: () => void;
 }) {
   const state = websiteState(item, today);
   const hasNumber = item.category !== "business_classification";
   const hasDates = !["naics", "business_classification"].includes(item.category);
   return (
-    <li className="grid gap-3 px-3.5 py-3.5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_9rem_9.5rem_2.75rem_2.25rem] lg:items-center 2xl:grid-cols-[minmax(0,1fr)_10rem_10.5rem_8.5rem_2.25rem] lg:gap-3 lg:py-2">
+    <li className="group/row grid gap-3 px-3.5 py-3.5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_9rem_9.5rem_2.75rem_4.75rem] lg:items-center 2xl:grid-cols-[minmax(0,1fr)_10rem_10.5rem_8.5rem_4.75rem] lg:gap-3 lg:py-2">
       <div className="flex items-start justify-between gap-3 lg:contents">
         <button
           type="button"
@@ -736,8 +751,9 @@ function Row({
             ) : null}
           </span>
         </button>
-        <span className="shrink-0 lg:hidden">
+        <span className="flex shrink-0 items-center gap-1 lg:hidden">
           <Switch item={item} today={today} onShowing={onShowing} compact />
+          <DeleteButton name={item.name} onDelete={onDelete} />
         </span>
       </div>
 
@@ -771,14 +787,17 @@ function Row({
 
       <div className="hidden lg:contents">
         <Switch item={item} today={today} onShowing={onShowing} />
-        <Button
-          variant="secondary"
-          onClick={onEdit}
-          aria-label={`Edit ${item.name}`}
-          className="h-11 px-4 lg:size-9 lg:p-0"
-        >
-          <Pencil className="size-4" /> <span className="lg:sr-only">Edit</span>
-        </Button>
+        <span className="flex items-center justify-end gap-1">
+          <Button
+            variant="secondary"
+            onClick={onEdit}
+            aria-label={`Edit ${item.name}`}
+            className="h-11 px-4 lg:size-9 lg:p-0"
+          >
+            <Pencil className="size-4" /> <span className="lg:sr-only">Edit</span>
+          </Button>
+          <DeleteButton name={item.name} onDelete={onDelete} />
+        </span>
       </div>
     </li>
   );
@@ -790,11 +809,13 @@ function Tile({
   today,
   onShowing,
   onEdit,
+  onDelete,
 }: {
   item: AdminCredential;
   today: string;
   onShowing: (value: boolean) => void;
   onEdit: () => void;
+  onDelete: () => void;
 }) {
   const state = websiteState(item, today);
   return (
@@ -816,7 +837,23 @@ function Tile({
         ) : null}
       </button>
       <Switch item={item} today={today} onShowing={onShowing} compact />
+      <DeleteButton name={item.name} onDelete={onDelete} />
     </li>
+  );
+}
+
+/** Moves a credential to Trash in one click; the toast offers Undo. */
+function DeleteButton({ name, onDelete }: { name: string; onDelete: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onDelete}
+      aria-label={`Delete ${name}`}
+      title="Delete (moves to Trash, with Undo)"
+      className="grid size-11 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:text-rose-600 lg:size-9"
+    >
+      <Trash2 className="size-4" />
+    </button>
   );
 }
 

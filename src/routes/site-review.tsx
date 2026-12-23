@@ -6,7 +6,6 @@ import {
   type ReviewSearch,
   type ReviewView,
 } from "@/components/review/SiteReview";
-import type { PageTab } from "@/components/review/ReviewPage";
 
 /**
  * /site-review — the client website review. Unlisted: not in the menus,
@@ -15,11 +14,10 @@ import type { PageTab } from "@/components/review/ReviewPage";
  */
 const MODES: ReviewMode[] = ["pages", "edits"];
 const VIEWS: ReviewView[] = ["chrome", "media", "links"];
-const TABS: PageTab[] = ["review", "text", "media", "links", "search"];
 
 export const Route = createFileRoute("/site-review")({
   validateSearch: (search: Record<string, unknown>): ReviewSearch => {
-    const { mode, page, view, tab } = search;
+    const { mode, page, view } = search;
     return {
       // "feedback" is the old name of the Edits section (older links).
       mode:
@@ -30,7 +28,6 @@ export const Route = createFileRoute("/site-review")({
             : undefined,
       page: typeof page === "string" && page.startsWith("/") ? page.slice(0, 300) : undefined,
       view: VIEWS.includes(view as ReviewView) ? (view as ReviewView) : undefined,
-      tab: TABS.includes(tab as PageTab) && tab !== "review" ? (tab as PageTab) : undefined,
     };
   },
   head: () => ({
@@ -55,7 +52,6 @@ function SiteReviewRoute() {
             mode: next.mode === "pages" ? undefined : next.mode,
             page: next.page,
             view: next.page ? undefined : next.view,
-            tab: next.page && next.tab !== "review" ? next.tab : undefined,
           },
         })
       }

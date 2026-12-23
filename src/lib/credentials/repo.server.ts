@@ -27,7 +27,7 @@ import {
   todayPacific,
 } from "./model";
 import { visibleError } from "../form-security";
-import { supabaseConfig } from "../supabase-store";
+import { supabaseConfig, supabaseEnv } from "../supabase-store";
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
@@ -60,24 +60,8 @@ export const DOCUMENT_BUCKET = "credential-documents";
 /* --------------------------------------------------------------- Clients -- */
 
 function publicConfig() {
-  const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
-  const rawUrl =
-    env["VITE_SUPABASE_URL"] ||
-    process.env["VITE_SUPABASE_URL"] ||
-    process.env["SUPABASE_URL"] ||
-    "";
-  const key =
-    env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
-    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
-    process.env["SUPABASE_ANON_KEY"] ||
-    "";
-  let url = "";
-  try {
-    url = rawUrl ? new URL(rawUrl).origin : "";
-  } catch {
-    url = "";
-  }
-  return { url, key };
+  const { url, publishableKey } = supabaseEnv();
+  return { url, key: publishableKey };
 }
 
 let publicClientPromise: Promise<SupabaseClient> | undefined;
@@ -242,14 +226,24 @@ export async function readPublic(): Promise<CredentialSet> {
         items: store.items.filter((item) => isLive(item, today)).map(toPublic),
       };
     }
-    if (!client) throw new Error("Supabase is not configured");
-    const { data, error } = await client
-      .from("credentials")
-      .select(PUBLIC_SELECT)
-      .order("sort_order")
-      .order("name");
-    if (error) throw error;
-    const set: CredentialSet = { status: "ok", loadedAt, items: (data ?? []).map(fromRow) };
+    let items: PublicCredential[];
+    if (client) {
+      const { data, error } = await client
+        .from("credentials")
+        .select(PUBLIC_SELECT)
+        .order("sort_order")
+        .order("name");
+      if (error) throw error;
+      items = (data ?? []).map(fromRow);
+    } else {
+      // No publishable key on this host: read with the server key and apply
+      // the same visibility rules the database policy does.
+      const admin = await readAdmin();
+      if (admin.mode !== "supabase") throw new Error("Supabase is not configured");
+      const today = todayPacific();
+      items = admin.items.filter((item) => isLive(item, today)).map(toPublic);
+    }
+    const set: CredentialSet = { status: "ok", loadedAt, items };
     void remember(set);
     return set;
   } catch (error) {

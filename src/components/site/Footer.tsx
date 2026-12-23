@@ -137,7 +137,7 @@ export function Footer() {
             >
               <Siren className="size-4 shrink-0" aria-hidden="true" />
               <span className="leading-none">
-                <span className="block font-display text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-white/85">
+                <span className="block font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-white/85">
                   24/7 Emergency
                 </span>
                 <span className="mt-1 block whitespace-nowrap font-display text-[0.98rem] font-semibold tracking-[0.02em]">
@@ -151,7 +151,7 @@ export function Footer() {
             >
               <Phone className="size-4 shrink-0 text-brand" aria-hidden="true" />
               <span className="leading-none">
-                <span className="block font-display text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                <span className="block font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   Office
                 </span>
                 <span className="mt-1 block whitespace-nowrap font-display text-[0.98rem] font-semibold tracking-[0.02em] group-hover:text-brand">

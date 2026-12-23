@@ -564,7 +564,7 @@ export function EditComposer({
                 onChange={(event) => setName(event.target.value)}
                 maxLength={LIMITS.name}
                 autoComplete="name"
-                placeholder="So the RAS team knows who to follow up with"
+                placeholder="So Cardinal Consulting knows who to follow up with"
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-[0.95rem] outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
               />
             </label>
@@ -576,7 +576,9 @@ export function EditComposer({
           ) : null}
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-500">Goes straight to the RAS team. ⌘/Ctrl + Enter</p>
+          <p className="text-xs text-slate-500">
+            Sent to Cardinal Consulting, your web developer. ⌘/Ctrl + Enter
+          </p>
           <div className="flex gap-2">
             <button
               type="button"

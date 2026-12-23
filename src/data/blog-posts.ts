@@ -18,6 +18,8 @@
 import { DEFAULT_AUTHOR, type BlogPost } from "./blog";
 
 const UPDATED = "2026-12-23T08:00:00.000Z";
+/** The emergency playbook was revised after UPDATED (wording only). */
+const EMERGENCY_UPDATED = "2026-12-23T20:00:00.000Z";
 
 const emergency: BlogPost = {
   id: "seed-emergency-first-24-hours",
@@ -143,7 +145,7 @@ Review the plan every year and after every event. Facilities change, staff turn 
 Many vendors advertise emergency service. Fewer can deliver it at 3 a.m. on a holiday weekend. When you evaluate a partner, ask for specifics.
 
 1. **A live 24/7/365 line.** You should reach a person who can dispatch, not a voicemail box.
-2. **Self-performed, multi-trade crews.** Each hand-off between subcontractors adds hours.
+2. **Self-performed crews across trades.** Each hand-off between subcontractors adds hours.
 3. **Equipment they control.** Pumps, vacuum trucks, generators and containment that are owned or pre-arranged.
 4. **Training that matches your hazards.** Ask for current training records, not a list of acronyms.
 5. **The right licenses and insurance.** Confirm license classifications for the work and current insurance certificates.
@@ -235,7 +237,7 @@ Regulations are summarized as of December 2026. Confirm current requirements wit
   publishAt: "2026-12-07T16:00:00.000Z",
   featured: false,
   createdAt: "2026-12-07T16:00:00.000Z",
-  updatedAt: UPDATED,
+  updatedAt: EMERGENCY_UPDATED,
 };
 
 const federal: BlogPost = {
@@ -677,7 +679,7 @@ export const seedPosts: BlogPost[] = [water, federal, emergency];
  * it.
  */
 export const SHIPPED_REVISIONS: Record<string, string[]> = {
-  "seed-emergency-first-24-hours": ["2026-12-07T16:00:00.000Z"],
+  "seed-emergency-first-24-hours": ["2026-12-07T16:00:00.000Z", "2026-12-23T08:00:00.000Z"],
   "seed-federal-contractor-checklist": ["2026-12-14T16:00:00.000Z"],
   "seed-wastewater-upgrades-without-downtime": ["2026-12-21T16:00:00.000Z"],
 };

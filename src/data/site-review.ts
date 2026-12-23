@@ -214,7 +214,7 @@ export const REVIEW_CHECKLIST: {
       { id: "naics", text: "NAICS codes match your SAM registration." },
       {
         id: "crew-certs",
-        text: "Crew credentials named (OSHA 10/30 training, HAZWOPER 40, confined space, CPR/First Aid/AED, TWIC, AWS/ASME/API welding, CWI) are held today.",
+        text: "Crew credentials named (OSHA 10/30 training, HAZWOPER 40, confined space, CPR/First Aid/AED, TWIC) are held today. AWS/ASME/API welding and CWI claims were removed until confirmed.",
       },
       {
         id: "insurance",
@@ -319,7 +319,20 @@ export const emptyDecisions = (): ReviewDecisions => ({
 });
 
 export type FeedbackKind = "change" | "fact" | "remove" | "add" | "question";
-export type FeedbackStatus = "open" | "resolved" | "dismissed";
+export type FeedbackStatus = "open" | "in_progress" | "resolved" | "dismissed";
+export const FEEDBACK_STATUS_IDS = ["open", "in_progress", "resolved", "dismissed"] as const;
+
+/** Still waiting on the team: new, or being worked on. */
+export const isPending = (item: { status: FeedbackStatus }) =>
+  item.status === "open" || item.status === "in_progress";
+
+/** How each status reads to the person who asked. */
+export const FEEDBACK_STATUS_LABEL: Record<FeedbackStatus, string> = {
+  open: "Open",
+  in_progress: "In progress",
+  resolved: "Done",
+  dismissed: "Closed",
+};
 export const FEEDBACK_KIND_IDS = ["change", "fact", "remove", "add", "question"] as const;
 
 /** What a reviewer can ask for, in the order the composer offers them. */
@@ -383,6 +396,10 @@ export type ReviewFeedback = {
   response: string;
   resolvedBy: string;
   resolvedAt: string;
+  /** Every status change, oldest first (added later — absent on older items). */
+  log?: { status: FeedbackStatus; by: string; at: string }[];
+  /** Private developer note, never shown to reviewers. */
+  note?: string;
   /** Screenshot of the area the reviewer boxed on the live page (/media/review/…). */
   shot?: string;
   /** Where that box sits on the page, so the team can find it again. */

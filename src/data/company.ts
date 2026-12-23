@@ -63,7 +63,7 @@ export {
 export const federalReasons = [
   "Mission-First Execution",
   "Rapid Mobilization of Labor, Equipment & Resources",
-  "Multi-Trade Self Performance & Coordination",
+  "Self-Performed Work & Coordination",
   "Active Facility & High-Consequence Environment Expertise",
   "Single Point of Accountability",
   "Safety-Driven Operations",
@@ -91,7 +91,7 @@ export const pastPerformance: PastPerformance[] = [
     client: "Major Theme Park & Resort",
     scope:
       "Facility Operations, Infrastructure Management, Emergency Response, Water Systems & Special Projects",
-    metric: { value: "13+", label: "Years of continuous support" },
+    metric: { value: "13+", label: "Years with our longest-standing client" },
     image: "/images/field/venue-night-washdown.jpg",
     divisions: [
       "/divisions/specialty",

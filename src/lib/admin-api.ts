@@ -28,9 +28,8 @@ import {
   type StorageMode,
   type Submission,
   type SubmissionContext,
-  type Ticket,
 } from "@/data/admin";
-import { demoDay, demoSubmissions, demoTickets, isDemoId } from "@/data/demo";
+import { demoDay, demoSubmissions, isDemoId } from "@/data/demo";
 import { cleanLine, cleanText, guardSubmission, visibleError } from "./form-security";
 import { ipinfoEnabled, lookupIp } from "./ipinfo";
 import { all, blobsKV, getMany, kv, resetStorage, sha, storageStatus } from "./store";
@@ -47,23 +46,20 @@ export async function readSettings(): Promise<SiteSettings> {
   };
 }
 
-/** Writes the sample requests and tickets once (ids start with "demo-"). */
+/** Writes the sample requests once (ids start with "demo-"). */
 async function seedDemo() {
   const store = await kv();
   if (await store.get<boolean>("demo-seeded")) return;
   const now = Date.now();
   await Promise.all([
     ...demoSubmissions(now).map((item) => store.set(`submissions/${item.id}`, item)),
-    ...demoTickets(now).map((ticket) => store.set(`tickets/${ticket.id}`, ticket)),
   ]);
-  const counter = (await store.get<number>("tickets-counter")) ?? 1000;
-  if (counter < 1005) await store.set("tickets-counter", 1005);
   await store.set("demo-seeded", true);
 }
 
 async function removeDemo() {
   const store = await kv();
-  const keys = [...(await store.keys("submissions/")), ...(await store.keys("tickets/"))];
+  const keys = await store.keys("submissions/");
   await Promise.all(
     keys.filter((key) => isDemoId(key.split("/").pop() ?? "")).map((key) => store.remove(key)),
   );
@@ -76,19 +72,17 @@ const text = (max = 5000) => z.string().max(max).default("");
 export const getAdminData = createServerFn({ method: "GET" }).handler(async () => {
   const store = await kv();
   if ((await readSettings()).demo) await seedDemo();
-  const [submissions, tickets, settings] = await Promise.all([
+  const [submissions, settings] = await Promise.all([
     all<Submission>("submissions/"),
-    all<Ticket>("tickets/"),
     readSettings(),
   ]);
   submissions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  tickets.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   // Records saved before statuses existed.
   for (const item of submissions) {
     item.status ??= "new";
     item.notes ??= "";
   }
-  return { submissions, tickets, settings, storage: store.mode };
+  return { submissions, settings, storage: store.mode };
 });
 
 /* -------------------------------------------------------- Submissions -- */
@@ -182,7 +176,18 @@ export const getDatabaseStatus = createServerFn({ method: "GET" }).handler(async
     const blobs = await blobsKV().catch(() => null);
     if (blobs) blobsRecords = (await blobs.keys("").catch(() => [])).length;
   }
-  return { ...status, blobsRecords };
+  const { supabaseEnv } = await import("./supabase-store");
+  const env = supabaseEnv();
+  return {
+    ...status,
+    blobsRecords,
+    env: {
+      found: env.found,
+      url: Boolean(env.url),
+      secret: Boolean(env.secretKey),
+      publishable: Boolean(env.publishableKey),
+    },
+  };
 });
 
 /**
