@@ -24,6 +24,7 @@ import {
   WORKPLACES,
   applicationRef,
   isLive,
+  payProblem,
   slugify,
   type Application,
   type Job,
@@ -136,6 +137,8 @@ export const saveJob = createServerFn({ method: "POST" })
     const { id, closesAt, externalUrl, ...fields } = data;
     const existing = id ? await store.get<Job>(`jobs/${id}`) : null;
     if (id && !existing) throw new Error("Job not found");
+    const payIssue = fields.status === "open" ? payProblem(fields) : "";
+    if (payIssue) throw new Error(payIssue);
     const job: Job = {
       ...fields,
       externalUrl: externalUrl ?? "",
@@ -166,6 +169,8 @@ export const setJobStatus = createServerFn({ method: "POST" })
     const store = await kv();
     const job = await store.get<Job>(`jobs/${data.id}`);
     if (!job) throw new Error("Job not found");
+    const payIssue = data.status === "open" ? payProblem(job) : "";
+    if (payIssue) throw new Error(payIssue);
     const now = new Date().toISOString();
     const next: Job = {
       ...job,

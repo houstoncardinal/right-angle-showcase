@@ -43,6 +43,7 @@ import {
   emptyJob,
   isLive,
   jobLocation,
+  payProblem,
   payRange,
   postedAgo,
   type Application,
@@ -432,11 +433,16 @@ function JobList({
                     )}
                     aria-label={`Status of ${job.title}`}
                   >
-                    {JOB_STATUSES.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.label}
-                      </option>
-                    ))}
+                    {JOB_STATUSES.map((item) => {
+                      // Going live needs a pay range (California pay transparency).
+                      const blocked =
+                        item.id === "open" && job.status !== "open" && Boolean(payProblem(job));
+                      return (
+                        <option key={item.id} value={item.id} disabled={blocked}>
+                          {blocked ? `${item.label} (add pay range first)` : item.label}
+                        </option>
+                      );
+                    })}
                   </select>
                 </label>
 
@@ -620,6 +626,14 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
 
   // What a live posting can't go without (drafts only need a title).
   const remote = draft.workplace === "Remote";
+  const payMinValue = toMoney(draft.payMin);
+  const payMaxValue = toMoney(draft.payMax);
+  const payError =
+    payMinValue !== null && payMaxValue !== null && payMaxValue < payMinValue
+      ? "The top of the range is lower than the bottom."
+      : undefined;
+  // California pay transparency: a live posting needs a shown pay range.
+  const payIssue = payProblem({ payMin: payMinValue, payMax: payMaxValue, showPay: true });
   const needs = {
     title: draft.title.trim().length >= 2,
     location: remote || (draft.city.trim().length > 0 && draft.state.trim().length === 2),
@@ -627,6 +641,7 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
     about: draft.about.trim().length >= 40,
     duties: toLines(draft.responsibilities).length > 0,
     requirements: toLines(draft.requirements).length > 0,
+    pay: !payIssue,
   };
   const missing = [
     !needs.title && "a job title",
@@ -635,14 +650,9 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
     !needs.about && "an “About the role” paragraph",
     !needs.duties && "at least one duty",
     !needs.requirements && "at least one requirement",
+    !needs.pay && "a pay range (California requires one on every posting)",
   ].filter((value): value is string => Boolean(value));
   const doneCount = Object.values(needs).filter(Boolean).length;
-  const payMinValue = toMoney(draft.payMin);
-  const payMaxValue = toMoney(draft.payMax);
-  const payError =
-    payMinValue !== null && payMaxValue !== null && payMaxValue < payMinValue
-      ? "The top of the range is lower than the bottom."
-      : undefined;
   const linkError =
     draft.externalUrl && !/^https?:\/\//.test(draft.externalUrl)
       ? "Links must start with https://"
@@ -663,6 +673,7 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
     if (linkError) return setProblem("The Indeed link must start with https://");
     if (target === "open" && missing.length)
       return setProblem(`To publish, add ${joinList(missing)}. Or save it as a draft.`);
+    if (target === "open" && payIssue) return setProblem(`${payIssue} Or save it as a draft.`);
     const input: JobInput & { id?: string } = {
       ...draft,
       responsibilities: toLines(draft.responsibilities),
@@ -672,6 +683,8 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
       benefits: toLines(draft.benefits),
       payMin: payMinValue,
       payMax: payMaxValue,
+      // Pay always shows: California requires the range on every posting.
+      showPay: true,
       closesAt: draft.closesAt,
       openings: Math.max(1, Math.round(Number(draft.openings) || 1)),
       status: target,
@@ -687,7 +700,7 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
     payMin: payMinValue,
     payMax: payMaxValue,
     payPeriod: draft.payPeriod,
-    showPay: draft.showPay,
+    showPay: true,
   });
   const hasDetails = Boolean(draft.schedule || draft.travel || draft.closesAt || draft.externalUrl);
 
@@ -712,7 +725,7 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
       sections={[
         { id: "job-role", label: "Role", required: true, done: needs.title },
         { id: "job-location", label: "Location", required: true, done: needs.location },
-        { id: "job-pay", label: "Pay", done: Boolean(preview) },
+        { id: "job-pay", label: "Pay", required: true, done: needs.pay },
         {
           id: "job-description",
           label: "Description",
@@ -893,9 +906,12 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
         <FormSection
           id="job-pay"
           title="Pay"
-          done={Boolean(preview)}
+          required
+          done={needs.pay}
           description={
-            preview ? `Shows as ${preview}` : "Jobs that show pay get noticeably more applicants."
+            !payIssue
+              ? `Shows as ${preview}`
+              : "Required to publish: California requires a pay range on every job posting. For a fixed rate, enter the same number twice."
           }
         >
           <div className="grid grid-cols-2 gap-3 sm:col-span-2 sm:grid-cols-[1fr_1fr_9rem]">
@@ -928,13 +944,6 @@ function JobEditor({ job, onClose }: { job: Job | null; onClose: () => void }) {
               </select>
             </Field>
           </div>
-          <SwitchRow
-            className="sm:col-span-2"
-            checked={draft.showPay}
-            onChange={(value) => set("showPay", value)}
-            label="Show pay on the careers page"
-            hint="California law requires a pay range on public job postings."
-          />
         </FormSection>
 
         <FormSection

@@ -681,7 +681,7 @@ export function ApplicationForm({ job }: { job: Job | null }) {
               href={INDEED_URL}
               target="_blank"
               rel="noreferrer"
-              className="text-brand underline-offset-4 hover:underline"
+              className="text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
             >
               Prefer Indeed?
             </a>

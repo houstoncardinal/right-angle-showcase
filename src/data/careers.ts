@@ -147,14 +147,31 @@ const money = (value: number, period: PayPeriod) =>
       ? `$${Math.round(value / 1000)}k`
       : `$${value}`;
 
-/** "$28–$36/hr", "From $85k/yr", or "" when pay isn't shown. */
+/** "$28–$36/hr", "$30/hr", "From $85k/yr" (drafts only), or "" when pay isn't shown. */
 export function payRange(job: Pick<Job, "payMin" | "payMax" | "payPeriod" | "showPay">) {
   if (!job.showPay || (job.payMin === null && job.payMax === null)) return "";
   const short = PAY_PERIODS.find((period) => period.id === job.payPeriod)?.short ?? "";
   if (job.payMin !== null && job.payMax !== null && job.payMax > job.payMin)
     return `${money(job.payMin, job.payPeriod)}–${money(job.payMax, job.payPeriod)}${short}`;
+  if (job.payMin !== null && job.payMin === job.payMax)
+    return `${money(job.payMin, job.payPeriod)}${short}`;
   const value = job.payMin ?? job.payMax!;
   return `${job.payMin !== null ? "From " : "Up to "}${money(value, job.payPeriod)}${short}`;
+}
+
+/**
+ * Pay transparency: California (Labor Code 432.3) requires employers with 15+
+ * employees to include the pay scale, the range they reasonably expect to pay,
+ * in every job posting. So a job can't go live without a shown range: both ends
+ * set (the same number is fine for a fixed rate), the top at least the bottom.
+ * Returns why a job can't be posted yet, or "" when it can.
+ */
+export function payProblem(job: Pick<Job, "payMin" | "payMax" | "showPay">) {
+  if (job.payMin === null || job.payMax === null || job.payMin <= 0)
+    return "Add the pay range (from and to) before posting. California requires a pay range on every job posting.";
+  if (job.payMax < job.payMin) return "The top of the pay range is lower than the bottom.";
+  if (!job.showPay) return "Show the pay range on the posting. California requires it.";
+  return "";
 }
 
 export const slugify = (value: string) =>

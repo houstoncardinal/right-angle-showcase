@@ -19,7 +19,9 @@ export default defineConfig({
   // Target Netlify for production builds (overrides the default cloudflare-module preset).
   // In Lovable builds, LOVABLE_NITRO_PRESET takes precedence; on Netlify this pins netlify.
   nitro: { preset: "netlify" },
-  plugins: [netlify()],
+  // Dev only: the site has no Netlify Edge Functions, and the edge emulator
+  // fails to start under Deno 2.9 ("unexpected argument '--allow-scripts'").
+  plugins: [netlify({ dev: { edgeFunctions: { enabled: false } } })],
   // The build day, used as <lastmod> for static pages in /sitemap.xml.
   vite: { define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) } },
 });

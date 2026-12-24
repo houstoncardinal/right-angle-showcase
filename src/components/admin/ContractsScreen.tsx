@@ -895,11 +895,11 @@ function ConnectSam({ rejected }: { rejected: boolean }) {
             Under <b>Public API Key</b>, choose <b>Request API Key</b> and copy it.
           </>,
           <>
-            In Lovable, open <b>Cloud → Secrets</b> and add{" "}
+            In Netlify, open <b>Site configuration → Environment variables</b> and add{" "}
             <code className="rounded bg-white px-1 font-mono text-[0.8rem]">SAM_GOV_API_KEY</code>{" "}
             with the key.
           </>,
-          <>Come back and press Refresh. The key renews every 90 days.</>,
+          <>Redeploy the site, then press Refresh here. The key renews every 90 days.</>,
         ].map((step, index) => (
           <li key={index} className="flex gap-3">
             <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-[0.72rem] font-semibold text-[var(--lux-accent)] shadow-[var(--lux-shadow-raised)]">

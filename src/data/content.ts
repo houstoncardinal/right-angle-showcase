@@ -293,7 +293,7 @@ const legalContact: LegalBlock[] = [
 export const privacyPolicy: LegalDocument = {
   eyebrow: "Right Angle Solutions, Inc.®",
   title: "Privacy Policy",
-  effectiveDate: "December 22, 2026",
+  effectiveDate: "December 24, 2026",
   sections: [
     {
       title: "Privacy at a glance",
@@ -356,12 +356,13 @@ export const privacyPolicy: LegalDocument = {
             "How you arrived: the referring website or search engine and any campaign tags in the link.",
             "Interactions: clicks on phone numbers, email addresses, directions and the Request Service button (including where on the page they were clicked), searches on the Site, file downloads, links to other sites, accessibility settings used, and pages that could not be found.",
             "Device information: device type, browser, operating system, screen size and language.",
-            "Approximate location (city, state or region, and country), derived by our hosting provider from your IP address.",
+            "Approximate location (city, state or region, and country), derived from your IP address by our hosting provider or our IP-data provider, IPinfo.",
+            "The organization associated with your network: when you visit from the network of a business, government agency, school or other organization (not a home or mobile internet provider), our IP-data provider tells us that organization’s name. We record it only as a daily count of visits per organization, so we can understand which organizations are interested in our services. It is never linked to your name, your form submissions or a profile of you.",
           ],
         },
         {
           type: "p",
-          text: "Your IP address is used momentarily to derive approximate location, to protect our forms from abuse, and to count unique visitors. For visitor counts we create a one-way, pseudonymous code from your IP address and browser that changes every day, so it cannot identify you or follow you from one day to the next. We do not store your IP address in our analytics. When you submit a form, a summary of that visit (for example, how you found us and how many pages you viewed) is attached to your submission so we can route and understand it.",
+          text: "Your IP address is used momentarily to derive approximate location and the organization associated with your network (which may involve sending it to IPinfo, our IP-data provider), to protect our forms from abuse, and to count unique visitors. For visitor counts we create a one-way, pseudonymous code from your IP address and browser that changes every day, so it cannot identify you or follow you from one day to the next. We do not store your IP address in our analytics. When you submit a form, a summary of that visit (for example, how you found us and how many pages you viewed) is attached to your submission so we can route and understand it.",
         },
         { type: "h", text: "c. Information from other sources" },
         {
@@ -409,7 +410,7 @@ export const privacyPolicy: LegalDocument = {
         },
         {
           type: "p",
-          text: "Our typefaces are served from our own website, not a third-party font service. Third-party services that appear on the Site—such as the Jobber Request Service form—may receive your IP address and browser information, and Jobber may use its own cookies or similar technologies to operate its form, under their own privacy policies. You can block or delete cookies and site data in your browser settings; parts of third-party services may not work without them.",
+          text: "Our typefaces are served from our own website, not a third-party font service. Third-party services that appear on the Site may receive your IP address and browser information and operate under their own privacy policies. Our interactive maps are provided by Mapbox: when a map loads, your browser contacts Mapbox to download the map, and Mapbox stores a random identifier in your browser’s local storage and sends Mapbox anonymous usage events so it can count map loads. The Jobber Request Service form may use Jobber’s own cookies or similar technologies to operate the form. You can block or delete cookies and site data in your browser settings; parts of third-party services may not work without them.",
         },
         {
           type: "p",
@@ -427,7 +428,7 @@ export const privacyPolicy: LegalDocument = {
         {
           type: "ul",
           items: [
-            "Service providers that host and operate the Site and process information on our behalf under contracts that limit their use of it, including our website hosting, storage and form-delivery provider (Netlify), our service-request and scheduling provider (Jobber), email and communication providers, and IT and security providers. To check uploaded files against known malware, we may send a file’s one-way digital fingerprint (never the file itself) to a malware-reputation service.",
+            "Service providers that host and operate the Site and process information on our behalf under contracts that limit their use of it, including our website hosting and form-delivery provider (Netlify), our database and file-storage provider (Supabase), our service-request and scheduling provider (Jobber), our map provider (Mapbox), our IP-data provider (IPinfo), email and communication providers, and IT and security providers. To check uploaded files against known malware, we may send a file’s one-way digital fingerprint (never the file itself) to a malware-reputation service.",
             "Within RAS, to the personnel and teams who need the information to respond to you, deliver services or make hiring decisions.",
             "Professional advisors, such as attorneys, accountants and auditors, under duties of confidentiality.",
             "Government authorities, courts or other parties when required by law, regulation, subpoena or legal process, including obligations that apply to federal contractors, or when we believe disclosure is necessary to protect the rights, property or safety of RAS, our clients, our personnel or others.",
@@ -555,7 +556,7 @@ export const privacyPolicy: LegalDocument = {
             "Professional or employment-related information, such as work history, experience, licenses and certifications, availability and work authorization.",
             "Education information that you include in a resume.",
             "Internet or other electronic network activity, such as pages viewed and interactions with the Site.",
-            "Approximate geolocation (city, region and country), not precise geolocation.",
+            "Approximate geolocation (city, region and country), not precise geolocation, and the name of the organization associated with your network, recorded only as aggregate daily counts.",
             "Inferences limited to the services, markets or roles you appear interested in, used only to respond to you and improve our content.",
           ],
         },
