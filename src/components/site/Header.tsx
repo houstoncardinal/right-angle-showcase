@@ -275,7 +275,7 @@ export function Header() {
           <nav
             ref={navRef}
             aria-label="Main navigation"
-            className="hidden items-center justify-center gap-6 lg:flex xl:gap-9"
+            className="hidden items-center justify-center gap-6 lg:flex xl:gap-7 min-[90rem]:gap-8"
           >
             <NavDropdown
               id="about"

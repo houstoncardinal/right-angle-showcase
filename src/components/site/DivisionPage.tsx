@@ -21,6 +21,7 @@ import { FederalCredentials } from "./FederalCredentials";
 import { BandHeading, FaqBand, LandingHero, PhotoCredit, PartnerBand } from "./Landing";
 import { ButtonLink, CheckList, Paragraphs, Reveal, TrustBadges } from "./Shared";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { WaterBand } from "./WaterBand";
 
 /** Promises shown beside the partner band on division, market and capability pages. */
 export const actionPromises = [
@@ -581,6 +582,9 @@ export function DivisionPage({ division }: { division: Division }) {
 
       {/* 1. What we do */}
       <ServiceExplorer division={division} number={number} />
+
+      {/* Sustainables: its core water work, card by card */}
+      {division.slug === "sustainables" ? <WaterBand /> : null}
 
       {/* 2. Why trust us — experience, proof and how we deliver, in one place */}
       <section

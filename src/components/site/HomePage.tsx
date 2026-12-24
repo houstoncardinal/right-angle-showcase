@@ -5,10 +5,10 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { capabilities } from "@/data/capabilities";
 import { altFor, srcSetFor } from "@/data/image-catalog";
 import { markets } from "@/data/markets";
-import { marketDetails, waterDetails } from "@/data/panels";
+import { marketDetails } from "@/data/panels";
 import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
-import { PanelStrip, PartnerBand, PillarBand, type Panel } from "./Landing";
+import { PanelStrip, PartnerBand, PillarBand } from "./Landing";
 import { pillars } from "./pillars";
 import { ButtonLink, Reveal, TrustBadges } from "./Shared";
 
@@ -49,15 +49,16 @@ export function HomePage() {
           key: market.path,
           title: market.title,
           tagline: market.card.summary,
-          image: market.card.image.src,
-          imageAlt: market.card.image.alt,
+          image: market.card.photos[0].src,
+          imageAlt: market.card.photos[0].alt,
+          secondImage: market.card.photos[1].src,
+          secondImageAlt: market.card.photos[1].alt,
           to: market.path,
           tag: "Market",
           details: marketDetails(market),
         }))}
         action={{ label: "View all markets", to: "/markets" }}
       />
-      <WaterBand />
       <CapabilityIndex />
       <FederalCredentials
         placement="summary_home"
@@ -72,77 +73,8 @@ export function HomePage() {
   );
 }
 
-/* ---------------------------------------------------------- Water band -- */
-
-const field = (name: string) => `/images/field/${name}.jpg`;
-
-/** Capability highlight: water, wastewater and water reuse — one of the eight core capabilities, featured on the homepage. */
-const waterPanels: Panel[] = [
-  {
-    key: "water-systems",
-    title: "Water Systems",
-    tagline: "Pumps, pump stations and pipelines—installed, maintained and kept running.",
-    image: field("pump-install-crew"),
-    imageAlt: "RAS crews rigging and installing a process pump at a treatment facility",
-    to: "/capabilities/stormwater-water-systems",
-    tag: "Water",
-    details: waterDetails("systems"),
-  },
-  {
-    key: "wastewater",
-    title: "Wastewater Management",
-    tagline: "Treatment plants, lift stations and discharge compliance—kept running.",
-    image: field("wastewater-plant-crane"),
-    imageAlt: "RAS crews and a crane at a wastewater treatment plant",
-    to: "/divisions/sustainables",
-    hash: "water-wastewater-reuse",
-    tag: "Wastewater",
-    details: waterDetails("wastewater"),
-  },
-  {
-    key: "water-reuse",
-    title: "Water Reuse",
-    tagline: "Membrane filtration and reuse systems that turn wastewater into a resource.",
-    image: field("membrane-cassette"),
-    imageAlt: "A technician beside a membrane filtration cassette at a treatment tank",
-    to: "/markets/sustainability",
-    tag: "Reuse",
-    details: waterDetails("reuse"),
-  },
-  {
-    key: "stormwater",
-    title: "Stormwater",
-    tagline: "Drainage, NPDES compliance and storm systems that perform when it rains.",
-    image: field("storm-drain-inlet"),
-    imageAlt: "A new storm drain inlet set in rock landscaping",
-    to: "/divisions/sustainables",
-    hash: "stormwater-water",
-    tag: "Stormwater",
-    details: waterDetails("stormwater"),
-  },
-];
-
-function WaterBand() {
-  return (
-    <PanelStrip
-      id="water"
-      tone="light"
-      eyebrow="Capability highlight · Water & wastewater"
-      title="Critical water infrastructure, managed end to end."
-      lead="One of our eight core capabilities: RAS builds, maintains and restores the water systems, wastewater treatment and water reuse infrastructure that facilities and communities depend on—and keeps it compliant."
-      label="Water and wastewater services"
-      panels={waterPanels}
-      action={{
-        label: "Explore water & wastewater",
-        to: "/capabilities/stormwater-water-systems",
-      }}
-      accent
-    />
-  );
-}
-
 /**
- * Every core capability, one tap away — the one highlighted above first.
+ * Every core capability, one tap away — water, the flagship, first.
  * Phones: a 2-column grid of compact tiles. Tablets/laptops: 4 columns of
  * stacked tiles. Wide screens: 4 columns of single-row tiles.
  */
@@ -625,12 +557,14 @@ function Hero() {
               <br />
               what’s next.
             </span>
-            {/* What RAS does, read as three clear services (still part of the H1). */}
+            {/* What RAS does, on one line as wide as the headline (still part of the H1). */}
             <span className="home-hero__services">
               <span>Facility services</span>
               <span className="sr-only">, </span>
+              <span className="home-hero__sep" aria-hidden="true" />
               <span>Construction</span>
               <span className="sr-only">, and </span>
+              <span className="home-hero__sep" aria-hidden="true" />
               <span>24/7 emergency response</span>
             </span>
           </h1>

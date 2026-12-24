@@ -90,7 +90,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
           className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-30 lg:w-[60%] lg:opacity-55"
         />
         <div
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--navy-deep)_0%,var(--navy-deep)_40%,color-mix(in_oklab,var(--navy-deep)_72%,transparent)_70%,color-mix(in_oklab,var(--navy-deep)_45%,transparent)_100%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--navy-deep)_0%,var(--navy-deep)_40%,color-mix(in_oklab,var(--navy-deep)_72%,transparent)_70%,color-mix(in_oklab,var(--navy-deep)_45%,transparent)_100%)] lg:bg-[linear-gradient(90deg,var(--navy-deep)_0%,var(--navy-deep)_42%,color-mix(in_oklab,var(--navy-deep)_80%,transparent)_70%,color-mix(in_oklab,var(--navy-deep)_55%,transparent)_100%)]"
           aria-hidden="true"
         />
         <div className="site-container grid gap-6 py-7 sm:py-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-center lg:gap-14 lg:py-11">

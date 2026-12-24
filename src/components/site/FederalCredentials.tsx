@@ -1,8 +1,8 @@
 /**
- * The compact credentials band: the heading on the left; on the right the
- * key identifiers in a single strip (copyable numbers), then crew training
- * and registrations & licenses as tidy chips, with a link to the full list
- * on Why Choose Us. Everything is live from /admin › Credentials, filtered
+ * The compact credentials band, stacked: a heading row (headline, with the
+ * lead beside it on desktop), then one full-width card — the key identifiers
+ * in a single strip (copyable numbers), crew training and registrations &
+ * licenses as tidy chips, and a link to the full list on Why Choose Us. Everything is live from /admin › Credentials, filtered
  * by `placement`; the band disappears when that placement is empty.
  *
  * - variant "compact" (default): light band (home, capability pages, contact).
@@ -75,25 +75,27 @@ export function FederalCredentials({
       {dark ? (
         <div className="diagonal-lines absolute inset-0 -z-10 opacity-[0.12]" aria-hidden="true" />
       ) : null}
-      <Reveal className="site-container grid gap-8 py-10 sm:py-12 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-12 lg:py-14 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-        {/* Heading */}
-        <div className="flex flex-col">
-          <p className="eyebrow tracking-[0.24em]">
-            {eyebrow ?? (dark ? "Federal & government" : "Credentials & compliance")}
-          </p>
-          <h2
-            id={titleId}
-            className={cn(
-              "display-title mt-2 text-[2.25rem] sm:text-[2.85rem]",
-              dark ? "text-on-dark" : "text-brand-ink",
-            )}
-          >
-            {title ?? (dark ? "Why federal clients choose RAS." : "Contract-ready.")}
-          </h2>
+      <Reveal className="site-container py-12 sm:py-14 lg:py-16">
+        {/* Heading row: headline : lead = 1.618 : 1 on desktop, stacked below. */}
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+          <div>
+            <p className="eyebrow tracking-[0.24em]">
+              {eyebrow ?? (dark ? "Federal & government" : "Credentials & compliance")}
+            </p>
+            <h2
+              id={titleId}
+              className={cn(
+                "display-title mt-2 text-[2.45rem] sm:text-[3.15rem] lg:text-[3.5rem]",
+                dark ? "text-on-dark" : "text-brand-ink",
+              )}
+            >
+              {title ?? (dark ? "Why federal clients choose RAS." : "Contract-ready.")}
+            </h2>
+          </div>
           <p
             className={cn(
-              "mt-3 text-[1rem] leading-relaxed",
-              dark ? "text-on-dark-muted" : "text-muted-foreground",
+              "max-w-2xl border-l-2 pl-5 text-[1.12rem] leading-relaxed sm:pl-6 sm:text-[1.2rem]",
+              dark ? "border-mist/50 text-on-dark-muted" : "border-brand/50 text-muted-foreground",
             )}
           >
             {lead ??
@@ -102,7 +104,7 @@ export function FederalCredentials({
         </div>
 
         {/* Credentials */}
-        <div className="flex flex-col gap-6">
+        <div className="mt-8 flex flex-col gap-8 sm:mt-10">
           <div
             className={cn(
               "surface-light overflow-hidden rounded-xl border bg-white text-brand-ink",
@@ -113,7 +115,7 @@ export function FederalCredentials({
           >
             {strip.length ? <Identifiers items={strip} /> : null}
             {crew.length || other.length ? (
-              <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-2 md:gap-6">
+              <div className="grid gap-7 p-5 sm:p-7 md:grid-cols-2 md:gap-10 lg:px-9 lg:py-8">
                 {crew.length ? (
                   <Group title="Crew training & credentials">
                     {crew.map((item) => (
@@ -139,8 +141,8 @@ export function FederalCredentials({
               </div>
             ) : null}
             {/* Every published record lives on Why Choose Us; this is the shortlist. */}
-            <div className="flex flex-col gap-2 border-t border-[#e3e7f0] bg-[#f7f8fb] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
-              <p className="text-[0.92rem] leading-snug text-[#5a6680]">
+            <div className="flex flex-col gap-2 border-t border-[#e3e7f0] bg-[#f7f8fb] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-7 lg:px-9">
+              <p className="text-[1rem] leading-snug text-[#4a5670]">
                 Highlights from {items.length} credentials on record, updated as they renew.
               </p>
               <Link
@@ -187,17 +189,17 @@ export function FederalCredentials({
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h3 className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.18em] text-[#5a6680]">
+      <h3 className="font-display text-[0.92rem] font-semibold uppercase tracking-[0.18em] text-[#4a5670]">
         {title}
       </h3>
-      <ul className="mt-2.5 flex flex-wrap gap-1.5">{children}</ul>
+      <ul className="mt-3.5 flex flex-wrap gap-2">{children}</ul>
     </div>
   );
 }
 
 function Chip({ children }: { children: ReactNode }) {
   return (
-    <li className="inline-flex items-center gap-1.5 rounded-md border border-[#e3e7f0] bg-[#f7f8fb] px-2.5 py-1 text-[0.92rem] font-medium leading-tight text-brand-ink">
+    <li className="inline-flex items-center gap-2 rounded-md border border-[#e3e7f0] bg-[#f7f8fb] px-3 py-1.5 text-[1rem] font-medium leading-tight text-brand-ink">
       <Check className="size-3.5 shrink-0 text-brand" strokeWidth={2.75} aria-hidden="true" />
       {children}
     </li>
@@ -229,14 +231,14 @@ function Identifiers({ items }: { items: PublicCredential[] }) {
             key={item.id}
             title={item.name}
             className={cn(
-              "min-w-0 bg-navy-deep px-4 py-3",
+              "min-w-0 bg-navy-deep px-4 py-4 sm:px-5 lg:px-6 lg:py-5",
               index === 0 && items.length % 2 === 1 && "max-sm:col-span-2",
             )}
           >
-            <dt className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-mist">
+            <dt className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.18em] text-mist">
               {cell.label}
             </dt>
-            <dd className="mt-1 flex items-center gap-2 font-display text-[1.1rem] font-bold leading-none tracking-[0.04em] text-white">
+            <dd className="mt-1.5 flex items-center gap-2 font-display text-[1.1rem] font-bold leading-none tracking-[0.02em] text-white sm:text-[1.25rem] sm:tracking-[0.04em] lg:text-[1.4rem]">
               <span className="truncate">{cell.value}</span>
               {cell.copy ? <CopyButton label={cell.label} value={cell.value} /> : null}
             </dd>

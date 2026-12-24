@@ -42,3 +42,7 @@ dist-ssr
 # Original RAS photo library (source files). Kept on this machine only —
 # never published or committed. Web-ready copies live in public/images/.
 /photo-library/
+
+# Original photos as shot (full size, with location data). The site uses the
+# processed copies in public/images, so the originals stay on this Mac only.
+/Website Photos/

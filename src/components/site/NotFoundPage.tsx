@@ -40,7 +40,7 @@ export function NotFoundPage() {
         fetchPriority="high"
       />
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--navy-deep)_0%,color-mix(in_oklab,var(--navy-deep)_86%,transparent)_32%,color-mix(in_oklab,var(--navy-deep)_22%,transparent)_64%,transparent_100%)] max-md:bg-navy-deep/70"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--navy-deep)_0%,color-mix(in_oklab,var(--navy-deep)_90%,transparent)_32%,color-mix(in_oklab,var(--navy-deep)_32%,transparent)_64%,color-mix(in_oklab,var(--navy-deep)_6%,transparent)_100%)] max-md:bg-navy-deep/70"
         aria-hidden="true"
       />
       <div

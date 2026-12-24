@@ -34,10 +34,11 @@ export function useAdminData() {
   return useQuery({ queryKey: KEY, queryFn: () => getAdminData(), refetchInterval: 30_000 });
 }
 
-export function useAnalytics(days: number) {
+/** The site's own analytics. `real` leaves out sample traffic even in demo mode. */
+export function useAnalytics(days: number, real = false) {
   return useQuery({
-    queryKey: ["admin-analytics", days],
-    queryFn: () => getAnalytics({ data: { days } }),
+    queryKey: ["admin-analytics", days, real],
+    queryFn: () => getAnalytics({ data: real ? { days, real } : { days } }),
     refetchInterval: 60_000,
   });
 }
@@ -214,11 +215,11 @@ export function PageHeader({
   return (
     <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-[1.35rem] font-semibold leading-tight tracking-tight text-slate-900">
+        <h1 className="font-display text-[1.9rem] font-semibold uppercase leading-none tracking-[0.04em] text-[var(--lux-ink)] [text-shadow:0_1px_0_rgb(255_255_255/0.9)]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-0.5 max-w-3xl text-[0.85rem] leading-snug text-slate-500 lg:truncate">
+          <p className="mt-1.5 max-w-3xl text-[0.88rem] leading-snug text-slate-500 lg:truncate">
             {description}
           </p>
         ) : null}
@@ -235,7 +236,7 @@ export function PageHeader({
  */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-4 lg:h-full lg:min-h-0", className)}>{children}</div>
+    <div className={cn("flex flex-col gap-5 lg:h-full lg:min-h-0", className)}>{children}</div>
   );
 }
 
@@ -273,23 +274,27 @@ export function Panel({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]",
+        "lux-card overflow-hidden",
         fill && "flex flex-col lg:h-full lg:min-h-0",
         className,
       )}
     >
       {title ? (
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-100 px-4 py-2.5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[rgb(13_24_48/0.06)] bg-gradient-to-b from-[#fbfcfd] to-white px-5 py-3.5 shadow-[0_1px_0_rgb(255_255_255)]">
           <div className="min-w-0 flex-1 basis-40">
-            <h2 className="text-[0.9rem] font-semibold tracking-tight text-slate-900">{title}</h2>
-            {subtitle ? <p className="truncate text-[0.75rem] text-slate-500">{subtitle}</p> : null}
+            <h2 className="text-[0.95rem] font-semibold tracking-[-0.01em] text-[var(--lux-ink)]">
+              {title}
+            </h2>
+            {subtitle ? (
+              <p className="mt-0.5 truncate text-[0.76rem] text-slate-500">{subtitle}</p>
+            ) : null}
           </div>
           {action ? <div className="min-w-0 max-w-full">{action}</div> : null}
         </header>
       ) : null}
       <div
         className={cn(
-          flush ? "" : "p-4",
+          flush ? "" : "p-5",
           fill && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto",
           bodyClassName,
         )}
@@ -332,8 +337,9 @@ export function Kpi({
   return (
     <div
       className={cn(
-        "relative min-w-0 overflow-hidden rounded-xl border bg-white px-3.5 py-3 shadow-[0_1px_2px_rgb(15_23_42/0.04)]",
-        tone === "alert" ? "border-red-200 bg-red-50/60" : "border-slate-200",
+        "lux-card relative min-w-0 overflow-hidden px-4 py-3.5",
+        tone === "alert" &&
+          "bg-gradient-to-b from-[#fff6f5] to-[#fdeeec] shadow-[0_0_0_1px_rgb(220_38_38/0.18),0_12px_28px_-18px_rgb(185_28_28/0.4),inset_0_1px_0_white]",
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -342,7 +348,9 @@ export function Kpi({
             <span
               className={cn(
                 "shrink-0 [&_svg]:size-3.5",
-                tone === "alert" ? "text-red-600" : "text-slate-400",
+                tone === "alert"
+                  ? "text-red-600"
+                  : "lux-key grid size-6 place-items-center rounded-md text-slate-500",
               )}
             >
               {icon}
@@ -379,8 +387,8 @@ export function Kpi({
       <div className="mt-1 flex items-end justify-between gap-3">
         <p
           className={cn(
-            "text-[1.55rem] font-semibold leading-none tracking-tight tabular-nums",
-            tone === "alert" ? "text-red-700" : "text-slate-900",
+            "lux-figure mt-1 text-[1.85rem] font-semibold leading-none",
+            tone === "alert" && "!text-red-700",
           )}
         >
           {value}
@@ -401,7 +409,7 @@ export function Kpi({
 /** A row of KPI tiles. */
 export function KpiRow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4", className)}>
+    <div className={cn("grid shrink-0 grid-cols-2 gap-3 md:grid-cols-4 xl:gap-4", className)}>
       {children}
     </div>
   );
@@ -436,7 +444,7 @@ export function Sparkline({
         ? "#059669"
         : tone === "light"
           ? "#b9c0d8"
-          : "#334a76";
+          : "#2f4775";
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -927,7 +935,7 @@ export function Tabs<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        "flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 [scrollbar-width:none]",
+        "lux-inset flex w-fit max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:none]",
         className,
       )}
     >
@@ -939,10 +947,10 @@ export function Tabs<T extends string>({
           aria-selected={value === tab.value}
           onClick={() => onChange(tab.value)}
           className={cn(
-            "relative -mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-[0.85rem] font-medium transition-colors",
+            "relative flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-[0.85rem] font-medium transition-[color,box-shadow,background] duration-200",
             value === tab.value
-              ? "border-brand text-brand-ink"
-              : "border-transparent text-slate-500 hover:text-brand-ink",
+              ? "lux-key text-[var(--lux-ink)]"
+              : "text-slate-500 hover:text-[var(--lux-ink)]",
           )}
         >
           {tab.label}
@@ -950,7 +958,9 @@ export function Tabs<T extends string>({
             <span
               className={cn(
                 "rounded-full px-1.5 py-px text-[0.7rem] font-semibold tabular-nums",
-                value === tab.value ? "bg-brand text-white" : "bg-slate-100 text-slate-500",
+                value === tab.value
+                  ? "lux-press text-white"
+                  : "bg-[rgb(13_24_48/0.07)] text-slate-600",
               )}
             >
               {tab.count}
@@ -984,11 +994,13 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[0.72rem] font-medium ring-1 ring-inset",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.72rem] font-medium shadow-[inset_0_1px_0_rgb(255_255_255/0.7)] ring-1 ring-inset",
         pillTones[tone],
       )}
     >
-      {dot ? <span className="size-1.5 rounded-full bg-current" /> : null}
+      {dot ? (
+        <span className="size-1.5 rounded-full bg-current shadow-[0_0_6px_currentColor]" />
+      ) : null}
       {children}
     </span>
   );
@@ -1009,7 +1021,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+      className="lux-inset inline-flex max-w-full gap-0.5 overflow-x-auto rounded-xl p-1"
     >
       {options.map((option) => (
         <button
@@ -1019,10 +1031,10 @@ export function Segmented<T extends string>({
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-[0.8rem] font-medium transition-colors",
+            "shrink-0 whitespace-nowrap rounded-lg px-3 py-1 text-[0.8rem] font-medium transition-[color,box-shadow,background] duration-200",
             value === option.value
-              ? "bg-white text-brand-ink shadow-sm"
-              : "text-slate-500 hover:text-brand-ink",
+              ? "lux-key text-[var(--lux-ink)]"
+              : "text-slate-500 hover:text-[var(--lux-ink)]",
           )}
         >
           {option.label}
@@ -1042,9 +1054,9 @@ export function Empty({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 px-6 py-8 text-center">
+    <div className="lux-inset flex flex-col items-center justify-center rounded-xl px-6 py-9 text-center">
       {icon ? (
-        <span className="mb-3 grid size-10 place-items-center rounded-full bg-slate-100 text-slate-400">
+        <span className="lux-key mb-3 grid size-11 place-items-center rounded-full text-slate-500">
           {icon}
         </span>
       ) : null}
@@ -1063,7 +1075,7 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 }
 
 export const inputClass =
-  "w-full min-h-10 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[16px] sm:text-sm text-slate-900 shadow-[0_1px_1px_rgb(15_23_42/0.03)] outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:bg-slate-50";
+  "w-full min-h-10 rounded-xl border border-[rgb(13_24_48/0.1)] bg-gradient-to-b from-[#f7f8fa] to-white px-3 py-2 text-[16px] sm:text-sm text-slate-900 shadow-[inset_0_1px_2px_rgb(13_24_48/0.06)] outline-none transition placeholder:text-slate-400 focus:border-[var(--lux-brass)] focus:ring-4 focus:ring-[rgb(184_149_90/0.15)] disabled:bg-slate-50";
 
 export function Field({
   label,
@@ -1131,13 +1143,12 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "px-2.5 py-1.5 text-[0.8rem]" : "px-3 py-[0.45rem] text-[0.85rem]",
-        variant === "primary" && "bg-brand text-white shadow-sm hover:bg-primary-hover",
-        variant === "secondary" &&
-          "border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50",
-        variant === "ghost" && "text-slate-600 hover:bg-slate-100",
-        variant === "danger" && "border border-rose-200 bg-white text-rose-700 hover:bg-rose-50",
+        "inline-flex items-center justify-center gap-2 rounded-xl font-medium disabled:cursor-not-allowed disabled:opacity-50",
+        size === "sm" ? "px-3 py-1.5 text-[0.8rem]" : "px-4 py-2 text-[0.86rem]",
+        variant === "primary" && "lux-press",
+        variant === "secondary" && "lux-press-light",
+        variant === "ghost" && "text-slate-600 transition-colors hover:bg-[rgb(13_24_48/0.05)]",
+        variant === "danger" && "lux-press-light !text-rose-700",
         className,
       )}
     >
@@ -1160,7 +1171,7 @@ export function CopyButton({ value, label }: { value: string; label?: string | u
           window.prompt("Copy:", value);
         }
       }}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50"
+      className="lux-press-light inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium"
       aria-label={`Copy ${label ?? value}`}
     >
       {copied ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
@@ -1190,7 +1201,7 @@ export function RankList({
           className="relative flex items-center justify-between gap-3 overflow-hidden rounded-md px-2.5 py-1.5 text-sm"
         >
           <span
-            className="absolute inset-y-0 left-0 rounded-md bg-mist-soft/70"
+            className="absolute inset-y-0 left-0 rounded-md bg-gradient-to-r from-[#dfe6f3] to-[#eef2f9] shadow-[inset_0_1px_0_rgb(255_255_255/0.8)]"
             style={{ width: `${(row.value / peak) * 100}%` }}
             aria-hidden="true"
           />

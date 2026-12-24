@@ -77,6 +77,8 @@ export type PastPerformance = {
   scope: string;
   metric: { value: string; label: string };
   image: string;
+  /** A second photo of the same kind of work: proof cards show both, split on the diagonal. */
+  secondImage: string;
   /** Divisions whose work this engagement demonstrates. */
   divisions: DivisionPath[];
 };
@@ -93,6 +95,7 @@ export const pastPerformance: PastPerformance[] = [
       "Facility Operations, Infrastructure Management, Emergency Response, Water Systems & Special Projects",
     metric: { value: "13+", label: "Years with our longest-standing client" },
     image: "/images/field/venue-night-washdown.jpg",
+    secondImage: "/images/field/bypass-pump-night.jpg",
     divisions: [
       "/divisions/specialty",
       "/divisions/services",
@@ -108,6 +111,7 @@ export const pastPerformance: PastPerformance[] = [
       "Nationwide Facility Operations, Maintenance, Construction Services & Multi-Site Programs",
     metric: { value: "Nationwide", label: "Multi-site program" },
     image: "/images/field/pump-skid-crew.jpg",
+    secondImage: "/images/field/ras-fleet.jpg",
     divisions: ["/divisions/services", "/divisions/strategic", "/divisions/support"],
   },
   {
@@ -116,6 +120,7 @@ export const pastPerformance: PastPerformance[] = [
     scope: "Stormwater Infrastructure Program, Asset Inventory, Master Planning & Design",
     metric: { value: "Federal", label: "Government experience" },
     image: "/images/ras/water-stormwater.jpg",
+    secondImage: "/images/field/storm-drain-inlet.jpg",
     divisions: ["/divisions/sustainables", "/divisions/strategic"],
   },
   {
@@ -124,6 +129,7 @@ export const pastPerformance: PastPerformance[] = [
     scope: "Design-Build EV Charging Infrastructure Program Across Multiple Manufacturing Sites",
     metric: { value: "Multi-site", label: "Design-build program" },
     image: "/images/field/guardrails-charging.jpg",
+    secondImage: "/images/field/forklift-charging.jpg",
     divisions: ["/divisions/sustainables", "/divisions/strategic", "/divisions/specialty"],
   },
   {
@@ -132,7 +138,8 @@ export const pastPerformance: PastPerformance[] = [
     scope:
       "Design-Build Facility Improvements, Tenant Improvements & Construction Management Services",
     metric: { value: "Trusted", label: "Aerospace partner" },
-    image: "/images/field/warehouse-striping.jpg",
+    image: "/images/field/distribution-center-interior.jpg",
+    secondImage: "/images/field/concrete-crew.jpg",
     divisions: ["/divisions/services", "/divisions/specialty"],
   },
 ];

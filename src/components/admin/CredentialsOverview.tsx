@@ -98,10 +98,7 @@ export function CredentialsOverview({
   const needs = alerts.expired.length + alerts.expiring.length + alerts.unchecked.length;
 
   return (
-    <section
-      aria-label="Compliance overview"
-      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)]"
-    >
+    <section aria-label="Compliance overview" className="overflow-hidden lux-card">
       <div className="grid divide-y divide-slate-100 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:divide-x lg:divide-y-0">
         {/* Health + counts */}
         <div className="grid grid-cols-2 gap-px bg-slate-100 sm:grid-cols-4">

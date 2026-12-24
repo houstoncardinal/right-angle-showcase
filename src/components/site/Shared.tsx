@@ -264,7 +264,7 @@ export function PageHero({
         fetchPriority="high"
       />
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_72%,transparent),color-mix(in_oklab,var(--navy-deep)_92%,transparent))] lg:bg-[linear-gradient(90deg,var(--navy-deep)_0%,color-mix(in_oklab,var(--navy-deep)_88%,transparent)_38%,color-mix(in_oklab,var(--navy-deep)_45%,transparent)_72%,color-mix(in_oklab,var(--navy-deep)_70%,transparent)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_72%,transparent),color-mix(in_oklab,var(--navy-deep)_92%,transparent))] lg:bg-[linear-gradient(90deg,var(--navy-deep)_0%,color-mix(in_oklab,var(--navy-deep)_92%,transparent)_38%,color-mix(in_oklab,var(--navy-deep)_55%,transparent)_72%,color-mix(in_oklab,var(--navy-deep)_74%,transparent)_100%)]"
         aria-hidden="true"
       />
       <div className="diagonal-lines absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
@@ -517,7 +517,7 @@ function BadgeLogo({ badge }: { badge: PublicCredential }) {
       title={badge.name}
       loading="lazy"
       decoding="async"
-      className="h-auto max-h-8 w-auto max-w-full object-contain sm:max-h-10 lg:max-h-12"
+      className="h-auto max-h-10 w-auto max-w-[86%] object-contain sm:max-h-10 sm:max-w-full lg:max-h-12"
     />
   );
 }
@@ -571,7 +571,7 @@ export function TrustBadges({
 
   const strip = (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-8">
-      {/* Phones & tablets: a centred, ruled heading over one row of logo tiles. */}
+      {/* Phones: a centred, ruled heading over a 2 × 2 grid of large logo tiles; tablets: one row. */}
       <div className="lg:hidden">
         <p className="flex items-center gap-3 font-display text-[0.86rem] font-semibold uppercase tracking-[0.22em] text-brand">
           <span className="h-px flex-1 bg-border" aria-hidden="true" />
@@ -594,14 +594,14 @@ export function TrustBadges({
         </p>
       </div>
       <ul
-        className="grid flex-1 grid-cols-4 gap-1.5 sm:gap-2.5 lg:items-center lg:gap-0"
+        className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5 lg:items-center lg:gap-0"
         aria-label="Credentials and memberships"
       >
         {certifications.map((badge, index) => (
           <li
             key={badge.id}
             className={cn(
-              "flex h-12 items-center justify-center rounded-md border border-border bg-white px-1.5 shadow-[0_1px_2px_rgb(15_25_55/0.05)] sm:h-14 sm:px-3",
+              "flex h-[3.75rem] items-center justify-center rounded-md border border-border bg-white px-3 shadow-[0_1px_2px_rgb(15_25_55/0.05)] sm:h-14",
               "lg:h-14 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-5 lg:shadow-none",
               index > 0 && "lg:border-l lg:border-border",
             )}

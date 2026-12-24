@@ -205,7 +205,7 @@ function Readiness({
       ) : null}
 
       {/* Readiness */}
-      <section className="grid shrink-0 gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-[0_1px_2px_rgb(15_23_42/0.04)] lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] lg:items-center lg:gap-6">
+      <section className="grid shrink-0 gap-4 lux-card px-4 py-3 lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] lg:items-center lg:gap-6">
         <div>
           <p className="text-[0.75rem] font-medium text-slate-500">Pages approved</p>
           <p className="flex items-baseline gap-2">

@@ -152,6 +152,14 @@
     color-mix(in oklab, var(--navy-deep) 66%, transparent) 42%,
     transparent 78%
   );
+  /* Desktop: the same gradient, a step stronger behind the copy. */
+  --gradient-hero-lg: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--navy-deep) 96%, transparent) 0%,
+    color-mix(in oklab, var(--navy-deep) 76%, transparent) 42%,
+    color-mix(in oklab, var(--navy-deep) 18%, transparent) 70%,
+    transparent 86%
+  );
   --gradient-market: linear-gradient(
     180deg,
     transparent 30%,
@@ -307,8 +315,24 @@
   }
 }
 
+/* Page gutters: 1rem on phones, 2rem on tablets, ≈4vw (2.5–5rem) on laptops
+   and desktops; very wide screens are bounded by the 86rem measure instead. */
+:root {
+  --gutter: 1rem;
+}
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --gutter: clamp(2.5rem, 4.2vw, 5rem);
+  }
+}
+
 @utility site-container {
-  width: min(calc(100% - 2rem), 86rem);
+  width: min(calc(100% - 2 * var(--gutter)), 86rem);
   margin-inline: auto;
 }
 
@@ -402,12 +426,12 @@
   }
 }
 
-/* Hero banners: the main call to action is a white button with navy text. */
+/* Hero banners: the main call to action is a light (#F5F6FA) button with navy text. */
 .hero-cta .btn-primary {
-  background-color: #fff;
+  background-color: #f5f6fa;
   color: var(--navy-deep);
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(245 246 250 / 0.9),
     0 20px 44px -18px rgb(0 0 0 / 0.65);
 }
 .hero-cta .btn-primary svg {
@@ -431,6 +455,9 @@ a[href^="tel:"],
 
 @utility hero-overlay {
   background-image: var(--gradient-hero);
+  @media (min-width: 64rem) {
+    background-image: var(--gradient-hero-lg);
+  }
 }
 
 /* Homepage hero on phones: a left-to-right gradient (no full-frame veil).
@@ -566,6 +593,42 @@ summary::-webkit-details-marker {
 .market-photo {
   transition: transform 1200ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+/* Two-photo cards (PanelPhotos in Landing.tsx): two photos divided by a white
+   seam on the brand diagonal, rising left to right. Percentages of the card:
+   rows (desktop) — the seam runs from 62% down the left edge to 38% on the
+   right of the photo area above the card's text panel; columns (phone/tablet bands) — from 60% across the top to 44% along
+   the bottom. Each half's clip-path meets that line exactly; keep the SVG
+   <line> in PanelPhotos in step with these numbers. */
+.photo-split-seam {
+  stroke: #fff;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+.photo-split[data-split="rows"] .photo-split-a {
+  inset: 0 0 auto;
+  height: 62%;
+  clip-path: polygon(0 0, 100% 0, 100% 61.29%, 0 100%);
+}
+.photo-split[data-split="rows"] .photo-split-b {
+  inset: auto 0 0;
+  height: 62%;
+  clip-path: polygon(0 38.71%, 100% 0, 100% 100%, 0 100%);
+}
+.photo-split[data-split="columns"] .photo-split-a {
+  inset: 0 auto 0 0;
+  width: 60%;
+  clip-path: polygon(0 0, 100% 0, 73.333% 100%, 0 100%);
+}
+.photo-split[data-split="columns"] .photo-split-b {
+  inset: 0 0 0 auto;
+  width: 56%;
+  clip-path: polygon(28.571% 0, 100% 0, 100% 100%, 0 100%);
+}
+@media (min-width: 640px) {
+  .photo-split-seam {
+    stroke-width: 4px;
+  }
+}
 .market-panel:hover .market-photo,
 .market-panel[data-state="open"] .market-photo {
   transform: scale(1.05);
@@ -573,10 +636,8 @@ summary::-webkit-details-marker {
 .market-scrim {
   background: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--navy-deep) 40%, transparent) 0%,
-    transparent 26%,
-    transparent 52%,
-    color-mix(in oklab, var(--navy-deep) 30%, transparent) 100%
+    transparent 62%,
+    color-mix(in oklab, var(--navy-deep) 28%, transparent) 100%
   );
   transition: background-color 450ms ease;
 }
@@ -856,10 +917,13 @@ html[data-a11y-still] .panel-stack-body {
     padding-left: calc(var(--skew) + 1.25rem);
   }
 
+  /* The photos fill the card above its text panel (the resting bar's
+     measured height), so headlines sit on solid navy, never on a photo. */
   .market-media,
   .market-strip-odd > .market-panel:last-child .market-media {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
+    height: calc(100% - var(--rest-bar, 15rem));
     aspect-ratio: auto;
   }
   /* Layers: fixed widths, cross-faded. */
@@ -905,24 +969,17 @@ html[data-a11y-still] .panel-stack-body {
   .market-strip:not([data-expanded]) .market-panel .market-layer-rest {
     transition-delay: 200ms, 0s;
   }
-  /* The bar fades up from the bottom instead of sitting as a solid block,
-     so each card's photo stays clearly visible above the headline. */
+  /* A solid navy text panel under the photos; it warms to brand blue on hover. */
   .market-bar {
     clip-path: none;
-    padding-top: 3.25rem;
-    background: linear-gradient(
-      180deg,
-      transparent 0%,
-      color-mix(in oklab, var(--navy-deep) 70%, transparent) 34%,
-      color-mix(in oklab, var(--navy-deep) 93%, transparent) 100%
-    );
+    padding-top: 1.6rem;
+    background: var(--navy-deep);
   }
   .market-panel:hover .market-layer-rest .market-bar {
     background: linear-gradient(
       180deg,
-      transparent 0%,
-      color-mix(in oklab, var(--brand) 78%, transparent) 34%,
-      color-mix(in oklab, var(--navy) 96%, transparent) 100%
+      color-mix(in oklab, var(--brand) 55%, var(--navy-deep)),
+      var(--navy-deep)
     );
   }
   /* Five or more cards to a row: the resting card keeps to the headline,
@@ -935,13 +992,15 @@ html[data-a11y-still] .panel-stack-body {
     font-size: 1.35rem;
   }
   .market-strip[data-dense] > .market-panel {
-    height: 30rem;
+    height: 36rem;
   }
   /* Every card stacks figure → label → title on the same baselines, so the
      row reads level however short a figure is ("Trusted" vs "Nationwide"). */
   .market-strip:not([data-dense]) .market-layer-rest .market-rest-title {
     display: block;
     min-height: 2.1em;
+    /* Scales with the card so the longest word ("Infrastructure") never breaks. */
+    font-size: min(1.9rem, calc(var(--w-rest) * 0.088));
   }
   .market-pad {
     padding: 0 var(--in-right) 1.6rem var(--in-left);
@@ -1532,7 +1591,6 @@ body {
   --gr-1: clamp(1.45rem, 1.25rem + 0.7vw, 1.9rem); /* card titles: ≈25 → 34px */
   --gr-2: clamp(2.3rem, 1.9rem + 1.5vw, 3.4rem); /* section headlines: ≈39 → 61px */
   --gr-4: clamp(3.052rem, 1.6398rem + 5.7935vw, 6.854rem); /* 48.8 → 109.7 (1.25⁵ → φ⁴) */
-  --gr-display: clamp(3rem, 1.9rem + 4.4vw, 6rem); /* ≈51 → 108px: homepage hero */
 }
 
 /* ---- Section rhythm: major bands 55 → 89, compact bands 34 → 55 ---- */
@@ -1572,11 +1630,6 @@ body {
 @media (min-width: 64rem) {
   .golden > :is(#divisions, #markets, #water) > .site-container > .reveal:first-child {
     grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
-    column-gap: var(--gr-split);
-  }
-  /* Credentials: summary : card = 1 : 1.618 */
-  .golden > #credentials > .site-container {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
     column-gap: var(--gr-split);
   }
   /* Closing band: statement : actions = 1.618 : 1 */
@@ -1640,23 +1693,25 @@ body {
 
 /* ---- Homepage hero: copy ---- */
 .home-hero {
-  padding-block: var(--gr-split); /* 34 → 55 */
+  padding-block: var(--fib-21);
 }
-/* Short screens (13" laptops, landscape tablets): tighter padding so the
-   credentials bar still lands on the bottom edge. */
-@media (max-height: 58rem) and (min-width: 48rem) {
+@media (min-width: 48rem) {
+  .home-hero {
+    padding-block: var(--gr-split); /* 34 → 55 */
+  }
+}
+/* Laptops and landscape tablets: tighter rhythm and a wider, slightly smaller
+   lede (three lines), so the credentials bar still lands on the bottom edge. */
+@media (max-height: 66rem) and (min-width: 48rem) {
   .home-hero {
     padding-block: var(--fib-21);
-  }
-  /* The headline also scales with the screen's height, so it stays as large
-     as the first screen allows. */
-  .home-hero .home-hero__title {
-    font-size: min(var(--gr-display), 10.5svh);
   }
   .home-hero :is(.home-hero__title, .home-hero__services, .home-hero__lede) {
     margin-top: var(--fib-13);
   }
   .home-hero .home-hero__lede {
+    max-width: 44rem;
+    font-size: 1.15rem;
     line-height: 1.5;
   }
   /* The credentials bar keeps its label; the sentence stays for screen readers. */
@@ -1674,11 +1729,8 @@ body {
   .home-hero {
     padding-block: var(--fib-13);
   }
-  .home-hero .home-hero__title {
-    font-size: min(var(--gr-display), 6.8svh);
-  }
   .home-hero .home-hero__lede {
-    font-size: 1rem;
+    font-size: 1.04rem;
     line-height: 1.45;
   }
   .home-hero :is(.home-hero__title, .home-hero__services, .home-hero__lede) {
@@ -1688,17 +1740,21 @@ body {
     margin-top: var(--fib-21);
   }
 }
+
+/* The copy column is a size container: the headline is set from its width. */
 .home-hero__copy {
+  container-type: inline-size;
+  width: 100%;
   max-width: 36rem;
 }
 @media (min-width: 48rem) {
   .home-hero__copy {
-    max-width: min(36rem, 62%);
+    max-width: min(40rem, 74%);
   }
 }
 @media (min-width: 64rem) {
   .home-hero__copy {
-    max-width: min(42rem, 52%);
+    max-width: min(48rem, 56%);
   }
 }
 
@@ -1731,61 +1787,81 @@ body {
   }
 }
 
-/* Headline: the largest type on the site, tight leading, a soft shadow off the footage. */
+/* Headline: the largest type on the site. "What’s next." is ≈4.9em wide, so
+   the size fills the copy column; it is also capped by the screen's height
+   (--hero-cap) so the first screen still ends on the credentials bar. */
 .home-hero__title {
+  /* 88% of the largest size that fits: still a big statement, with air around it. */
+  --hero-t: calc(min(100cqw / 4.95, 9rem, var(--hero-cap, 9rem)) * 0.88);
   margin-top: var(--fib-21);
-  font-size: var(--gr-display);
+  width: fit-content;
+  max-width: 100%;
+  font-size: var(--hero-t);
   line-height: 0.9;
   letter-spacing: -0.005em;
   color: var(--on-dark);
   text-shadow: 0 2px 24px rgb(8 12 26 / 0.4);
 }
+@media (max-width: 47.99rem) {
+  .home-hero__title {
+    --hero-cap: max(3.6rem, calc(50svh - 345px));
+  }
+}
+@media (min-width: 48rem) {
+  .home-hero__title {
+    --hero-cap: max(4.5rem, calc(50svh - 280px));
+  }
+}
 
-/* What we do: three services split by fine rules (part of the H1). */
+/* What we do: three services on one line, sized from the headline so the
+   line runs exactly as wide as "What’s next." (part of the H1). */
 .home-hero__services {
   margin-top: var(--fib-21);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  row-gap: var(--fib-8);
-  font-size: clamp(0.9rem, 0.8rem + 0.33vw, 1.12rem);
+  justify-content: space-between;
+  gap: 0.45em;
+  white-space: nowrap;
+  font-size: calc(var(--hero-t) * 0.172);
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.05em;
   color: var(--mist);
-  text-shadow: none;
+  text-shadow: 0 1px 10px rgb(8 12 26 / 0.45);
 }
-.home-hero__services > span:not(.sr-only) {
-  display: inline-flex;
-  align-items: center;
+@media (min-width: 48rem) {
+  .home-hero__lede {
+    font-size: clamp(1.15rem, 0.95rem + 0.45vw, 1.38rem);
+    line-height: 1.6;
+  }
 }
-.home-hero__services > span:not(.sr-only) + .sr-only + span::before {
-  content: "";
-  display: inline-block;
-  height: 0.95em;
+@media (min-width: 40rem) {
+  .home-hero__services {
+    gap: 0.7em;
+    font-size: calc(var(--hero-t) * 0.158);
+    letter-spacing: 0.08em;
+  }
+}
+.home-hero__sep {
   width: 1px;
-  margin-inline: var(--fib-13);
-  background: color-mix(in oklab, var(--mist) 55%, transparent);
-}
-/* Phones & tablets: the last service starts its own line, without a leading rule. */
-@media (max-width: 63.99rem) {
-  .home-hero__services > span:last-child {
-    flex-basis: 100%;
-  }
-  .home-hero__services > span:last-child::before {
-    display: none !important;
-  }
+  height: 0.95em;
+  flex-shrink: 0;
+  background: color-mix(in oklab, var(--mist) 60%, transparent);
 }
 
-/* Lede: readable measure (≈ 60 characters), golden line height. */
+/* Lede: brighter, a touch heavier and larger, with a readable measure. */
 .home-hero__lede {
   margin-top: var(--fib-21);
-  max-width: 35rem;
-  font-size: var(--gr-half);
-  line-height: 1.6;
-  color: color-mix(in oklab, var(--on-dark) 90%, transparent);
+  max-width: 36rem;
+  font-size: 1.06rem;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: 0.003em;
+  color: rgb(255 255 255 / 0.96);
   text-wrap: pretty;
-  text-shadow: 0 1px 14px rgb(8 12 26 / 0.45);
+  text-shadow:
+    0 1px 2px rgb(8 12 26 / 0.55),
+    0 2px 18px rgb(8 12 26 / 0.5);
 }
 
 /* Calls to action: equal-height pair, two-up even on phones. */
@@ -1820,4 +1896,195 @@ body {
     font-size: 0.95rem;
     letter-spacing: 0.1em;
   }
+}
+
+/* -------------------------------------------------------------------------
+   Command Center materials (/admin)
+
+   A precision instrument rather than a web page: an anodized navy rail, a
+   cool porcelain canvas with a fine grain, cards lit from above with layered
+   shadows, controls that sit in sunken tracks and keys that press down. One
+   brushed-brass detail marks where you are; everything else stays quiet.
+   ------------------------------------------------------------------------- */
+:root {
+  --lux-canvas: #eceff4;
+  --lux-ink: #0d1830;
+  --lux-rail: #0b1529;
+  --lux-rail-2: #12203d;
+  --lux-brass: #b8955a;
+  --lux-brass-light: #e2c992;
+  --lux-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --lux-shadow-card:
+    0 0 0 1px rgb(13 24 48 / 0.06), 0 1px 1px rgb(13 24 48 / 0.04),
+    0 3px 6px -2px rgb(13 24 48 / 0.05), 0 16px 32px -18px rgb(13 24 48 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --lux-shadow-raised:
+    0 0 0 1px rgb(13 24 48 / 0.08), 0 1px 2px rgb(13 24 48 / 0.1),
+    0 4px 10px -4px rgb(13 24 48 / 0.14), inset 0 1px 0 rgb(255 255 255);
+  --lux-shadow-inset:
+    inset 0 1px 2px rgb(13 24 48 / 0.08), inset 0 0 0 1px rgb(13 24 48 / 0.06),
+    0 1px 0 rgb(255 255 255 / 0.85);
+}
+
+/* The canvas: porcelain, a breath of light from the top, a fine grain. */
+@utility lux-canvas {
+  background-color: var(--lux-canvas);
+  background-image:
+    radial-gradient(120% 60% at 50% -10%, rgb(255 255 255 / 0.85), transparent 60%),
+    var(--lux-grain);
+  background-size:
+    100% 100%,
+    160px 160px;
+  background-blend-mode: normal, soft-light;
+}
+
+/* The rail: anodized navy with a sheen and grain. */
+@utility lux-rail {
+  background-color: var(--lux-rail);
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 30%),
+    linear-gradient(90deg, transparent 70%, rgb(255 255 255 / 0.03)), var(--lux-grain);
+  background-size:
+    100% 100%,
+    100% 100%,
+    160px 160px;
+  background-blend-mode: normal, normal, overlay;
+  box-shadow:
+    inset -1px 0 0 rgb(255 255 255 / 0.06),
+    1px 0 0 rgb(13 24 48 / 0.35);
+}
+
+/* A card lit from above: hairline edge, layered depth, a bright top lip. */
+@utility lux-card {
+  background: linear-gradient(180deg, #ffffff, #fcfcfe);
+  border-radius: 1rem;
+  box-shadow: var(--lux-shadow-card);
+}
+
+/* A recessed track for tabs, segmented controls and meters. */
+@utility lux-inset {
+  background: linear-gradient(180deg, #e6e9ef, #eef0f4);
+  box-shadow: var(--lux-shadow-inset);
+}
+
+/* A key raised out of a track. */
+@utility lux-key {
+  background: linear-gradient(180deg, #ffffff, #f5f6f9);
+  box-shadow: var(--lux-shadow-raised);
+}
+
+/* Primary button: lacquered navy that presses in. */
+@utility lux-press {
+  background: linear-gradient(180deg, #2b3f68 0%, #1a2a4c 55%, #15233f 100%);
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgb(10 18 38 / 0.9),
+    0 1px 2px rgb(10 18 38 / 0.35),
+    0 6px 14px -6px rgb(10 18 38 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    filter 120ms ease;
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow:
+      0 0 0 1px rgb(10 18 38 / 0.9),
+      inset 0 2px 4px rgb(0 0 0 / 0.35);
+  }
+}
+
+/* Secondary button: a porcelain key that presses in. */
+@utility lux-press-light {
+  background: linear-gradient(180deg, #ffffff, #f3f5f8);
+  color: #24324f;
+  box-shadow: var(--lux-shadow-raised);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+  &:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ffffff, #eef1f6);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: var(--lux-shadow-inset);
+  }
+}
+
+/* Brushed brass: the one accent. */
+@utility lux-brass {
+  background: linear-gradient(
+    180deg,
+    var(--lux-brass-light) 0%,
+    var(--lux-brass) 55%,
+    #8f6f3c 100%
+  );
+}
+
+/* Engraved numerals for headline figures. */
+@utility lux-figure {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.03em;
+  color: var(--lux-ink);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-admin] .lux-press,
+  [data-admin] .lux-press-light {
+    transition: none;
+  }
+}
+
+/* The instrument panel: the one dark, headline surface on a screen. Navy
+   lacquer with grain, a soft inner glow and a brass hairline along the top. */
+@utility lux-instrument {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.125rem;
+  color: #fff;
+  background-color: #0f1c38;
+  background-image:
+    radial-gradient(90% 120% at 0% 0%, rgb(84 118 186 / 0.28), transparent 55%),
+    radial-gradient(70% 90% at 100% 100%, rgb(184 149 90 / 0.1), transparent 60%),
+    linear-gradient(180deg, #14244a, #0c1730), var(--lux-grain);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    160px 160px;
+  background-blend-mode: normal, normal, normal, overlay;
+  box-shadow:
+    0 0 0 1px rgb(8 15 32 / 0.9),
+    0 2px 4px rgb(8 15 32 / 0.2),
+    0 24px 48px -24px rgb(8 15 32 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 1.5rem auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--lux-brass-light) 30%,
+      var(--lux-brass) 70%,
+      transparent
+    );
+    opacity: 0.7;
+    z-index: -1;
+  }
+}
+
+/* A glass tile inside the instrument panel. */
+@utility lux-glass {
+  border-radius: 0.875rem;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.03));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 10px 24px -16px rgb(0 0 0 / 0.6);
 }

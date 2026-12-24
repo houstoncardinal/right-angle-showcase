@@ -189,6 +189,7 @@ export function AboutPage() {
           title: item.client,
           tagline: item.scope,
           image: item.image,
+          secondImage: item.secondImage,
           metric: item.metric,
           tag: "Project",
           details: projectDetails(item),

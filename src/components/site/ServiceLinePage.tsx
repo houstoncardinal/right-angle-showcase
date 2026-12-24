@@ -303,7 +303,7 @@ function ServiceLineHero({
         />
         <PhotoCredit src={image} className="bottom-2 right-2" />
         <div
-          className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-deep)_88%,transparent),color-mix(in_oklab,var(--navy-deep)_62%,transparent))] lg:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-deep)_55%,transparent),transparent_38%)]"
+          className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-deep)_88%,transparent),color-mix(in_oklab,var(--navy-deep)_62%,transparent))] lg:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-deep)_66%,transparent),color-mix(in_oklab,var(--navy-deep)_14%,transparent)_40%,transparent_60%)]"
           aria-hidden="true"
         />
       </div>

@@ -106,7 +106,7 @@ export function CapabilitiesPage() {
           title: item.client,
           tagline: item.scope,
           image: item.image,
-          imageAlt: item.client,
+          secondImage: item.secondImage,
           metric: item.metric,
           tag: "Project",
           details: projectDetails(item),

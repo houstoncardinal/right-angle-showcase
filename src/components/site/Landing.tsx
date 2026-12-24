@@ -596,10 +596,15 @@ export type Panel = {
   title: string;
   tagline: string;
   description?: string | undefined;
-  /** One photo, highly relevant to the card. */
+  /** The card's main photo, highly relevant to the card. */
   image: string;
   imageAlt?: string | undefined;
+  /** A second, equally relevant photo: the card shows both, split on the brand diagonal. */
+  secondImage?: string | undefined;
+  secondImageAlt?: string | undefined;
   to?: SitePath | undefined;
+  /** A division's service-line page, e.g. { division: "sustainables", service: "…" }. */
+  service?: { division: string; service: string } | undefined;
   /** In-page anchor on the `to` page, e.g. "water-wastewater-reuse". */
   hash?: string | undefined;
   href?: string | undefined;
@@ -611,6 +616,117 @@ export type Panel = {
   /** "At a glance" details shown when the card is opened (desktop). */
   details?: PanelDetails | undefined;
 };
+
+/**
+ * A card's photos. With a second photo the two share the card, divided by a
+ * white seam on the brand diagonal (rising left to right): stacked top and
+ * bottom in the tall desktop cards (`split="rows"`), side by side in the wide
+ * phone and tablet bands (`split="columns"`). Each photo sits in its own box,
+ * so it is cropped around its own centre rather than cut from one big image.
+ */
+function PanelPhotos({
+  panel,
+  split,
+  sizes,
+  photoClassName,
+  decorative = false,
+}: {
+  panel: Panel;
+  split: "rows" | "columns";
+  sizes: string;
+  photoClassName: string;
+  /** Inside a control already named by the card title: hide the photos from assistive tech. */
+  decorative?: boolean;
+}) {
+  const photo = (src: string, alt: string | undefined, half?: "a" | "b") => {
+    const sizesFor = half && split === "columns" ? sizes.replace(/100vw/g, "60vw") : sizes;
+    return (
+      <img
+        src={src}
+        srcSet={srcSetFor(src)}
+        sizes={sizesFor}
+        alt={decorative ? "" : (alt ?? altFor(src))}
+        loading="lazy"
+        decoding="async"
+        className={cn(photoClassName, "absolute inset-0 size-full object-cover")}
+      />
+    );
+  };
+  if (!panel.secondImage) return photo(panel.image, panel.imageAlt);
+  return (
+    <span className="photo-split absolute inset-0 block" data-split={split}>
+      <span className="photo-split-a absolute block overflow-hidden">
+        {photo(panel.image, panel.imageAlt, "a")}
+      </span>
+      <span className="photo-split-b absolute block overflow-hidden">
+        {photo(panel.secondImage, panel.secondImageAlt, "b")}
+      </span>
+      <svg
+        className="pointer-events-none absolute inset-0 size-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {split === "rows" ? (
+          <line x1="0" y1="62" x2="100" y2="38" className="photo-split-seam" />
+        ) : (
+          <line x1="60" y1="0" x2="44" y2="100" className="photo-split-seam" />
+        )}
+      </svg>
+    </span>
+  );
+}
+
+/** The card's destination: a site page, a division service-line page or an outside link. */
+function PanelAnchor({
+  panel,
+  className,
+  ariaLabel,
+  children,
+}: {
+  panel: Panel;
+  className: string;
+  ariaLabel?: string;
+  children: ReactNode;
+}) {
+  const label = ariaLabel ? { "aria-label": ariaLabel } : {};
+  if (panel.service)
+    return (
+      <Link
+        to="/divisions/$division/$service"
+        params={panel.service}
+        className={className}
+        {...label}
+      >
+        {children}
+      </Link>
+    );
+  if (panel.to)
+    return (
+      <Link
+        to={panel.to}
+        {...(panel.hash ? { hash: panel.hash } : {})}
+        className={className}
+        {...label}
+      >
+        {children}
+      </Link>
+    );
+  if (panel.href)
+    return (
+      <a
+        href={panel.href}
+        className={className}
+        {...label}
+        {...(panel.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+      >
+        {children}
+      </a>
+    );
+  return null;
+}
+
+const panelLinked = (panel: Panel) => Boolean(panel.service || panel.to || panel.href);
 
 /**
  * A row of photo cards. Phones: one column; tablets: two. On desktop the row
@@ -902,28 +1018,16 @@ function PanelStack({
                   light ? "focus-visible:ring-brand" : "focus-visible:ring-mist",
                 )}
               >
-                <img
-                  src={panel.image}
-                  srcSet={srcSetFor(panel.image)}
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  alt={panel.imageAlt ?? altFor(panel.image)}
-                  loading="lazy"
-                  decoding="async"
-                  className="panel-stack-photo absolute inset-0 size-full object-cover"
+                <PanelPhotos
+                  panel={panel}
+                  split="columns"
+                  sizes="100vw"
+                  photoClassName="panel-stack-photo"
+                  decorative
                 />
                 <span className="panel-stack-shade absolute inset-0" aria-hidden="true" />
                 <span className="relative flex min-w-0 flex-1 items-baseline">
                   <span className="min-w-0">
-                    {panel.tag ? (
-                      <span
-                        className={cn(
-                          "mb-1 hidden font-display text-[0.78rem] font-semibold uppercase tracking-[0.22em] group-data-[open]/item:block",
-                          light ? "text-brand" : "text-on-dark/80",
-                        )}
-                      >
-                        {panel.tag}
-                      </span>
-                    ) : null}
                     <span
                       className={cn(
                         "block font-display text-[1.35rem] font-bold uppercase leading-[1.05] tracking-[0.01em] group-data-[open]/item:text-[1.7rem] sm:text-[1.55rem] sm:group-data-[open]/item:text-[2.05rem]",
@@ -936,20 +1040,19 @@ function PanelStack({
                     </span>
                   </span>
                 </span>
+                {/* A small plus that turns into a close mark; the whole row is the button. */}
                 <span
                   className={cn(
-                    "relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border pl-3 pr-2.5 font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none",
+                    "relative grid size-8 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color] duration-300 motion-reduce:transition-none",
                     light
-                      ? "border-brand-ink/20 bg-white/80 text-brand-ink group-data-[open]/item:border-navy-deep group-data-[open]/item:bg-navy-deep group-data-[open]/item:text-white"
-                      : "border-on-dark/40 bg-navy-deep/40 text-on-dark group-data-[open]/item:border-white group-data-[open]/item:bg-white group-data-[open]/item:text-navy-deep",
+                      ? "border-brand-ink/25 bg-white/70 text-brand-ink group-hover/item:border-brand-ink/50 group-data-[open]/item:border-navy-deep group-data-[open]/item:bg-navy-deep group-data-[open]/item:text-white"
+                      : "border-on-dark/45 bg-navy-deep/30 text-on-dark group-hover/item:border-on-dark/80 group-data-[open]/item:border-white group-data-[open]/item:bg-white group-data-[open]/item:text-navy-deep",
                   )}
                   aria-hidden="true"
                 >
-                  <span className="group-data-[open]/item:hidden">Open</span>
-                  <span className="hidden group-data-[open]/item:inline">Close</span>
                   <Plus
-                    className="size-4 transition-transform duration-300 group-data-[open]/item:rotate-45 motion-reduce:transition-none"
-                    strokeWidth={2.25}
+                    className="size-3.5 transition-transform duration-300 group-data-[open]/item:rotate-45 motion-reduce:transition-none"
+                    strokeWidth={2.5}
                   />
                 </span>
               </button>
@@ -993,25 +1096,9 @@ function PanelStack({
                       {summary}
                     </p>
                   </div>
-                  {panel.to ? (
-                    <Link
-                      to={panel.to}
-                      {...(panel.hash ? { hash: panel.hash } : {})}
-                      className={cn(ctaClass, "mt-4 shrink-0 sm:mt-0")}
-                    >
-                      {ctaInner}
-                    </Link>
-                  ) : panel.href ? (
-                    <a
-                      href={panel.href}
-                      className={cn(ctaClass, "mt-4 shrink-0 sm:mt-0")}
-                      {...(panel.href.startsWith("http")
-                        ? { target: "_blank", rel: "noreferrer" }
-                        : {})}
-                    >
-                      {ctaInner}
-                    </a>
-                  ) : null}
+                  <PanelAnchor panel={panel} className={cn(ctaClass, "mt-4 shrink-0 sm:mt-0")}>
+                    {ctaInner}
+                  </PanelAnchor>
                 </div>
               </div>
             </div>
@@ -1038,7 +1125,7 @@ function StripPanel({
   onFocus: () => void;
 }) {
   const details = panel.details ?? (panel.description ? { summary: panel.description } : undefined);
-  const linked = Boolean(panel.to || panel.href);
+  const linked = panelLinked(panel);
   // The resting card keeps a short cue; long labels ("Explore the Services
   // division") stay on the open card, where there is room for them.
   const cta = panel.cta && panel.cta.length <= 18 ? panel.cta : "Explore";
@@ -1046,27 +1133,13 @@ function StripPanel({
   const inner = (
     <>
       <span className="market-media">
-        <img
-          src={panel.image}
-          srcSet={srcSetFor(panel.image)}
+        <PanelPhotos
+          panel={panel}
+          split="rows"
           sizes="(min-width: 1024px) 50vw, 100vw"
-          alt={panel.imageAlt ?? altFor(panel.image)}
-          className="market-photo absolute inset-0 size-full object-cover"
-          loading="lazy"
-          decoding="async"
+          photoClassName="market-photo"
         />
         <span className="market-scrim absolute inset-0" aria-hidden="true" />
-
-        <span className="market-tag absolute inset-x-0 top-0 z-[5] flex items-center gap-3 pt-4 font-display text-xs font-semibold uppercase tracking-[0.22em] text-on-dark sm:pt-6 sm:text-sm">
-          {panel.tag ? (
-            <>
-              <span className="block h-0.5 w-8 shrink-0 bg-mist" aria-hidden="true" />
-              <span className="market-tag-label truncate [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">
-                {panel.tag}
-              </span>
-            </>
-          ) : null}
-        </span>
       </span>
 
       {/* Resting card (every device). */}
@@ -1092,10 +1165,12 @@ function StripPanel({
             {linked ? (
               <span className="mt-auto flex min-h-11 items-center justify-between gap-2.5 border-t border-on-dark/20 pt-3.5 font-display text-[0.92rem] font-semibold uppercase tracking-[0.16em] text-on-dark transition-colors group-hover:text-mist">
                 {cta}
-                <ArrowRight
-                  className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                <span
+                  className="grid size-9 shrink-0 place-items-center rounded-full border border-on-dark/60 transition-[background-color,border-color,color] duration-300 group-hover:border-white group-hover:bg-white group-hover:text-navy-deep"
                   aria-hidden="true"
-                />
+                >
+                  <ArrowRight className="size-4" />
+                </span>
               </span>
             ) : null}
           </span>
@@ -1127,13 +1202,7 @@ function StripPanel({
       <span className="market-layer market-layer-open" aria-hidden="true">
         <span className="market-card surface-light block overflow-hidden rounded-md bg-white text-left shadow-[0_30px_60px_-24px_rgb(5_10_25/0.65)]">
           <span className="block p-6 xl:p-7">
-            {panel.tag ? (
-              <span className="flex items-center gap-3 font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] text-brand">
-                <span className="h-0.5 w-6 bg-brand" />
-                {panel.tag}
-              </span>
-            ) : null}
-            <span className="mt-2 block font-display text-[2rem] font-bold uppercase leading-[1.02] tracking-[0.005em] text-brand-ink xl:text-[2.3rem]">
+            <span className="block font-display text-[2rem] font-bold uppercase leading-[1.02] tracking-[0.005em] text-brand-ink xl:text-[2.3rem]">
               {panel.title}
             </span>
             <span className="mt-3 line-clamp-3 text-[1rem] leading-relaxed text-foreground">
@@ -1155,7 +1224,7 @@ function StripPanel({
   );
 
   const linkClass =
-    "group relative flex h-full flex-col bg-navy outline-offset-[-6px] lg:absolute lg:inset-0 lg:block";
+    "group relative flex h-full flex-col bg-navy-deep outline-offset-[-6px] lg:absolute lg:inset-0 lg:block";
   const aria = `${panel.title}: ${panel.tagline}`;
   return (
     <li
@@ -1163,26 +1232,12 @@ function StripPanel({
       onPointerEnter={(event) => onPointerEnter(event.pointerType)}
       onPointerLeave={onPointerLeave}
       onFocus={onFocus}
-      className="market-panel lg:h-[28rem]"
+      className="market-panel lg:h-[34rem]"
     >
-      {panel.to ? (
-        <Link
-          to={panel.to}
-          {...(panel.hash ? { hash: panel.hash } : {})}
-          className={linkClass}
-          aria-label={aria}
-        >
+      {linked ? (
+        <PanelAnchor panel={panel} className={linkClass} ariaLabel={aria}>
           {inner}
-        </Link>
-      ) : panel.href ? (
-        <a
-          href={panel.href}
-          className={linkClass}
-          aria-label={aria}
-          {...(panel.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-        >
-          {inner}
-        </a>
+        </PanelAnchor>
       ) : (
         <div className={linkClass}>{inner}</div>
       )}

@@ -27,6 +27,8 @@ export const IMAGE_ALT: Record<string, string> = {
     "Mobile crane lifting a crated equipment module at a water treatment plant, with a telehandler and flatbed trucks staged nearby",
   "/images/field/crane-mobilization.jpg":
     "Yellow all-terrain mobile crane rigged for a lift beside a treatment plant building",
+  "/images/field/crane-modular-building.jpg":
+    "Mobile crane lifting a modular building unit into place beside an RAS equipment trailer",
   "/images/field/crane-truck-arrival.jpg":
     "Oversize-load crane truck arriving on site beside large wooden equipment crates",
   "/images/field/crate-rigging-team.jpg":
@@ -45,10 +47,16 @@ export const IMAGE_ALT: Record<string, string> = {
     "RAS crew members unloading bagged material together beside a process tank and stair tower",
   "/images/field/crew-trio-golden-hour.jpg":
     "Three RAS site leaders in hard hats and safety vests talking in an equipment yard at golden hour",
+  "/images/field/distribution-center-interior.jpg":
+    "Newly finished distribution center interior with a polished concrete floor and rows of LED high-bay lights",
   "/images/field/dock-door.jpg":
     "New insulated loading dock door with dock seal and safety railings on a metal building",
+  "/images/field/excavator-trenching.jpg":
+    "Mini excavator digging a footing trench, with lumber, a grade rod and hand tools laid out in the foreground",
   "/images/field/forklift-charging.jpg":
     "Electric forklifts at wall-mounted charging stations protected by yellow guardrails in a warehouse",
+  "/images/field/foundation-formwork-steel.jpg":
+    "Steel concrete forms set in an excavation beside the foundation of a metal building",
   "/images/field/golden-hour-walkthrough.jpg":
     "Two RAS site leaders discussing the work plan in a plant equipment yard at golden hour",
   "/images/field/grader-sitework.jpg":
@@ -59,6 +67,8 @@ export const IMAGE_ALT: Record<string, string> = {
     "Entry team in white protective suits working inside a confined underground pit with a large vacuum hose",
   "/images/field/hazmat-suits.jpg":
     "Remediation crew in white protective suits and respirators spraying and clearing debris in a containment pit",
+  "/images/field/loader-asphalt-removal.jpg":
+    "Wheel loader loading broken asphalt into a dump truck at an industrial site beneath high-voltage power lines",
   "/images/field/loading-ramp.jpg":
     "New concrete loading ramp with yellow safety railings leading to a dock door on a metal building",
   "/images/field/membrane-cassette.jpg":
@@ -107,6 +117,8 @@ export const IMAGE_ALT: Record<string, string> = {
     "Three RAS project leads reviewing the plan beside a flatbed loaded with lumber",
   "/images/field/storm-drain-inlet.jpg":
     "New concrete storm drain inlet with grate and rock-lined swale beside a parking lot",
+  "/images/field/subgrade-compaction.jpg":
+    "Crew compacting a graded excavation with a plate compactor while a track loader and excavator work behind",
   "/images/field/tank-catwalk.jpg":
     "Worker in a harness climbing a caged ladder on an elevated treatment tank platform",
   "/images/field/telehandler-operator.jpg":
@@ -115,6 +127,10 @@ export const IMAGE_ALT: Record<string, string> = {
     "Mobile crane lifting equipment at a water treatment plant with crates staged on a flatbed",
   "/images/field/venue-night-washdown.jpg":
     "RAS crew member pressure-washing a venue plaza at night beside an RAS service truck",
+  "/images/field/warehouse-dock-fans.jpg":
+    "Row of loading dock doors inside a distribution warehouse with dock fans, wheel chocks and yellow safety bollards",
+  "/images/field/warehouse-floor-striping.jpg":
+    "Warehouse floor with fresh yellow safety striping, protective bollards and forklifts",
   "/images/field/warehouse-striping.jpg":
     "Empty warehouse with fresh yellow floor striping and a row of loading dock doors",
   "/images/field/wastewater-plant-crane.jpg":

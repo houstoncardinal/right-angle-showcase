@@ -357,7 +357,7 @@ export const divisions: Division[] = [
           "On-call facility staff",
           "Planned or emergency service",
         ],
-        image: img("div-facility-card"),
+        image: field("warehouse-floor-striping"),
         icon: Building2,
       },
       {
@@ -456,7 +456,7 @@ export const divisions: Division[] = [
     },
     images: {
       hero: field("aerial-lift-ceiling"),
-      feature: field("warehouse-striping"),
+      feature: field("distribution-center-interior"),
       card: img("div-facility-card"),
     },
     icon: {
@@ -511,7 +511,7 @@ export const divisions: Division[] = [
           "Paving, streets & parking",
           "Heavy & civil construction",
         ],
-        image: field("grader-sitework"),
+        image: field("subgrade-compaction"),
         icon: Shovel,
       },
       {

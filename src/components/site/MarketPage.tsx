@@ -191,7 +191,8 @@ export function MarketPage({ market }: { market: Market }) {
 /**
  * The market brief: what this market needs (headline, summary, credentials)
  * beside a supporting photo, and the six key capabilities as a checked grid.
- * Compact by design — one screen on desktop, a short scroll on phones.
+ * Compact by design: the brief beside a landscape photo (never stretched
+ * taller than the file), then the capabilities in one row across.
  */
 function MarketOverview({ market, number }: { market: Market; number: number }) {
   // Copy that cites a credential is filled from the live records.
@@ -205,27 +206,27 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
       aria-labelledby="overview-title"
       className="scroll-mt-28 border-b border-border bg-white"
     >
-      <div className="site-container py-9 sm:py-11 lg:py-14">
-        <div className="grid gap-6 md:grid-cols-12 lg:gap-8">
+      <div className="site-container py-8 sm:py-10 lg:py-11">
+        <div className="grid gap-y-5 md:grid-cols-12 md:gap-x-7 lg:gap-x-10 lg:gap-y-6">
           {/* Brief */}
-          <Reveal className="md:col-span-7">
+          <Reveal className="md:col-span-7 lg:col-span-8">
             <div className="flex items-center gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-md bg-brand text-white">
-                <MarketIcon className="size-[1.1rem]" aria-hidden="true" />
+              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-brand text-white">
+                <MarketIcon className="size-4" aria-hidden="true" />
               </span>
               <p className="eyebrow tracking-[0.22em]">Market overview</p>
             </div>
             <h2
               id="overview-title"
-              className="display-title mt-4 text-balance text-[2.1rem] leading-[1.02] text-brand-ink sm:text-[2.75rem] md:text-[2.4rem] lg:text-[3.05rem]"
+              className="display-title mt-3.5 text-balance text-[1.95rem] leading-[1.02] text-brand-ink sm:text-[2.4rem] md:text-[2.15rem] lg:text-[2.6rem]"
             >
               {market.description}
             </h2>
-            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="At a glance">
+            <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="At a glance">
               {highlights.map((highlight) => (
                 <li
                   key={highlight}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-brand/15 bg-tint px-2.5 py-1 font-display text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-brand sm:text-[0.86rem]"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-brand/15 bg-tint px-2.5 py-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-brand sm:text-[0.84rem]"
                 >
                   <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
                   {highlight.replace(/\.$/, "")}
@@ -233,69 +234,72 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
               ))}
             </ul>
             {/* The full brief, always visible—no "Read more". */}
-            <div className="mt-4 space-y-3 text-[1.06rem] leading-relaxed text-muted-foreground sm:mt-5 sm:text-[1.02rem] lg:text-[1.05rem]">
+            <div className="mt-4 space-y-3 text-[1.02rem] leading-relaxed text-muted-foreground lg:text-[1.04rem]">
               {intro.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
           </Reveal>
 
-          {/* Photo — spans both rows on desktop */}
-          <Reveal delay={100} className="md:col-span-5 md:row-span-2">
-            <figure className="relative h-full overflow-hidden rounded-lg bg-navy shadow-card">
+          {/* Photo at a landscape shape close to the file's own, sized to the
+              column it fills, so it is never enlarged past its pixels. */}
+          <Reveal delay={100} className="md:col-span-5 lg:col-span-4">
+            <figure className="relative overflow-hidden rounded-lg bg-navy shadow-card">
               <img
                 src={market.overview.src}
                 srcSet={srcSetFor(market.overview.src)}
-                sizes="(min-width: 768px) 50vw, 100vw"
+                sizes="(min-width: 1280px) 27rem, (min-width: 1024px) 32vw, (min-width: 768px) 40vw, calc(100vw - 2.5rem)"
                 alt={market.overview.alt}
+                width={1600}
+                height={1067}
                 loading="lazy"
-                className="aspect-[16/9] w-full object-cover sm:aspect-[2/1] md:absolute md:inset-0 md:aspect-auto md:h-full"
+                decoding="async"
+                className="aspect-[3/2] w-full object-cover md:aspect-[4/3]"
               />
               <div
-                className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-navy-deep/90 via-navy-deep/35 to-transparent"
+                className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-navy-deep/85 via-navy-deep/30 to-transparent"
                 aria-hidden="true"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
+              <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3.5 sm:p-4">
                 <span className="min-w-0">
-                  <span className="block font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-mist">
+                  <span className="block font-display text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-mist">
                     {market.tagline.replace(/\.$/, "")}
                   </span>
-                  <span className="mt-0.5 block font-display text-lg font-bold uppercase leading-tight tracking-[0.04em] text-white sm:text-xl">
+                  <span className="mt-0.5 block font-display text-[1.05rem] font-bold uppercase leading-tight tracking-[0.04em] text-white sm:text-lg">
                     {market.title}
                   </span>
                 </span>
-                <span className="hidden shrink-0 font-display text-[0.82rem] font-semibold uppercase tracking-[0.18em] text-white/80 sm:block md:hidden lg:block">
+                <span className="hidden shrink-0 font-display text-[0.74rem] font-semibold uppercase tracking-[0.18em] text-white/80 sm:block md:hidden">
                   {market.sectors.length} sectors served
                 </span>
               </figcaption>
             </figure>
           </Reveal>
 
-          {/* Key capabilities */}
-          <Reveal delay={60} className="md:col-span-7">
+          {/* Key capabilities: one row across the section (four columns on
+              desktop) keeps the brief short. */}
+          <Reveal delay={60} className="md:col-span-12">
             <div className="rounded-lg border border-border bg-card">
-              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-                <h3 className="font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] text-brand">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-5">
+                <h3 className="font-display text-[0.84rem] font-semibold uppercase tracking-[0.2em] text-brand">
                   Key capabilities
                 </h3>
-                <span className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   {market.capabilities.length} services
                 </span>
               </div>
-              <ol className="grid sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+              <ol className="grid sm:grid-cols-2 lg:grid-cols-4">
                 {market.capabilities.map((capability, index) => (
                   <li
                     key={capability}
                     className={cn(
-                      "flex items-center gap-3 border-border px-4 py-2.5 sm:px-5 sm:py-3",
+                      "flex items-center gap-2.5 border-border px-4 py-2 sm:px-5",
                       index > 0 && "border-t",
-                      // Two columns from sm: the second row starts a new border line.
-                      index === 1 && "sm:border-t-0 md:border-t lg:border-t-0",
-                      index % 2 === 1 && "sm:border-l md:border-l-0 lg:border-l",
-                      // An odd last item spans the row so the grid has no empty cell.
-                      index === market.capabilities.length - 1 &&
-                        index % 2 === 0 &&
-                        "sm:col-span-2 md:col-span-1 lg:col-span-2",
+                      // Rules between rows and columns for each layout.
+                      index === 1 && "sm:border-t-0",
+                      index % 2 === 1 && "sm:border-l",
+                      index < 4 ? "lg:border-t-0" : "lg:border-t",
+                      index % 4 === 0 ? "lg:border-l-0" : "lg:border-l",
                     )}
                   >
                     <Check
@@ -303,7 +307,7 @@ function MarketOverview({ market, number }: { market: Market; number: number }) 
                       strokeWidth={2.4}
                       aria-hidden="true"
                     />
-                    <span className="text-[1.1rem] font-medium leading-snug text-brand-ink">
+                    <span className="text-[0.96rem] font-medium leading-snug text-brand-ink">
                       {capability}
                     </span>
                   </li>

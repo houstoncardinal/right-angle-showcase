@@ -193,8 +193,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <nav aria-label="Command center" className="space-y-3">
       {SECTIONS.map((section) => (
         <div key={section.heading}>
-          <p className="px-2.5 pb-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-slate-400">
-            {section.heading}
+          <p className="flex items-center gap-2 px-2.5 pb-1.5 text-[0.66rem] font-medium tracking-[0.08em] text-[#7f8bab]">
+            {section.heading.charAt(0) + section.heading.slice(1).toLowerCase()}
+            <span className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
           </p>
           <ul className="space-y-px">
             {section.items.map((item) => {
@@ -207,16 +208,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     title={item.hint}
                     className={cn(
-                      "group flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[0.84rem] font-medium transition-colors",
+                      "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[0.85rem] font-medium transition-[background-color,color,box-shadow] duration-200",
                       active
-                        ? "bg-brand/[0.08] text-brand-ink"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                        ? "bg-gradient-to-b from-white/[0.11] to-white/[0.05] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_0_0_1px_rgb(255_255_255/0.06),0_6px_14px_-8px_rgb(0_0_0/0.6)]"
+                        : "text-[#aeb8cf] hover:bg-white/[0.05] hover:text-white",
                     )}
                   >
+                    {active ? (
+                      <span
+                        className="lux-brass absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full shadow-[0_0_10px_rgb(226_201_146/0.45)]"
+                        aria-hidden="true"
+                      />
+                    ) : null}
                     <item.icon
                       className={cn(
-                        "size-4 shrink-0",
-                        active ? "text-brand" : "text-slate-400 group-hover:text-slate-600",
+                        "size-4 shrink-0 transition-colors",
+                        active
+                          ? "text-[var(--lux-brass-light)]"
+                          : "text-[#6f7b9c] group-hover:text-[#c9d1e4]",
                       )}
                       aria-hidden="true"
                     />
@@ -226,8 +235,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         className={cn(
                           "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.66rem] font-semibold tabular-nums",
                           item.to === "/admin/service-requests"
-                            ? "bg-slate-100 text-slate-500"
-                            : "bg-brand text-white",
+                            ? "bg-white/10 text-[#c9d1e4]"
+                            : "bg-gradient-to-b from-[#e04a3f] to-[#b8281f] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(0_0_0/0.4)]",
                         )}
                         title={
                           item.to === "/admin/service-requests" ? "Opened today" : "Need attention"
@@ -247,13 +256,21 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   const brand = (
-    <Link to="/admin" className="flex items-center gap-2.5">
-      <img src="/brand/ras-logo.svg" alt="RAS" width={176} height={87} className="h-7 w-auto" />
-      <span className="border-l border-slate-200 pl-2.5">
-        <span className="block text-[0.8rem] font-semibold leading-tight text-slate-900">
+    <Link to="/admin" className="flex items-center gap-3">
+      <img
+        src="/brand/ras-logo-white.svg"
+        alt="RAS"
+        width={176}
+        height={87}
+        className="h-7 w-auto drop-shadow-[0_1px_0_rgb(0_0_0/0.4)]"
+      />
+      <span className="border-l border-white/15 pl-3">
+        <span className="block font-display text-[0.95rem] font-semibold uppercase leading-none tracking-[0.14em] text-white">
           Command Center
         </span>
-        <span className="block text-[0.66rem] text-slate-500">Right Angle Solutions</span>
+        <span className="mt-1 block text-[0.66rem] tracking-wide text-[#8a96b5]">
+          Right Angle Solutions
+        </span>
       </span>
     </Link>
   );
@@ -267,7 +284,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         : "Netlify storage";
 
   const sidebarFooter = (
-    <div className="space-y-1 border-t border-slate-200 pt-3 text-[0.75rem] text-slate-500">
+    <div className="space-y-1.5 rounded-xl border border-white/[0.07] bg-black/20 p-2 text-[0.75rem] text-[#9aa5c2] shadow-[inset_0_1px_2px_rgb(0_0_0/0.35)]">
       <p className="flex items-center gap-2 px-2.5">
         <span className="relative flex size-2">
           {liveNow ? (
@@ -276,7 +293,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <span
             className={cn(
               "relative inline-flex size-2 rounded-full",
-              liveNow ? "bg-emerald-500" : "bg-slate-300",
+              liveNow ? "bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153/0.8)]" : "bg-[#4b5675]",
             )}
           />
         </span>
@@ -287,7 +304,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           className={cn(
             "size-2 rounded-full",
             data?.storage === "supabase"
-              ? "bg-emerald-500"
+              ? "bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153/0.7)]"
               : data?.storage === "memory"
                 ? "bg-amber-400"
                 : "bg-sky-400",
@@ -299,7 +316,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         href="/"
         target="_blank"
         rel="noreferrer"
-        className="mt-1 flex h-8 items-center justify-between rounded-md px-2.5 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        className="mt-0.5 flex h-8 items-center justify-between rounded-lg px-2.5 font-medium text-[#c9d1e4] transition-colors hover:bg-white/[0.06] hover:text-white"
       >
         View website <ExternalLink className="size-3.5" aria-hidden="true" />
       </a>
@@ -309,18 +326,23 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div
       data-admin
-      className="min-h-dvh bg-[#f6f7f9] font-sans text-slate-900 lg:grid lg:h-dvh lg:grid-cols-[15rem_minmax(0,1fr)] lg:overflow-hidden"
+      className="lux-canvas min-h-dvh font-sans text-slate-900 antialiased lg:grid lg:h-dvh lg:grid-cols-[16rem_minmax(0,1fr)] lg:overflow-hidden"
     >
       {/* Sidebar: never scrolls, every label in view */}
-      <aside className="hidden h-dvh flex-col overflow-hidden border-r border-slate-200 bg-white px-3 lg:flex">
-        <div className="flex h-14 shrink-0 items-center px-1.5">{brand}</div>
-        <div className="mt-2 min-h-0 flex-1">{nav}</div>
+      <aside className="lux-rail relative hidden h-dvh flex-col overflow-hidden px-3 lg:flex">
+        <div className="flex h-16 shrink-0 items-center border-b border-white/[0.06] px-1.5">
+          {brand}
+        </div>
+        {/* Scrolls only on very short screens, so nothing ever overlaps. */}
+        <div className="-mx-3 mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:none]">
+          {nav}
+        </div>
         <div className="shrink-0 pb-3">{sidebarFooter}</div>
       </aside>
 
       <div className="flex min-w-0 flex-col pb-20 lg:h-dvh lg:pb-0">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur-md sm:px-5">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-[rgb(13_24_48/0.07)] bg-white/70 px-4 shadow-[0_1px_0_rgb(255_255_255/0.8),0_10px_30px_-20px_rgb(13_24_48/0.25)] backdrop-blur-xl backdrop-saturate-150 sm:px-5 xl:px-7">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -336,24 +358,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
             height={87}
             className="h-6 w-auto sm:hidden"
           />
-          <p className="hidden min-w-0 truncate text-sm font-medium text-slate-900 sm:block lg:w-48">
+          <p className="hidden min-w-0 truncate font-display text-[1.02rem] font-semibold uppercase tracking-[0.12em] text-[var(--lux-ink)] sm:block lg:w-52">
             {current === "/admin" ? "Overview" : TITLES[current]}
           </p>
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="ml-auto flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 transition-colors hover:border-slate-300 hover:bg-white sm:ml-0 sm:w-full sm:max-w-md"
+            className="lux-inset ml-auto flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm text-slate-500 transition-shadow hover:text-slate-700 sm:ml-0 sm:w-full sm:max-w-md"
             aria-label="Search (Command K)"
           >
             <Search className="size-4 shrink-0" aria-hidden="true" />
             <span className="hidden flex-1 truncate text-left sm:block">Search or jump to…</span>
-            <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-px font-sans text-[0.68rem] text-slate-500 sm:inline">
+            <kbd className="lux-key hidden rounded-md px-1.5 py-0.5 font-sans text-[0.68rem] font-medium text-slate-600 sm:inline">
               ⌘K
             </kbd>
           </button>
           <div className="flex items-center gap-2 sm:ml-auto">
-            <span className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200 md:inline-flex">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="lux-key hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium text-slate-700 md:inline-flex">
+              <span className="relative flex size-2">
+                {liveNow ? (
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+                ) : null}
+                <span className="relative size-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgb(16_185_129/0.7)]" />
+              </span>
               {liveNow} live
             </span>
             <CreateMenu />
@@ -372,7 +399,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
 
-        <main className="mx-auto w-full max-w-[100rem] px-4 py-4 sm:px-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto xl:px-6">
+        <main className="mx-auto w-full max-w-[100rem] px-4 py-5 sm:px-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto xl:px-7 xl:py-6">
           {children}
         </main>
       </div>
@@ -380,7 +407,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Phone tab bar */}
       <nav
         aria-label="Quick navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="lux-rail fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-white/[0.06] pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {TAB_BAR.map((path) => {
           const item = ALL_ITEMS.find((entry) => entry.to === path)!;
@@ -392,11 +419,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
               to={path}
               className={cn(
                 "relative flex flex-col items-center gap-0.5 py-2 text-[0.66rem] font-medium",
-                active ? "text-brand" : "text-slate-500",
+                active ? "text-white" : "text-[#8a96b5]",
               )}
             >
+              {active ? (
+                <span
+                  className="lux-brass absolute inset-x-[30%] top-0 h-[2px] rounded-b-full"
+                  aria-hidden="true"
+                />
+              ) : null}
               <span className="relative">
-                <item.icon className="size-5" aria-hidden="true" />
+                <item.icon
+                  className={cn("size-5", active && "text-[var(--lux-brass-light)]")}
+                  aria-hidden="true"
+                />
                 {count ? (
                   <span className="absolute -right-2 -top-1.5 grid min-w-4 place-items-center rounded-full bg-safety-red px-1 text-[0.6rem] font-semibold text-white">
                     {count}
@@ -410,7 +446,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
-          className="flex flex-col items-center gap-0.5 py-2 text-[0.66rem] font-medium text-slate-500"
+          className="flex flex-col items-center gap-0.5 py-2 text-[0.66rem] font-medium text-[#8a96b5]"
         >
           <Menu className="size-5" aria-hidden="true" />
           More
@@ -432,13 +468,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
             aria-label="Close menu"
             tabIndex={-1}
           />
-          <div className="absolute inset-y-0 left-0 flex w-[min(17rem,84vw)] flex-col bg-white px-3 shadow-2xl animate-in slide-in-from-left-8 duration-200">
+          <div className="lux-rail absolute inset-y-0 left-0 flex w-[min(17rem,84vw)] flex-col px-3 shadow-2xl animate-in slide-in-from-left-8 duration-200">
             <div className="flex h-14 shrink-0 items-center justify-between px-1.5">
               {brand}
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="grid size-9 place-items-center rounded-lg text-[#aeb8cf] hover:bg-white/[0.06] hover:text-white"
                 aria-label="Close menu"
               >
                 <X className="size-5" />
@@ -526,7 +562,7 @@ function CreateMenu() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-hover"
+        className="lux-press inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-medium"
       >
         <Plus className="size-4" aria-hidden="true" />
         <span className="hidden sm:inline">Create</span>
@@ -534,7 +570,7 @@ function CreateMenu() {
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-11 z-50 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-100"
+          className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-2xl border border-[rgb(13_24_48/0.08)] bg-white/95 p-1.5 shadow-[0_24px_48px_-16px_rgb(13_24_48/0.35),inset_0_1px_0_white] backdrop-blur-xl animate-in fade-in zoom-in-95 duration-100"
         >
           {items.map((item) => (
             <Link

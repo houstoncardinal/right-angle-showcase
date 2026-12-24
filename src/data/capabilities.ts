@@ -126,7 +126,10 @@ export const capabilities: Capability[] = [
         "Two RAS technicians in RAS safety vests working overhead from an aerial lift",
       ),
       gallery: [
-        field("dock-door", "A new loading dock door and seal installed at a distribution facility"),
+        field(
+          "warehouse-dock-fans",
+          "Loading dock doors inside a distribution warehouse, kept in service with dock fans and safety bollards",
+        ),
         field(
           "guardrails-charging",
           "Yellow guardrails protecting forklift charging stations in a warehouse",
@@ -266,10 +269,13 @@ export const capabilities: Capability[] = [
         "A newly completed building with loading docks and a fresh concrete apron",
       ),
       gallery: [
-        field("loading-ramp", "A new concrete loading ramp with yellow safety rails"),
         field(
-          "new-building-formwork",
-          "Formwork set beside a new pre-engineered building at sunset",
+          "distribution-center-interior",
+          "A newly finished distribution center interior with a polished concrete floor",
+        ),
+        field(
+          "foundation-formwork-steel",
+          "Steel concrete forms set for a new foundation beside a metal building",
         ),
       ],
     },
@@ -408,8 +414,14 @@ export const capabilities: Capability[] = [
     images: {
       hero: field("grader-sitework", "A motor grader preparing a site for paving"),
       gallery: [
-        field("new-parking-lot", "A newly paved and striped parking area with concrete curbs"),
-        field("storm-drain-inlet", "A new storm drain inlet set in rock landscaping"),
+        field(
+          "subgrade-compaction",
+          "A crew compacting a graded excavation as a track loader and excavator work behind",
+        ),
+        field(
+          "excavator-trenching",
+          "A mini excavator digging a footing trench with a grade rod and lumber laid out",
+        ),
       ],
     },
     overview: {
@@ -959,8 +971,8 @@ export const capabilities: Capability[] = [
       gallery: [
         field("telehandler-operator", "An RAS operator at the controls of a telehandler"),
         field(
-          "crane-truck-arrival",
-          "An oversize-load crane arriving on site as RAS crews stage equipment",
+          "crane-modular-building",
+          "A mobile crane setting a modular building unit into place beside an RAS trailer",
         ),
       ],
     },

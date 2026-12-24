@@ -18,8 +18,12 @@ export type Market = {
   tagline: string;
   /** One-line summary used on cards. */
   description: string;
-  /** Homepage market card: one-line summary and one highly relevant photo. */
-  card: { summary: string; image: MarketImage };
+  /**
+   * Market cards: a one-line summary and one highly relevant photo, plus the
+   * two photos the diagonal market strip shows together (both specific to
+   * the market's work).
+   */
+  card: { summary: string; image: MarketImage; photos: [MarketImage, MarketImage] };
   image: string;
   imageAlt: string;
   /** A second photo for the page's overview — never the same as the hero. */
@@ -55,6 +59,16 @@ export const markets: Market[] = [
         src: "/images/field/ras-truck-sunrise.jpg",
         alt: "An RAS service truck at an industrial processing facility at sunrise",
       },
+      photos: [
+        {
+          src: "/images/field/ras-truck-sunrise.jpg",
+          alt: "An RAS service truck at an industrial processing facility at sunrise",
+        },
+        {
+          src: "/images/field/warehouse-dock-fans.jpg",
+          alt: "Loading dock doors inside a busy distribution warehouse, with dock fans and safety bollards",
+        },
+      ],
     },
     image: "/images/field/ras-truck-sunrise.jpg",
     imageAlt: "An RAS service truck at an industrial processing facility at sunrise",
@@ -109,6 +123,16 @@ export const markets: Market[] = [
         src: "/images/field/night-crew-perimeter.jpg",
         alt: "An RAS crew reviewing work at night along a secured perimeter fence",
       },
+      photos: [
+        {
+          src: "/images/field/night-crew-perimeter.jpg",
+          alt: "An RAS crew reviewing work at night along a secured perimeter fence",
+        },
+        {
+          src: "/images/field/crane-modular-building.jpg",
+          alt: "A mobile crane setting a modular building unit into place beside an RAS trailer",
+        },
+      ],
     },
     image: "/images/field/crew-mobilization-walk.jpg",
     imageAlt: "An RAS crew in hard hats and RAS safety vests mobilizing on site",
@@ -150,6 +174,16 @@ export const markets: Market[] = [
         src: "/images/field/grader-sitework.jpg",
         alt: "A motor grader shaping the subgrade for new site infrastructure",
       },
+      photos: [
+        {
+          src: "/images/field/loader-asphalt-removal.jpg",
+          alt: "A wheel loader clearing broken asphalt into a dump truck beneath high-voltage power lines",
+        },
+        {
+          src: "/images/field/night-utility-work.jpg",
+          alt: "A hydro-excavation truck and crew on underground utility work at night behind traffic control",
+        },
+      ],
     },
     image: "/images/field/treatment-plant-crane-lift.jpg",
     imageAlt:
@@ -196,6 +230,16 @@ export const markets: Market[] = [
         src: "/images/field/crew-sunrise-equipment.jpg",
         alt: "RAS crew members reviewing pump equipment at a treatment plant at sunrise",
       },
+      photos: [
+        {
+          src: "/images/field/membrane-cassette.jpg",
+          alt: "A technician beside a membrane filtration cassette at a water reuse plant",
+        },
+        {
+          src: "/images/field/guardrails-charging.jpg",
+          alt: "Electric vehicle chargers with protective guardrails from a design-build EV charging program",
+        },
+      ],
     },
     image: "/images/field/tank-catwalk.jpg",
     imageAlt: "An RAS technician on the catwalk of a treatment tank",

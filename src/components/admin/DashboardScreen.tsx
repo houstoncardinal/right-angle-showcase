@@ -102,8 +102,10 @@ export function DashboardScreen() {
     <Screen>
       <header className="flex shrink-0 flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[1.35rem] font-semibold tracking-tight text-slate-900">{greeting}</h1>
-          <p className="text-[0.85rem] text-slate-500 lg:truncate">
+          <h1 className="font-display text-[1.9rem] font-semibold uppercase leading-none tracking-[0.04em] text-[var(--lux-ink)] [text-shadow:0_1px_0_rgb(255_255_255/0.9)]">
+            {greeting}
+          </h1>
+          <p className="mt-1.5 text-[0.88rem] text-slate-500 lg:truncate">
             {new Date().toLocaleDateString(undefined, {
               weekday: "long",
               month: "long",
@@ -464,10 +466,8 @@ function QuickLink({
       to={to}
       {...(to === "/admin/requests" ? {} : { search: { new: 1 } })}
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[0.85rem] font-medium transition-colors",
-        primary
-          ? "bg-brand text-white hover:bg-primary-hover"
-          : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+        "inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[0.86rem] font-medium",
+        primary ? "lux-press" : "lux-press-light",
       )}
     >
       {icon} {children}
@@ -497,7 +497,7 @@ function Initials({ text, strong }: { text: string; strong: boolean }) {
     <span
       className={cn(
         "grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold uppercase",
-        strong ? "bg-brand text-white" : "bg-mist-soft text-brand",
+        strong ? "lux-press" : "lux-key text-brand",
       )}
     >
       {text}

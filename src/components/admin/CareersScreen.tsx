@@ -1301,7 +1301,7 @@ function ApplicantList({
   return (
     <div className="flex flex-col gap-3 lg:h-full lg:min-h-0">
       {/* Controls */}
-      <div className="flex shrink-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-2.5 shadow-[0_1px_2px_rgb(15_23_42/0.04)] lg:flex-row lg:items-center">
+      <div className="flex shrink-0 flex-col gap-3 lux-card p-2.5 lg:flex-row lg:items-center">
         <select
           className={cn(inputClass, "lg:w-72")}
           value={jobFilter}
@@ -1345,7 +1345,7 @@ function ApplicantList({
 
       {/* The role being viewed */}
       {job ? (
-        <div className="flex shrink-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex shrink-0 flex-col gap-3 lux-card px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2">
               <span className="truncate font-semibold text-brand-ink">{job.title}</span>
@@ -1479,7 +1479,7 @@ function ApplicantList({
                         key={item.id}
                         draggable
                         onDragStart={(event) => event.dataTransfer.setData("text/plain", item.id)}
-                        className="group rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.05)] transition-shadow hover:shadow-md"
+                        className="group lux-card transition-transform duration-200 hover:-translate-y-0.5"
                       >
                         <button
                           type="button"

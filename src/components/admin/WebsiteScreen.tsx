@@ -2,7 +2,10 @@
  * /admin › Website & SEO.
  *
  * Everything here is measured, not estimated:
- *   Overview        site score, what to fix first, keyword targeting
+ *   Summary         the client report: search and AI visits, Google impressions
+ *                   and clicks, contact actions, website health, next steps
+ *   Keywords        every page's search phrases, where each appears and how it
+ *                   ranks in Google (see SeoInsights.tsx)
  *   Pages           every page in the sitemaps, audited from the HTML Google receives
  *   Links           the internal link graph: orphans, weak pages, broken links
  *   Speed           Google PageSpeed Insights (Lighthouse + real-visitor Core Web Vitals)
@@ -11,15 +14,12 @@
  */
 import {
   AlertOctagon,
-  ArrowRight,
-  Bot,
   CheckCircle2,
   ChevronDown,
   ExternalLink,
   FileSearch,
   Gauge,
   KeyRound,
-  Link2,
   Link2Off,
   Loader2,
   Monitor,
@@ -74,14 +74,18 @@ import {
   type PageAudit,
 } from "./seo-audit";
 
+import { KeywordsTab, ScoreRing, SummaryTab } from "./SeoInsights";
+import { useSearchConsole } from "./search-console-data";
+
 export { keywordCoverage, seoIssues, sitePages } from "./seo-pages";
 
-type Tab = "overview" | "pages" | "links" | "speed" | "traffic";
+type Tab = "summary" | "keywords" | "pages" | "links" | "speed" | "traffic";
 
 export function WebsiteScreen() {
   const audit = useAudit();
   const traffic = useTraffic();
-  const [tab, setTab] = useState<Tab>("overview");
+  const searchConsole = useSearchConsole();
+  const [tab, setTab] = useState<Tab>("summary");
   const [issue, setIssue] = useState<string | null>(null);
   const [speedPath, setSpeedPath] = useState("/");
   const { result, progress } = audit;
@@ -110,7 +114,7 @@ export function WebsiteScreen() {
     <Screen>
       <PageHeader
         title="Website & SEO"
-        description="Live search health for every page, measured from what Google actually reads."
+        description="How the website performs in search, which searches each page targets, and what to improve next. Every number is live."
         actions={
           <>
             {result ? (
@@ -122,7 +126,10 @@ export function WebsiteScreen() {
             ) : null}
             <Button
               variant="secondary"
-              onClick={() => void audit.run()}
+              onClick={() => {
+                void audit.run();
+                void searchConsole.refresh();
+              }}
               disabled={Boolean(progress)}
             >
               {progress ? (
@@ -140,7 +147,8 @@ export function WebsiteScreen() {
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: "overview", label: "Overview" },
+          { value: "summary", label: "Summary" },
+          { value: "keywords", label: "Keywords" },
           { value: "pages", label: "Pages", ...(problems ? { count: problems } : {}) },
           { value: "links", label: "Links", ...(linkIssues ? { count: linkIssues } : {}) },
           { value: "speed", label: "Speed" },
@@ -172,9 +180,29 @@ export function WebsiteScreen() {
             </button>
           </Empty>
         )
-      ) : tab === "overview" ? (
+      ) : tab === "summary" ? (
         <Scroll>
-          <OverviewTab result={result} traffic={traffic} onIssue={openIssue} onTab={setTab} />
+          <SummaryTab
+            result={result}
+            traffic={traffic}
+            gsc={searchConsole.report}
+            gscLoading={searchConsole.loading}
+            homeSpeed={
+              speedFor(savedSpeed(), speedUrl("/", defaultBase()), "mobile")?.scores.performance ??
+              null
+            }
+            onIssue={openIssue}
+            onTab={setTab}
+          />
+        </Scroll>
+      ) : tab === "keywords" ? (
+        <Scroll>
+          <KeywordsTab
+            result={result}
+            gsc={searchConsole.report}
+            gscLoading={searchConsole.loading}
+            onRefreshGsc={searchConsole.refresh}
+          />
         </Scroll>
       ) : tab === "pages" ? (
         <PagesTab
@@ -282,13 +310,45 @@ const engineName = (host: string) =>
                       ? "Copilot"
                       : host;
 
-type Traffic = ReturnType<typeof useTraffic>;
+export type Traffic = ReturnType<typeof useTraffic>;
 
 /** The last 30 days of the site's own analytics, shaped for SEO. */
+/** Calls, forms, service requests, emails and directions: what a visit is for. */
+const CONTACT_EVENTS = [
+  ["Calls", ["call_emergency", "call_office"]],
+  ["Service requests", ["request_sent"]],
+  ["Forms", ["form_submit"]],
+  ["Emails", ["email"]],
+  ["Directions", ["directions"]],
+] as const;
+
+type DaySummary = NonNullable<ReturnType<typeof useAnalytics>["data"]>["current"][number];
+
+const kindTotal = (days: DaySummary[], kind: SourceKind) =>
+  days.reduce(
+    (sum, day) =>
+      sum +
+      Object.entries(day.referrers)
+        .filter(([key]) => sourceKind(key) === kind)
+        .reduce((total, [, n]) => total + n, 0),
+    0,
+  );
+const contactParts = (days: DaySummary[]) =>
+  CONTACT_EVENTS.map(([label, names]) => ({
+    label,
+    value: days.reduce(
+      (sum, day) => sum + names.reduce((total, name) => total + (day.events[name] ?? 0), 0),
+      0,
+    ),
+  }));
+
+/** The last 30 days of the site's own analytics (real visits only), shaped for SEO. */
 function useTraffic() {
-  const analytics = useAnalytics(30);
+  const analytics = useAnalytics(30, true);
   return useMemo(() => {
     const days = analytics.data?.current ?? [];
+    const before = analytics.data?.previous ?? [];
+    const parts = contactParts(days);
     const referrers = mergeCounts(days.map((day) => day.referrers));
     const sessions = days.reduce(
       (sum, day) => sum + (day.sessions ?? Object.values(day.referrers).reduce((a, b) => a + b, 0)),
@@ -329,6 +389,20 @@ function useTraffic() {
       engagement,
       searches: mergeCounts(days.map((day) => day.searches ?? {})),
       missing: mergeCounts(days.map((day) => day.missing ?? {})),
+      contacts: { total: parts.reduce((sum, part) => sum + part.value, 0), parts },
+      /** The 30 days before, for period-over-period change. */
+      previous: {
+        search: kindTotal(before, "Search"),
+        ai: kindTotal(before, "AI assistants"),
+        contacts: contactParts(before).reduce((sum, part) => sum + part.value, 0),
+      },
+      /** Visits from AI assistants per day, oldest first. */
+      aiByDay: days.map((day) => ({
+        date: day.date,
+        value: Object.entries(day.referrers)
+          .filter(([key]) => sourceKind(key) === "AI assistants")
+          .reduce((sum, [, n]) => sum + n, 0),
+      })),
       /** Visits from search engines per day, oldest first. */
       searchByDay: days.map((day) => ({
         date: day.date,
@@ -350,404 +424,6 @@ const scoreTone = (score: number) =>
       : "text-rose-700 bg-rose-50 ring-rose-200";
 const scoreText = (score: number) =>
   score >= 90 ? "text-emerald-600" : score >= 50 ? "text-amber-600" : "text-rose-600";
-
-function commonIssues(pages: PageAudit[]) {
-  return [
-    ...pages
-      .flatMap((page) => page.checks.filter((check) => check.level !== "pass"))
-      .reduce((map, check) => {
-        const key = `${check.level}:${check.id}`;
-        const entry = map.get(key) ?? { check, pages: 0 };
-        entry.pages++;
-        return map.set(key, entry);
-      }, new Map<string, { check: Check; pages: number }>())
-      .values(),
-  ].sort((a, b) =>
-    a.check.level === b.check.level ? b.pages - a.pages : a.check.level === "error" ? -1 : 1,
-  );
-}
-
-function OverviewTab({
-  result,
-  traffic,
-  onIssue,
-  onTab,
-}: {
-  result: AuditResult;
-  traffic: Traffic;
-  onIssue: (key: string) => void;
-  onTab: (tab: Tab) => void;
-}) {
-  const { pages } = result;
-  const count = (level: Check["level"]) =>
-    pages.reduce(
-      (sum, page) => sum + page.checks.filter((check) => check.level === level).length,
-      0,
-    );
-  const errors = count("error");
-  const warnings = count("warning");
-  const withSchema = pages.filter(
-    (page) => page.schemaTypes.length && !page.schemaGaps.length,
-  ).length;
-  const orphans = pages.filter((page) => page.checks.some((check) => check.id === "orphan")).length;
-  const common = commonIssues(pages).slice(0, 7);
-  const search = traffic.byKind.get("Search") ?? 0;
-  const ai = traffic.byKind.get("AI assistants") ?? 0;
-  const home = speedFor(savedSpeed(), speedUrl("/", defaultBase()), "mobile");
-
-  return (
-    <>
-      <section
-        aria-label="SEO overview"
-        className="grid overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
-      >
-        <div className="flex flex-col gap-3 p-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className={cn(scoreText(result.score))}>
-              <ScoreRing score={result.score} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[0.75rem] font-medium text-slate-500">SEO health</p>
-              <p className="text-[1.05rem] font-semibold leading-tight text-slate-900">
-                {result.score >= 90
-                  ? "Excellent"
-                  : result.score >= 70
-                    ? "Good, with fixes to make"
-                    : "Needs attention"}
-              </p>
-              <ScoreBands pages={pages} />
-            </div>
-          </div>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-100 sm:grid-cols-4">
-            <Fact
-              label="Pages checked"
-              value={pages.length}
-              hint={`${pages.reduce((sum, page) => sum + page.words, 0).toLocaleString()} words`}
-            />
-            <Fact
-              label="Problems"
-              value={errors}
-              hint={errors ? "Fix these first" : "None found"}
-              tone={errors ? "red" : "default"}
-            />
-            <Fact
-              label="Improvements"
-              value={warnings}
-              hint="Smaller wins"
-              tone={warnings ? "amber" : "default"}
-            />
-            <Fact
-              label="Rich results ready"
-              value={`${pages.length ? Math.round((withSchema / pages.length) * 100) : 0}%`}
-              hint={`${withSchema} of ${pages.length} pages`}
-            />
-          </dl>
-          <div className="grid gap-1.5 sm:grid-cols-2">
-            {result.site.map((check) => (
-              <a
-                key={check.id}
-                href={check.href}
-                target="_blank"
-                rel="noreferrer"
-                title={check.detail}
-                className={cn(
-                  "inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.74rem] font-medium ring-1 ring-inset",
-                  check.ok
-                    ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
-                    : "bg-rose-50 text-rose-700 ring-rose-200",
-                )}
-              >
-                {check.ok ? (
-                  <CheckCircle2 className="size-3.5 shrink-0" />
-                ) : (
-                  <XCircle className="size-3.5 shrink-0" />
-                )}
-                <span className="shrink-0">{check.label}</span>
-                <span className="truncate font-normal opacity-75">· {check.detail}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div className="border-t border-slate-100 p-4 lg:border-l lg:border-t-0">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[0.8rem] font-semibold text-slate-900">Fix next</p>
-            <p className="text-[0.72rem] text-slate-400">Biggest wins first. Click to see pages.</p>
-          </div>
-          {common.length ? (
-            <ul className="mt-2 space-y-1">
-              {common.map(({ check, pages: n }) => (
-                <li key={`${check.level}:${check.id}`}>
-                  <button
-                    type="button"
-                    onClick={() => onIssue(`${check.level}:${check.id}`)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[0.82rem] transition-colors hover:bg-slate-50"
-                  >
-                    {check.level === "error" ? (
-                      <AlertOctagon className="size-4 shrink-0 text-rose-600" />
-                    ) : (
-                      <TriangleAlert className="size-4 shrink-0 text-amber-600" />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium text-slate-900">
-                        {ISSUE_NAMES[check.id] ?? check.label}
-                      </span>
-                      <span className="block truncate text-[0.74rem] text-slate-500">
-                        {check.detail ?? check.label}
-                      </span>
-                    </span>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[0.72rem] font-medium tabular-nums text-slate-600">
-                      {n} page{n === 1 ? "" : "s"}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2.5 text-[0.82rem] font-medium text-emerald-800">
-              <CheckCircle2 className="size-4" /> No problems on any page.
-            </p>
-          )}
-        </div>
-      </section>
-
-      <section aria-label="Signals" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Signal
-          icon={<Search className="size-4" />}
-          label="Visits from search (30 days)"
-          value={traffic.loading ? "…" : search.toLocaleString()}
-          hint={
-            traffic.sessions
-              ? `${Math.round((search / traffic.sessions) * 100)}% of ${traffic.sessions.toLocaleString()} visits${traffic.engines[0] ? ` · mostly ${traffic.engines[0].label}` : ""}`
-              : "No visits recorded yet"
-          }
-          onClick={() => onTab("traffic")}
-        />
-        <Signal
-          icon={<Bot className="size-4" />}
-          label="Visits from AI assistants"
-          value={traffic.loading ? "…" : ai.toLocaleString()}
-          hint={
-            traffic.assistants.length
-              ? traffic.assistants
-                  .slice(0, 3)
-                  .map((row) => `${row.label} ${row.value}`)
-                  .join(" · ")
-              : "ChatGPT, Perplexity, Gemini, Claude, Copilot"
-          }
-          onClick={() => onTab("traffic")}
-        />
-        <Signal
-          icon={<Link2 className="size-4" />}
-          label="Link health"
-          value={
-            result.broken.length + orphans === 0 ? "Clean" : `${result.broken.length + orphans}`
-          }
-          tone={result.broken.length || orphans ? "red" : "green"}
-          hint={
-            result.broken.length || orphans
-              ? `${result.broken.length} broken link${result.broken.length === 1 ? "" : "s"} · ${orphans} page${orphans === 1 ? "" : "s"} nothing links to`
-              : "No broken links or orphan pages"
-          }
-          onClick={() => onTab("links")}
-        />
-        <Signal
-          icon={<Gauge className="size-4" />}
-          label="Home page speed (mobile)"
-          value={home ? `${home.scores.performance}` : "—"}
-          {...(home
-            ? {
-                tone:
-                  home.scores.performance >= 90
-                    ? ("green" as const)
-                    : home.scores.performance >= 50
-                      ? ("amber" as const)
-                      : ("red" as const),
-              }
-            : {})}
-          hint={
-            home ? `Tested ${timeAgo(home.at)}` : "Not tested yet. Open Speed to run Google’s test."
-          }
-          onClick={() => onTab("speed")}
-        />
-      </section>
-
-      <KeywordMap pages={pages} competing={result.competing} />
-    </>
-  );
-}
-
-function Signal({
-  icon,
-  label,
-  value,
-  hint,
-  tone = "default",
-  onClick,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: ReactNode;
-  hint: string;
-  tone?: "default" | "green" | "amber" | "red";
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-colors hover:border-slate-300"
-    >
-      <span className="flex items-center gap-2 text-[0.76rem] font-medium text-slate-500">
-        <span className="grid size-7 place-items-center rounded-lg bg-slate-100 text-slate-600">
-          {icon}
-        </span>
-        {label}
-        <ArrowRight className="ml-auto size-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-500" />
-      </span>
-      <span
-        className={cn(
-          "mt-2 text-[1.5rem] font-semibold leading-none tabular-nums tracking-tight",
-          tone === "green"
-            ? "text-emerald-700"
-            : tone === "amber"
-              ? "text-amber-700"
-              : tone === "red"
-                ? "text-rose-700"
-                : "text-slate-900",
-        )}
-      >
-        {value}
-      </span>
-      <span className="mt-1.5 line-clamp-2 text-[0.74rem] text-slate-500">{hint}</span>
-    </button>
-  );
-}
-
-/** Which page targets each keyword, and where it's actually used. */
-function KeywordMap({
-  pages,
-  competing,
-}: {
-  pages: PageAudit[];
-  competing: AuditResult["competing"];
-}) {
-  const rows = pages
-    .filter((page) => page.keywords[0] && page.status === 200)
-    .map((page) => ({ page, keyword: page.keywords[0]! }))
-    .sort(
-      (a, b) =>
-        a.keyword.name.localeCompare(b.keyword.name) || a.page.path.localeCompare(b.page.path),
-    );
-  const [all, setAll] = useState(false);
-  const shown = all ? rows : rows.slice(0, 12);
-  if (!rows.length) return null;
-  const placed = (keyword: PageAudit["keywords"][number]) =>
-    [keyword.inTitle, keyword.inDescription, keyword.inH1, keyword.inBody >= 2].filter(Boolean)
-      .length;
-  return (
-    <Panel
-      flush
-      title="Keyword targeting"
-      subtitle="Each page’s main search phrase and where it appears. Strong pages use it in all four places."
-    >
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-left text-[0.8rem]">
-          <thead className="border-b border-slate-100 text-[0.7rem] font-medium text-slate-500">
-            <tr>
-              <th className="px-4 py-2 font-medium">Keyword</th>
-              <th className="px-2 py-2 font-medium">Page</th>
-              <th className="px-2 py-2 text-center font-medium">Title</th>
-              <th className="px-2 py-2 text-center font-medium">Description</th>
-              <th className="px-2 py-2 text-center font-medium">H1</th>
-              <th className="px-2 py-2 text-center font-medium">In content</th>
-              <th className="px-4 py-2 text-right font-medium">Strength</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {shown.map(({ page, keyword }) => {
-              const rivals = competing.find((entry) => entry.pages.includes(page.path));
-              const strength = placed(keyword);
-              return (
-                <tr key={page.path}>
-                  <td className="px-4 py-2">
-                    <span className="font-medium text-slate-900">{keyword.phrase}</span>
-                    {rivals ? (
-                      <span
-                        className="ml-1.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-[0.68rem] font-medium text-amber-800 ring-1 ring-inset ring-amber-200"
-                        title={`Also the main keyword of ${rivals.pages.filter((path) => path !== page.path).join(", ")}`}
-                      >
-                        shared by {rivals.pages.length}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="max-w-[16rem] truncate px-2 py-2 text-slate-600">
-                    <a
-                      href={page.path}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="hover:text-brand"
-                    >
-                      {page.path}
-                    </a>
-                  </td>
-                  <Mark ok={keyword.inTitle} />
-                  <Mark ok={keyword.inDescription} />
-                  <Mark ok={keyword.inH1} />
-                  <td className="px-2 py-2 text-center tabular-nums">
-                    <span className={keyword.inBody >= 2 ? "text-emerald-700" : "text-amber-700"}>
-                      {keyword.inBody}×
-                    </span>
-                  </td>
-                  <td className="px-4 py-2">
-                    <span className="ml-auto flex w-16 gap-0.5" title={`${strength} of 4`}>
-                      {[0, 1, 2, 3].map((index) => (
-                        <span
-                          key={index}
-                          className={cn(
-                            "h-1.5 flex-1 rounded-full",
-                            index < strength
-                              ? strength >= 4
-                                ? "bg-emerald-500"
-                                : strength >= 2
-                                  ? "bg-amber-400"
-                                  : "bg-rose-500"
-                              : "bg-slate-200",
-                          )}
-                        />
-                      ))}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {rows.length > 12 ? (
-        <button
-          type="button"
-          onClick={() => setAll((value) => !value)}
-          className="w-full border-t border-slate-100 px-4 py-2 text-[0.78rem] font-medium text-brand hover:bg-slate-50"
-        >
-          {all ? "Show fewer" : `Show all ${rows.length}`}
-        </button>
-      ) : null}
-    </Panel>
-  );
-}
-
-function Mark({ ok }: { ok: boolean }) {
-  return (
-    <td className="px-2 py-2 text-center">
-      {ok ? (
-        <CheckCircle2 className="mx-auto size-4 text-emerald-600" aria-label="Yes" />
-      ) : (
-        <XCircle className="mx-auto size-4 text-slate-300" aria-label="No" />
-      )}
-    </td>
-  );
-}
 
 /* ------------------------------------------------------------- pages -- */
 
@@ -929,44 +605,6 @@ function AuditProgress({ progress }: { progress: { done: number; total: number }
   );
 }
 
-function ScoreRing({ score, size = "md" }: { score: number; size?: "sm" | "md" }) {
-  const r = 20;
-  const c = 2 * Math.PI * r;
-  return (
-    <span
-      className={cn(
-        "relative grid shrink-0 place-items-center",
-        size === "sm" ? "size-12" : "size-14",
-      )}
-    >
-      <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle
-          cx="24"
-          cy="24"
-          r={r}
-          className="fill-none stroke-current opacity-15"
-          strokeWidth="5"
-        />
-        <circle
-          cx="24"
-          cy="24"
-          r={r}
-          className="fill-none stroke-current transition-[stroke-dashoffset] duration-700"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - score / 100)}
-        />
-      </svg>
-      <span
-        className={cn("font-bold tabular-nums", size === "sm" ? "text-[0.9rem]" : "text-[1.05rem]")}
-      >
-        {score}
-      </span>
-    </span>
-  );
-}
-
 /** Google's desktop result: titles cut at ~580px, descriptions at ~920px. */
 function SerpPreview({ page }: { page: PageAudit }) {
   return (
@@ -984,50 +622,6 @@ function SerpPreview({ page }: { page: PageAudit }) {
         {page.description || (
           <em className="text-rose-600">No description: Google will pick text from the page.</em>
         )}
-      </p>
-    </div>
-  );
-}
-
-function ScoreBands({ pages }: { pages: PageAudit[] }) {
-  const bands = [
-    {
-      label: "90+",
-      count: pages.filter((page) => page.score >= 90).length,
-      color: "bg-emerald-500",
-    },
-    {
-      label: "70–89",
-      count: pages.filter((page) => page.score >= 70 && page.score < 90).length,
-      color: "bg-amber-400",
-    },
-    {
-      label: "Under 70",
-      count: pages.filter((page) => page.score < 70).length,
-      color: "bg-rose-500",
-    },
-  ];
-  const total = Math.max(1, pages.length);
-  return (
-    <div className="mt-2">
-      <div className="flex h-2 overflow-hidden rounded-full bg-slate-100">
-        {bands.map((band) =>
-          band.count ? (
-            <span
-              key={band.label}
-              className={band.color}
-              style={{ width: `${(band.count / total) * 100}%` }}
-            />
-          ) : null,
-        )}
-      </div>
-      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.72rem] text-slate-500">
-        {bands.map((band) => (
-          <span key={band.label} className="inline-flex items-center gap-1.5">
-            <span className={cn("size-2 rounded-full", band.color)} />
-            {band.count} page{band.count === 1 ? "" : "s"} scoring {band.label}
-          </span>
-        ))}
       </p>
     </div>
   );
@@ -1821,7 +1415,7 @@ function SpeedReport({ result }: { result: SpeedResult }) {
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="grid min-w-0 content-start gap-4">
-        <section className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgb(15_23_42/0.04)] sm:grid-cols-4">
+        <section className="grid grid-cols-2 gap-3 lux-card p-4 sm:grid-cols-4">
           {scores.map(([label, value]) => (
             <div key={label} className="flex flex-col items-center gap-1.5 text-center">
               <span className={scoreText(value)}>
@@ -1892,7 +1486,7 @@ function SpeedReport({ result }: { result: SpeedResult }) {
         </Panel>
       </div>
       {result.screenshot ? (
-        <figure className="self-start overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <figure className="self-start overflow-hidden lux-card">
           <img
             src={result.screenshot}
             alt="How the page looked when Google finished loading it"

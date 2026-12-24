@@ -50,7 +50,7 @@ function LinkGroup({
 }: {
   title: string;
   /** From xl the list runs down this many rows, then into a second column. */
-  rows?: "xl:grid-rows-3" | "xl:grid-rows-4";
+  rows?: "min-[85rem]:grid-rows-3" | "min-[85rem]:grid-rows-4";
   className?: string;
   children: ReactNode;
 }) {
@@ -82,7 +82,7 @@ function LinkGroup({
           "pb-3 lg:mt-2.5 lg:block lg:pb-0",
           open ? "block" : "hidden",
           rows && [
-            "sm:columns-2 sm:gap-x-8 lg:columns-auto xl:grid xl:grid-flow-col xl:gap-x-6",
+            "sm:columns-2 sm:gap-x-8 lg:columns-auto min-[85rem]:grid min-[85rem]:grid-flow-col min-[85rem]:gap-x-6",
             rows,
           ],
         )}
@@ -192,7 +192,7 @@ export function Footer() {
 
         {/* Directory: four aligned columns from lg; tap-to-open groups on phones. */}
         <div className="grid lg:grid-cols-[repeat(4,auto)] lg:justify-between lg:gap-x-8 lg:pt-6">
-          <LinkGroup title="Company" rows="xl:grid-rows-4">
+          <LinkGroup title="Company" rows="min-[85rem]:grid-rows-4">
             {company.map((item) => (
               <li key={item.label} className="break-inside-avoid">
                 {item.href ? (
@@ -209,7 +209,7 @@ export function Footer() {
             ))}
           </LinkGroup>
 
-          <LinkGroup title="Divisions" rows="xl:grid-rows-3">
+          <LinkGroup title="Divisions" rows="min-[85rem]:grid-rows-3">
             {divisions.map((division) => (
               <li key={division.path} className="break-inside-avoid">
                 <Link to={division.path} className={cn(linkClass, "gap-2")}>
@@ -226,7 +226,7 @@ export function Footer() {
             ))}
           </LinkGroup>
 
-          <LinkGroup title="Capabilities" rows="xl:grid-rows-4">
+          <LinkGroup title="Capabilities" rows="min-[85rem]:grid-rows-4">
             {coreCapabilities.map((capability) => (
               <li key={capability.id} className="break-inside-avoid">
                 <Link to={capability.path} className={linkClass}>

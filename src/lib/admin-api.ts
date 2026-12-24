@@ -739,7 +739,13 @@ function mergeEngagement(
 }
 
 export const getAnalytics = createServerFn({ method: "GET" })
-  .validator(z.object({ days: z.number().int().min(1).max(365) }))
+  .validator(
+    z.object({
+      days: z.number().int().min(1).max(365),
+      /** Real traffic only, even while demo mode is on (the SEO dashboard). */
+      real: z.boolean().optional(),
+    }),
+  )
   .handler(async ({ data }) => {
     const store = await kv();
     const dates = Array.from({ length: data.days * 2 }, (_, index) =>
@@ -747,7 +753,7 @@ export const getAnalytics = createServerFn({ method: "GET" })
     ).reverse();
     const found = await getMany<DayStats>(dates.map((date) => `analytics/days/${date}`));
     const rows = dates.map((date) => found.get(`analytics/days/${date}`) ?? emptyDay(date));
-    const demo = (await readSettings()).demo;
+    const demo = !data.real && (await readSettings()).demo;
     const add = (a: Record<string, number>, b: Record<string, number>) => {
       const out = { ...a };
       for (const [key, value] of Object.entries(b)) out[key] = (out[key] ?? 0) + value;
