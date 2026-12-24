@@ -10,6 +10,7 @@ import {
   BriefcaseBusiness,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
   Eye,
   Inbox,
   Rocket,
@@ -51,6 +52,8 @@ import { useLaunchReview } from "./LaunchReviewScreen";
 import { Funnel, Gauge, SegmentBar } from "./charts";
 import { VIZ } from "./chart-utils";
 import { isExpired } from "@/lib/credentials/model";
+import { daysLeft, dueSoon, isOpenStage, pipelineSummary } from "@/data/pipeline";
+import { usePipeline } from "./BidPipeline";
 
 type Days = Analytics["current"];
 
@@ -63,6 +66,7 @@ export function DashboardScreen() {
   const month = useAnalytics(30);
   const careers = useCareers();
   const credentialsQuery = useAdminCredentials();
+  const pipeline = usePipeline();
   if (isLoading || !data || month.isLoading || !month.data)
     return <Loading label="Loading your command center…" />;
 
@@ -110,6 +114,16 @@ export function DashboardScreen() {
   const applicants = (careers.data?.applications ?? []).filter((a) => !a.spam);
   const newApplicants = applicants.filter((a) => !a.read);
   const liveJobs = jobs.filter((job) => isLive(job));
+
+  // Federal bids: tracked, unsubmitted and due within a week, soonest first.
+  const bids = pipeline.data?.bids ?? [];
+  const bidSummary = pipelineSummary(bids);
+  const bidsDue = bids
+    .filter((bid) => dueSoon(bid))
+    .sort((a, b) => (a.notice.due ?? "").localeCompare(b.notice.due ?? ""));
+  const nextBid = bidsDue[0];
+  const nextBidDays = nextBid ? daysLeft(nextBid.notice.due) : null;
+  const pursuing = bids.filter((bid) => isOpenStage(bid.stage)).length;
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -257,6 +271,32 @@ export function DashboardScreen() {
                   : unread.length
                     ? "Potential customers are waiting for a reply."
                     : "Nothing waiting."
+              }
+            />
+            <Task
+              done={!bidsDue.length}
+              urgent={bidSummary.overdue > 0 || (nextBidDays !== null && nextBidDays <= 2)}
+              to="/admin/contracts"
+              icon={<ClipboardList className="size-4" />}
+              title={
+                bidsDue.length
+                  ? `${bidsDue.length} federal bid${bidsDue.length === 1 ? "" : "s"} due this week`
+                  : pursuing
+                    ? `${pursuing} bid${pursuing === 1 ? "" : "s"} in the pipeline`
+                    : "No bids in the pipeline"
+              }
+              body={
+                nextBid
+                  ? `${nextBid.notice.title}: ${
+                      nextBidDays !== null && nextBidDays < 0
+                        ? "deadline passed. Update its status."
+                        : nextBidDays === 0
+                          ? "due today."
+                          : `due in ${nextBidDays} day${nextBidDays === 1 ? "" : "s"}.`
+                    }`
+                  : pursuing
+                    ? "Nothing due in the next 7 days."
+                    : "Track open bids from Gov contracts to see deadlines here."
               }
             />
             <Task
@@ -586,7 +626,8 @@ function Task({
     | "/admin/launch-review"
     | "/admin/website"
     | "/admin/careers"
-    | "/admin/credentials";
+    | "/admin/credentials"
+    | "/admin/contracts";
   icon: ReactNode;
   title: string;
   body: string;

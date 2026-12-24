@@ -26,14 +26,15 @@ import {
   Landmark,
   MapPin,
   RefreshCw,
+  ClipboardList,
+  Plus,
   Search,
-  Star,
   Trophy,
   TrendingUp,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
-import { usStates } from "@/data/us-map";
+import { stageOf, type BidStage } from "@/data/pipeline";
 import {
   getContractIntel,
   getOpportunities,
@@ -45,6 +46,21 @@ import { cn } from "@/lib/utils";
 import { BarList, Columns, SegmentBar } from "./charts";
 import { SERIES, VIZ } from "./chart-utils";
 import { useAdminCredentials } from "./credentials-data";
+import { BidEditor, DueBadge, PipelineTab, usePipeline, useTrackBid } from "./BidPipeline";
+import {
+  DAY,
+  daysUntil,
+  STATE_NAME,
+  fitFor,
+  fitLabel,
+  fitTone,
+  marketFrom,
+  money,
+  moneyFull,
+  shortDate,
+  type Fit,
+  type Market,
+} from "./contract-fit";
 import {
   Button,
   Empty,
@@ -63,151 +79,12 @@ import {
 
 /* ------------------------------------------------------------ Helpers -- */
 
-const money = (value: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    notation: "compact",
-    maximumFractionDigits: value >= 1e9 ? 2 : 1,
-  }).format(value);
-
-const moneyFull = (value: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(value);
-
-const STATE_BY_NAME = new Map(usStates.map((state) => [state.name.toLowerCase(), state.code]));
-const STATE_NAME = new Map(usStates.map((state) => [state.code, state.name]));
-const toStateCode = (value: string) => {
-  const text = value.trim();
-  if (/^[A-Z]{2}$/.test(text)) return text;
-  return STATE_BY_NAME.get(text.toLowerCase()) ?? null;
-};
-
-const DAY = 86_400_000;
-const daysUntil = (iso: string | null) =>
-  iso ? Math.ceil((new Date(`${iso.slice(0, 10)}T23:59:59`).getTime() - Date.now()) / DAY) : null;
-
-const shortDate = (iso: string | null) =>
-  iso
-    ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "—";
-
 const monthLabel = (month: string) =>
   new Date(`${month}-15T12:00:00`).toLocaleDateString(undefined, { month: "short" });
 
-/** SAM.gov set-aside codes and the business classification words that qualify. */
-const SET_ASIDES: { codes: string[]; label: string; needs: RegExp | null }[] = [
-  { codes: ["SBA", "SBP"], label: "Small business", needs: /small business|\bsb\b/i },
-  { codes: ["8A", "8AN"], label: "8(a)", needs: /8\s*\(?a\)?/i },
-  { codes: ["HZC", "HZS"], label: "HUBZone", needs: /hubzone/i },
-  {
-    codes: ["SDVOSBC", "SDVOSBS"],
-    label: "Service-disabled veteran",
-    needs: /service[- ]disabled/i,
-  },
-  { codes: ["VSA", "VSS"], label: "Veteran-owned", needs: /veteran/i },
-  { codes: ["WOSB", "WOSBSS", "EDWOSB", "EDWOSBSS"], label: "Women-owned", needs: /wom[ae]n/i },
-  { codes: ["ISBEE", "IEE"], label: "Indian economic enterprise", needs: /indian|native/i },
-];
-
-type Market = {
-  naics: { code: string; name: string }[];
-  states: string[];
-  classifications: string;
-};
-
-type Fit = { score: number; reasons: string[]; blocked: string | null };
-
-/** How well a notice fits the company: NAICS, place, set-aside and time to respond. */
-function fitFor(opp: Opportunity, market: Market): Fit {
-  const reasons: string[] = [];
-  let score = 30;
-  const primary = market.naics[0]?.code;
-  if (opp.naics && opp.naics === primary) {
-    score += 30;
-    reasons.push("Your primary NAICS code");
-  } else if (opp.naics && market.naics.some((item) => item.code === opp.naics)) {
-    score += 22;
-    reasons.push(`NAICS ${opp.naics} is on your record`);
-  }
-  if (opp.state && market.states.includes(opp.state)) {
-    score += 20;
-    reasons.push(`In ${STATE_NAME.get(opp.state) ?? opp.state}, where you're licensed`);
-  } else if (!opp.state) {
-    score += 8;
-    reasons.push("No fixed location");
-  }
-  let blocked: string | null = null;
-  const setAside = SET_ASIDES.find(
-    (entry) => opp.setAsideCode && entry.codes.includes(opp.setAsideCode),
-  );
-  if (setAside) {
-    if (setAside.needs && setAside.needs.test(market.classifications)) {
-      score += 15;
-      reasons.push(`${setAside.label} set-aside you qualify for`);
-    } else {
-      score -= 25;
-      blocked = `${setAside.label} set-aside: not on your business classifications`;
-    }
-  } else if (!opp.setAsideCode) {
-    score += 5;
-    reasons.push("Open to all businesses");
-  }
-  const days = daysUntil(opp.due);
-  if (days !== null) {
-    if (days >= 14) score += 5;
-    else if (days < 4) {
-      score -= 10;
-      reasons.push(`Only ${Math.max(0, days)} day${days === 1 ? "" : "s"} to respond`);
-    }
-  }
-  if (/sources sought|presolicitation|special notice/i.test(opp.type)) {
-    reasons.push("Early stage: shape the requirement before the bid");
-  }
-  return { score: Math.max(0, Math.min(100, score)), reasons, blocked };
-}
-
-const fitTone = (score: number) =>
-  score >= 75 ? VIZ.good : score >= 55 ? VIZ.brand : score >= 40 ? VIZ.warning : VIZ.slate;
-const fitLabel = (score: number) =>
-  score >= 75 ? "Strong fit" : score >= 55 ? "Good fit" : score >= 40 ? "Possible" : "Long shot";
-
-/** Bids saved on this device. */
-function useSaved() {
-  const KEY = "ras-admin-saved-bids";
-  const [saved, setSaved] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    try {
-      setSaved(new Set(JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[]));
-    } catch {
-      // Private mode: saving just won't persist.
-    }
-  }, []);
-  const toggle = (id: string) =>
-    setSaved((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      try {
-        localStorage.setItem(KEY, JSON.stringify([...next]));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  return { saved, toggle };
-}
-
 /* ------------------------------------------------------------- Screen -- */
 
-type Tab = "bids" | "market" | "recompetes" | "competitors";
+type Tab = "bids" | "pipeline" | "market" | "recompetes" | "competitors";
 
 /** NAICS chips shown on desktop before "+N more". */
 const CHIP_LIMIT = 9;
@@ -220,32 +97,17 @@ export function ContractsScreen() {
   );
 
   /** The company's market, straight from its credentials. */
-  const market = useMemo<Market>(() => {
-    const naics = items
-      .filter((item) => item.category === "naics" && /^\d{6}$/.test(item.number.trim()))
-      .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))
-      .map((item) => ({ code: item.number.trim(), name: item.name }));
-    const states = [
-      ...new Set(
-        items
-          .filter((item) =>
-            ["contractor_license", "government_registration"].includes(item.category),
-          )
-          .map((item) => toStateCode(item.state))
-          .filter((code): code is string => Boolean(code)),
-      ),
-    ].sort();
-    const classifications = items
-      .filter((item) => item.category === "business_classification")
-      .map((item) => `${item.name} ${item.number}`)
-      .join(" | ");
-    return { naics, states, classifications };
-  }, [items]);
+  const market = useMemo<Market>(() => marketFrom(items), [items]);
 
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [scope, setScope] = useState<"licensed" | "nationwide">("licensed");
   const [months, setMonths] = useState<"12" | "24" | "36">("12");
   const [chosenTab, setTab] = useState<Tab | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const pipeline = usePipeline();
+  const pursuing = (pipeline.data?.bids ?? []).filter((bid) =>
+    ["watching", "qualifying", "preparing", "submitted"].includes(bid.stage),
+  ).length;
   const [allCodes, setAllCodes] = useState(false);
   const [fresh, setFresh] = useState(0);
 
@@ -461,6 +323,12 @@ export function ContractsScreen() {
                       icon: <AlarmClock />,
                       ...(opps.data?.connected ? { count: openBids.length } : {}),
                     },
+                    {
+                      value: "pipeline",
+                      label: "Pipeline",
+                      icon: <ClipboardList />,
+                      ...(pursuing ? { count: pursuing } : {}),
+                    },
                     { value: "market", label: "Market", icon: <TrendingUp /> },
                     {
                       value: "recompetes",
@@ -485,7 +353,10 @@ export function ContractsScreen() {
                     loading={opps.isLoading}
                     error={opps.isError}
                     market={market}
+                    onOpen={setEditing}
                   />
+                ) : tab === "pipeline" ? (
+                  <PipelineTab onOpen={setEditing} onBrowse={() => setTab("bids")} />
                 ) : !data ? (
                   intel.isError ? (
                     <div className="p-4">
@@ -517,6 +388,7 @@ export function ContractsScreen() {
           ) : null}
         </>
       )}
+      {editing ? <BidEditor id={editing} market={market} onClose={() => setEditing(null)} /> : null}
     </Screen>
   );
 }
@@ -563,15 +435,22 @@ function BidsTab({
   loading,
   error,
   market,
+  onOpen,
 }: {
   report: Awaited<ReturnType<typeof getOpportunities>> | undefined;
   loading: boolean;
   error: boolean;
   market: Market;
+  onOpen: (id: string) => void;
 }) {
-  const { saved, toggle } = useSaved();
+  const pipeline = usePipeline();
+  const track = useTrackBid(market);
+  const tracked = useMemo(
+    () => new Map((pipeline.data?.bids ?? []).map((bid) => [bid.id, bid.stage])),
+    [pipeline.data],
+  );
   const [order, setOrder] = useState<"fit" | "due" | "new">("fit");
-  const [only, setOnly] = useState<"all" | "saved">("all");
+  const [only, setOnly] = useState<"all" | "tracked">("all");
   const [query, setQuery] = useState("");
 
   const ranked = useMemo(() => {
@@ -579,7 +458,7 @@ function BidsTab({
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return report.opportunities
       .map((opp) => ({ opp, fit: fitFor(opp, market) }))
-      .filter(({ opp }) => only === "all" || saved.has(opp.id))
+      .filter(({ opp }) => only === "all" || tracked.has(opp.id))
       .filter(({ opp }) =>
         words.every((word) =>
           `${opp.title} ${opp.agency} ${opp.office} ${opp.solicitation ?? ""} ${opp.city ?? ""} ${opp.state ?? ""}`
@@ -594,7 +473,7 @@ function BidsTab({
             ? (a.opp.due ?? "9999").localeCompare(b.opp.due ?? "9999")
             : (b.opp.posted ?? "").localeCompare(a.opp.posted ?? ""),
       );
-  }, [report, market, order, only, saved, query]);
+  }, [report, market, order, only, tracked, query]);
 
   if (loading) return <Loading label="Searching SAM.gov…" />;
   if (error)
@@ -637,7 +516,7 @@ function BidsTab({
           onChange={setOnly}
           options={[
             { value: "all", label: "All" },
-            { value: "saved", label: `Saved (${saved.size})` },
+            { value: "tracked", label: `Tracked (${tracked.size})` },
           ]}
         />
       </div>
@@ -648,16 +527,18 @@ function BidsTab({
               key={opp.id}
               opp={opp}
               fit={fit}
-              saved={saved.has(opp.id)}
-              onSave={() => toggle(opp.id)}
+              stage={tracked.get(opp.id) ?? null}
+              tracking={track.isPending && track.variables?.id === opp.id}
+              onTrack={() => track.mutate(opp)}
+              onOpen={() => onOpen(opp.id)}
             />
           ))}
         </ul>
       ) : (
         <div className="p-4">
-          <Empty title={only === "saved" ? "No saved bids yet" : "No open notices match"}>
-            {only === "saved"
-              ? "Tap the star on any notice to keep it here."
+          <Empty title={only === "tracked" ? "Nothing tracked yet" : "No open notices match"}>
+            {only === "tracked"
+              ? "Choose Track on any notice to add it to the team's pipeline."
               : "Try Nationwide, include more NAICS codes, or clear the search."}
           </Empty>
         </div>
@@ -669,16 +550,20 @@ function BidsTab({
 function BidRow({
   opp,
   fit,
-  saved,
-  onSave,
+  stage,
+  tracking,
+  onTrack,
+  onOpen,
 }: {
   opp: Opportunity;
   fit: Fit;
-  saved: boolean;
-  onSave: () => void;
+  /** Its pipeline stage, or null when the team isn't tracking it. */
+  stage: BidStage | null;
+  tracking: boolean;
+  onTrack: () => void;
+  onOpen: () => void;
 }) {
   const [copied, setCopied] = useState(false);
-  const days = daysUntil(opp.due);
   const color = fit.blocked ? VIZ.slate : fitTone(fit.score);
   const brief = [
     opp.title,
@@ -740,17 +625,36 @@ function BidRow({
           </p>
         ) : null}
         <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:hidden">
-          <DueBadge days={days} due={opp.due} />
+          <DueBadge due={opp.due} />
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-2">
         <span className="hidden sm:block">
-          <DueBadge days={days} due={opp.due} />
+          <DueBadge due={opp.due} />
         </span>
         <div className="flex items-center gap-1">
-          <IconButton label={saved ? "Remove from saved" : "Save"} onClick={onSave} active={saved}>
-            <Star className="size-4" fill={saved ? "currentColor" : "none"} />
-          </IconButton>
+          {stage ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--lux-accent-wash)] px-2.5 text-[0.76rem] font-semibold text-[var(--lux-accent)] ring-1 ring-inset ring-[var(--lux-accent)]/20 transition-colors hover:bg-[#e3e8f4]"
+              title="Open in the pipeline"
+            >
+              <ClipboardList className="size-3.5" />
+              {stageOf(stage).label}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onTrack}
+              disabled={tracking}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[0.76rem] font-semibold text-[var(--lux-accent)] ring-1 ring-inset ring-slate-200 transition-colors hover:bg-[var(--lux-accent-wash)] hover:ring-[var(--lux-accent)]/25 disabled:opacity-60"
+              title="Add to the team's bid pipeline"
+            >
+              <Plus className="size-3.5" />
+              {tracking ? "Adding…" : "Track"}
+            </button>
+          )}
           <IconButton
             label={copied ? "Copied" : "Copy a summary"}
             onClick={() => {
@@ -803,28 +707,6 @@ function IconButton({
     >
       {children}
     </button>
-  );
-}
-
-function DueBadge({ days, due }: { days: number | null; due: string | null }) {
-  if (days === null) return <span className="text-[0.74rem] text-slate-400">No response date</span>;
-  const tone =
-    days <= 3
-      ? "bg-rose-50 text-rose-700 ring-rose-200"
-      : days <= 10
-        ? "bg-amber-50 text-amber-800 ring-amber-200"
-        : "bg-slate-50 text-slate-600 ring-slate-200";
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.74rem] font-semibold ring-1 ring-inset",
-        tone,
-      )}
-      title={`Response due ${shortDate(due)}`}
-    >
-      <CalendarClock className="size-3.5" />
-      {days <= 0 ? "Due today" : `Due in ${days} day${days === 1 ? "" : "s"}`}
-    </span>
   );
 }
 

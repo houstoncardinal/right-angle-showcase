@@ -73,7 +73,10 @@ export type Opportunity = {
   setAside: string | null;
   setAsideCode: string | null;
   posted: string | null;
+  /** Response deadline, YYYY-MM-DD. */
   due: string | null;
+  /** The full deadline as SAM.gov gives it, with time and offset when known. */
+  dueAt: string | null;
   naics: string | null;
   city: string | null;
   state: string | null;
@@ -445,6 +448,7 @@ export async function opportunities(
         setAsideCode: raw.typeOfSetAside ?? null,
         posted: raw.postedDate ?? null,
         due,
+        dueAt: raw.responseDeadLine ?? null,
         naics: raw.naicsCode ?? null,
         city: raw.placeOfPerformance?.city?.name ?? null,
         state,

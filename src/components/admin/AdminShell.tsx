@@ -36,6 +36,8 @@ import { isPending } from "@/data/site-review";
 import { cn } from "@/lib/utils";
 import { useAdminData, useAnalytics, useCareers, useSetDemoMode } from "./kit";
 import { useLaunchReview } from "./LaunchReviewScreen";
+import { usePipeline } from "./BidPipeline";
+import { pipelineSummary } from "@/data/pipeline";
 import { credentialAlerts, useAdminCredentials } from "./credentials-data";
 
 export type AdminPath =
@@ -193,11 +195,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
       .flatMap((day) => day.recent)
       .filter((entry) => Date.now() - new Date(entry.t).getTime() < 5 * 60_000).length ?? 0;
   const current = ALL_ITEMS.find((item) => item.to === pathname)?.to ?? "/admin";
+  const pipeline = usePipeline();
+  const bidsDue = pipeline.data ? pipelineSummary(pipeline.data.bids).dueSoon : 0;
 
   const counts: Partial<Record<AdminPath, number>> = {
     "/admin/requests": unread,
     "/admin/careers": newApplicants,
     "/admin/credentials": credentialAlert,
+    // Tracked bids due within a week and not yet submitted.
+    "/admin/contracts": bidsDue,
     "/admin/service-requests": requestsToday,
     "/admin/launch-review": launch.data?.feedback.filter((item) => isPending(item)).length ?? 0,
   };
