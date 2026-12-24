@@ -44,11 +44,14 @@ import {
   deleteReviewFeedback,
   getReviewAdmin,
   resetReview,
+  setReviewPageStatus,
   updateReviewFeedback,
 } from "@/lib/review-api";
 import { getPublicSettings, setReviewMode } from "@/lib/admin-api";
 import { cn } from "@/lib/utils";
 import { useEditorName } from "./credentials-data";
+import { Columns, Gauge, SegmentBar, TileMap } from "./charts";
+import { VIZ, countByDay, dayLabel, lastDays } from "./chart-utils";
 import {
   Button,
   CopyButton,
@@ -102,6 +105,53 @@ export function LaunchReviewScreen() {
   return <Readiness data={data} tab={tab} onTab={setTab} />;
 }
 
+/** Page review statuses, as the team and reviewers see them. */
+const PAGE_STATES = [
+  { value: "todo", label: "To review", color: VIZ.slate },
+  { value: "changes", label: "Needs changes", color: VIZ.critical },
+  { value: "approved", label: "Approved", color: VIZ.good },
+] as const;
+type PageState = (typeof PAGE_STATES)[number]["value"];
+const pageState = (mark: { status: string } | undefined): PageState =>
+  mark?.status === "approved" ? "approved" : mark?.status === "changes" ? "changes" : "todo";
+
+/** Sets one or more pages' review status; the screen updates at once. */
+function useSetPageStatus() {
+  const client = useQueryClient();
+  const [actor] = useEditorName();
+  return useMutation({
+    mutationFn: (vars: { paths: string[]; state: PageState }) =>
+      setReviewPageStatus({
+        data: {
+          paths: vars.paths,
+          status: vars.state === "todo" ? null : vars.state,
+          by: actor && actor !== "Admin" ? actor : "Cardinal Consulting",
+        },
+      }),
+    onMutate: async (vars) => {
+      await client.cancelQueries({ queryKey: KEY });
+      const before = client.getQueryData<ReviewData>(KEY);
+      if (before) {
+        const pages = { ...before.decisions.pages };
+        const at = new Date().toISOString();
+        for (const path of vars.paths) {
+          if (vars.state === "todo") delete pages[path];
+          else pages[path] = { status: vars.state, by: actor || "You", at };
+        }
+        client.setQueryData<ReviewData>(KEY, {
+          ...before,
+          decisions: { ...before.decisions, pages },
+        });
+      }
+      return { before };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.before) client.setQueryData(KEY, context.before);
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
 function Readiness({
   data,
   tab,
@@ -112,6 +162,8 @@ function Readiness({
   onTab: (tab: Tab) => void;
 }) {
   const { decisions, feedback, inventory } = data;
+  const [editPage, setEditPage] = useState("all");
+  const setPages = useSetPageStatus();
   const titleOf = (path: string) =>
     path === "site"
       ? "Whole website"
@@ -131,6 +183,17 @@ function Readiness({
   ]
     .sort()
     .at(-1);
+
+  // Pages still flagged "Needs changes" although every change on them is finished.
+  const stale = pagePaths.filter(
+    (path) =>
+      decisions.pages[path]?.status === "changes" &&
+      !feedback.some((item) => item.path === path && item.kind !== "question" && isPending(item)),
+  );
+  const showEdits = (path: string) => {
+    setEditPage(path);
+    onTab("edits");
+  };
 
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const link = `${origin}${REVIEW_PATH}`;
@@ -204,68 +267,121 @@ function Readiness({
         </p>
       ) : null}
 
-      {/* Readiness */}
-      <section className="grid shrink-0 gap-4 lux-card px-4 py-3 lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] lg:items-center lg:gap-6">
-        <div>
-          <p className="text-[0.75rem] font-medium text-slate-500">Pages approved</p>
-          <p className="flex items-baseline gap-2">
-            <span className="text-[1.6rem] font-semibold leading-tight text-slate-900 tabular-nums">
-              {percent}%
-            </span>
-            <span className="text-sm text-slate-500">
-              {approved} of {total || "—"}
-            </span>
+      {/* Readiness at a glance */}
+      <section
+        aria-label="Readiness overview"
+        className="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1.25fr)_minmax(0,1fr)]"
+      >
+        <div className="lux-card flex flex-col items-center justify-center gap-3 px-4 py-4">
+          <Gauge
+            value={total ? approved / total : 0}
+            label="Pages signed off"
+            detail={`${approved} of ${total || "—"} approved`}
+            size={128}
+            color={VIZ.good}
+          />
+          <p className="text-center text-[0.72rem] text-slate-500">
+            {latest ? `Last activity ${timeAgo(latest)}` : "No activity yet"}
           </p>
         </div>
-        <div className="min-w-0">
-          <div
-            className="flex h-2 overflow-hidden rounded-full bg-slate-100"
-            role="img"
-            aria-label={`${approved} approved, ${changes} need changes, ${todo} to review`}
-          >
-            {total ? (
-              <>
-                <span
-                  className="bg-emerald-500"
-                  style={{ width: `${(approved / total) * 100}%` }}
-                />
-                <span className="bg-safety-red" style={{ width: `${(changes / total) * 100}%` }} />
-              </>
-            ) : null}
+
+        <div className="lux-card min-w-0 px-5 py-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-[0.92rem] font-semibold text-slate-900">Every page</h2>
+            <button
+              type="button"
+              onClick={() => onTab("pages")}
+              className="text-[0.78rem] font-medium text-brand hover:underline"
+            >
+              Manage pages
+            </button>
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-slate-600">
-            <Legend dot="bg-emerald-500" value={approved} label="approved" />
-            <Legend dot="bg-safety-red" value={changes} label="need changes" />
-            <Legend dot="bg-slate-300" value={todo} label="to review" />
-            <span className="text-slate-400">
-              {latest ? `Last activity ${timeAgo(latest)}` : "No activity yet"}
+          <p className="text-[0.75rem] text-slate-500">
+            One tile per page. Click a tile to see its edits.
+          </p>
+          <SegmentBar
+            className="mt-3"
+            label="Page sign-off"
+            legend={false}
+            parts={[
+              { label: "Approved", value: approved, color: VIZ.good },
+              { label: "Needs changes", value: changes, color: VIZ.critical },
+              { label: "To review", value: todo, color: VIZ.slate },
+            ]}
+          />
+          <TileMap
+            className="mt-3"
+            label="Pages by review status"
+            tiles={pagePaths.map((path) => {
+              const state = PAGE_STATES.find(
+                (entry) => entry.value === pageState(decisions.pages[path]),
+              )!;
+              const pending = feedback.filter(
+                (item) => item.path === path && isPending(item),
+              ).length;
+              return {
+                key: path,
+                title: titleOf(path),
+                state: state.label,
+                color: state.color,
+                detail: pending ? `· ${pending} open edit${pending === 1 ? "" : "s"}` : path,
+                onClick: () => showEdits(path),
+              };
+            })}
+            legend={[
+              { label: "approved", color: VIZ.good, value: approved },
+              { label: "need changes", color: VIZ.critical, value: changes },
+              { label: "to review", color: VIZ.slate, value: todo },
+            ]}
+          />
+        </div>
+
+        <div className="lux-card flex min-w-0 flex-col px-5 py-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-[0.92rem] font-semibold text-slate-900">Edits, last 14 days</h2>
+            <span className="text-[0.75rem] text-slate-500">
+              <span className="font-semibold text-slate-900 tabular-nums">{open.length}</span> open
+              · <span className="font-semibold text-slate-900 tabular-nums">{resolved}</span> done
             </span>
+          </div>
+          <EditTrend feedback={feedback} />
+          <div className="mt-auto border-t border-slate-100 pt-3">
+            <ReviewModeSwitch />
           </div>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => onTab("edits")}
-            className="rounded-lg border border-rose-100 bg-rose-50/60 px-3 py-1.5 text-left transition hover:border-rose-200"
-          >
-            <span className="block text-xl font-semibold leading-tight text-rose-600 tabular-nums">
-              {open.length}
-            </span>
-            <span className="block text-[0.72rem] font-medium text-rose-900/70">Pending edits</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onTab("activity")}
-            className="rounded-lg border border-emerald-100 bg-emerald-50/60 px-3 py-1.5 text-left transition hover:border-emerald-200"
-          >
-            <span className="block text-xl font-semibold leading-tight text-emerald-600 tabular-nums">
-              {resolved}
-            </span>
-            <span className="block text-[0.72rem] font-medium text-emerald-900/70">Done</span>
-          </button>
-        </div>
-        <ReviewModeSwitch />
       </section>
+
+      {stale.length ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-gradient-to-b from-amber-50 to-[#fdf3dc] px-4 py-3 shadow-[0_0_0_1px_rgb(217_119_6/0.18),inset_0_1px_0_white]">
+          <TriangleAlert className="size-4 shrink-0 text-amber-700" />
+          <p className="min-w-0 flex-1 text-[0.85rem] text-amber-950">
+            <span className="font-semibold">
+              {stale.length === 1
+                ? `${titleOf(stale[0]!)} is still marked “Needs changes”`
+                : `${stale.length} pages are still marked “Needs changes”`}
+            </span>{" "}
+            but {stale.length === 1 ? "it has" : "they have"} no open edits. Move{" "}
+            {stale.length === 1 ? "it" : "them"} back to review, or approve.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={setPages.isPending}
+              onClick={() => setPages.mutate({ paths: stale, state: "todo" })}
+            >
+              Move to “To review”
+            </Button>
+            <Button
+              size="sm"
+              disabled={setPages.isPending}
+              onClick={() => setPages.mutate({ paths: stale, state: "approved" })}
+            >
+              <Check className="size-4" /> Approve
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       <Tabs
         label="Launch readiness"
@@ -279,20 +395,41 @@ function Readiness({
       />
 
       <Fill className="flex flex-col">
-        {tab === "edits" ? <EditsTab feedback={feedback} titleOf={titleOf} /> : null}
-        {tab === "pages" ? <PagesTab data={data} /> : null}
+        {tab === "edits" ? (
+          <EditsTab feedback={feedback} titleOf={titleOf} page={editPage} onPage={setEditPage} />
+        ) : null}
+        {tab === "pages" ? (
+          <PagesTab data={data} titleOf={titleOf} onShowEdits={showEdits} />
+        ) : null}
         {tab === "activity" ? <ActivityTab data={data} titleOf={titleOf} /> : null}
       </Fill>
     </Screen>
   );
 }
 
-function Legend({ dot, value, label }: { dot: string; value: number; label: string }) {
+/** Edits submitted and finished per day, as two series on one scale. */
+function EditTrend({ feedback }: { feedback: ReviewFeedback[] }) {
+  const days = useMemo(() => lastDays(14), []);
+  const added = countByDay(feedback, (item) => item.at, days);
+  const done = countByDay(
+    feedback.filter((item) => item.status === "resolved" || item.status === "dismissed"),
+    (item) => item.resolvedAt,
+    days,
+  );
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={cn("size-2 rounded-full", dot)} />
-      <span className="font-semibold text-brand-ink tabular-nums">{value}</span> {label}
-    </span>
+    <Columns
+      className="mt-2"
+      height={150}
+      label="Edits submitted and finished per day, last 14 days"
+      series={[
+        { name: "Submitted", color: VIZ.brand },
+        { name: "Finished", color: VIZ.teal },
+      ]}
+      data={days.map((day, index) => ({
+        label: dayLabel(day),
+        values: [added[index] ?? 0, done[index] ?? 0],
+      }))}
+    />
   );
 }
 
@@ -344,6 +481,8 @@ function useUpdateFeedback() {
           feedback: current.feedback.map((entry) => (entry.id === item.id ? item : entry)),
         });
     },
+    // A finished or reopened edit can change its page's status.
+    onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });
 }
 
@@ -363,6 +502,7 @@ function useDeleteFeedback() {
     onError: (_error, _id, context) => {
       if (context?.before) client.setQueryData(KEY, context.before);
     },
+    onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });
 }
 
@@ -412,12 +552,16 @@ type SortOrder = "newest" | "oldest" | "page";
 function EditsTab({
   feedback,
   titleOf,
+  page,
+  onPage: setPage,
 }: {
   feedback: ReviewFeedback[];
   titleOf: (path: string) => string;
+  page: string;
+  onPage: (path: string) => void;
 }) {
-  const [filter, setFilter] = useState<StatusFilter>("todo");
-  const [page, setPage] = useState("all");
+  // Opening a page's edits shows all of them, not only the open ones.
+  const [filter, setFilter] = useState<StatusFilter>(page === "all" ? "todo" : "all");
   const [kind, setKind] = useState<"all" | ReviewFeedback["kind"]>("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortOrder>("newest");
@@ -495,7 +639,7 @@ function EditsTab({
                 className={cn(
                   "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[0.8rem] font-medium ring-1 ring-inset transition-colors",
                   on
-                    ? "bg-navy-deep text-white ring-navy-deep"
+                    ? "bg-[var(--lux-accent-wash)] font-semibold text-[var(--lux-accent)] ring-[var(--lux-accent)]/30"
                     : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50 hover:text-slate-900",
                 )}
               >
@@ -668,7 +812,7 @@ function EditRow({ item, title }: { item: ReviewFeedback; title: string }) {
             loading="lazy"
             className="size-full object-contain transition group-hover:scale-[1.02]"
           />
-          <span className="absolute bottom-2 right-2 rounded-md bg-navy-deep/85 px-1.5 py-0.5 text-[0.65rem] font-semibold text-white opacity-0 transition group-hover:opacity-100">
+          <span className="absolute bottom-2 right-2 rounded-md bg-white/95 px-1.5 py-0.5 text-[0.65rem] font-semibold text-[var(--lux-accent)] shadow-sm opacity-0 transition group-hover:opacity-100">
             Full size
           </span>
         </a>
@@ -941,76 +1085,232 @@ function TechnicalDetails({ context }: { context: NonNullable<ReviewFeedback["co
 
 /* -------------------------------------------------------------- Pages -- */
 
-function PagesTab({ data }: { data: ReviewData }) {
+/** To review / Needs changes / Approved, saved on click. */
+function PageStatusControl({
+  value,
+  onChange,
+  disabled,
+  title,
+}: {
+  value: PageState;
+  onChange: (state: PageState) => void;
+  disabled?: boolean;
+  title: string;
+}) {
+  const on: Record<PageState, string> = {
+    todo: "bg-white text-slate-800 ring-slate-300",
+    changes: "bg-rose-50 text-rose-800 ring-rose-300",
+    approved: "bg-emerald-50 text-emerald-800 ring-emerald-300",
+  };
+  return (
+    <div
+      role="radiogroup"
+      aria-label={`Review status for ${title}`}
+      className="lux-inset inline-grid grid-cols-3 gap-0.5 rounded-lg p-0.5"
+    >
+      {PAGE_STATES.map((state) => {
+        const active = state.value === value;
+        return (
+          <button
+            key={state.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            disabled={disabled}
+            onClick={() => !active && onChange(state.value)}
+            className={cn(
+              "inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[0.74rem] font-medium transition-colors disabled:opacity-60",
+              active
+                ? cn("shadow-sm ring-1 ring-inset", on[state.value])
+                : "text-slate-500 hover:bg-white/70 hover:text-slate-900",
+            )}
+          >
+            <span className="size-1.5 rounded-full" style={{ background: state.color }} />
+            {state.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PagesTab({
+  data,
+  titleOf,
+  onShowEdits,
+}: {
+  data: ReviewData;
+  titleOf: (path: string) => string;
+  onShowEdits: (path: string) => void;
+}) {
   const { decisions, feedback, inventory } = data;
-  const [filter, setFilter] = useState<"all" | "todo" | "changes" | "approved">("all");
-  const rows = (inventory?.pages ?? []).filter((page) => {
-    const status = decisions.pages[page.path]?.status;
-    if (filter === "todo") return !status;
-    if (filter === "changes") return status === "changes";
-    if (filter === "approved") return status === "approved";
-    return true;
-  });
+  const setPages = useSetPageStatus();
+  const [filter, setFilter] = useState<"all" | PageState>("all");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const pages = inventory?.pages ?? [];
+  const counts = (state: "all" | PageState) =>
+    state === "all"
+      ? pages.length
+      : pages.filter((page) => pageState(decisions.pages[page.path]) === state).length;
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = pages.filter(
+    (page) =>
+      (filter === "all" || pageState(decisions.pages[page.path]) === filter) &&
+      terms.every((term) => `${page.title} ${page.path}`.toLowerCase().includes(term)),
+  );
+  const allShown = rows.length > 0 && rows.every((page) => selected.has(page.path));
+  const toggle = (path: string) =>
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
+  const apply = (paths: string[], state: PageState) => {
+    setPages.mutate({ paths, state });
+    setSelected(new Set());
+  };
+
   return (
     <Panel
       fill
       title="Pages"
-      subtitle="Every page and its review status."
+      subtitle="Set any page’s status here; reviewers see it on the review page at once. “Needs changes” clears by itself when a page’s last edit is done."
       flush
-      action={
-        <Segmented
-          label="Page filter"
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { value: "all", label: "All" },
-            { value: "todo", label: "To review" },
-            { value: "changes", label: "Needs changes" },
-            { value: "approved", label: "Approved" },
-          ]}
-        />
-      }
     >
-      {inventory ? (
-        <ul className="divide-y divide-slate-100">
-          {rows.map((page) => {
-            const mark = decisions.pages[page.path];
-            const open = feedback.filter(
-              (item) => item.path === page.path && isPending(item),
-            ).length;
-            return (
-              <li
-                key={page.path}
-                className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 sm:px-5"
-              >
-                <div className="min-w-0 flex-1 basis-56">
-                  <p className="truncate font-medium text-brand-ink">{page.title}</p>
-                  <p className="truncate font-mono text-xs text-slate-400">{page.path}</p>
-                </div>
-                {open ? (
-                  <Pill tone="red">
-                    {open} pending {open === 1 ? "edit" : "edits"}
-                  </Pill>
-                ) : null}
-                <Pill tone={mark ? (mark.status === "approved" ? "green" : "red") : "slate"} dot>
-                  {mark ? (mark.status === "approved" ? "Approved" : "Needs changes") : "To review"}
-                </Pill>
-                <span className="w-36 text-right text-xs text-slate-500">
-                  {mark ? `${mark.by} · ${timeAgo(mark.at)}` : "—"}
-                </span>
-                <a
-                  href={reviewLink(page.path)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-brand"
-                  aria-label={`Open ${page.title} in the review`}
+      <div className="sticky top-0 z-[1] space-y-2 border-b border-slate-100 bg-white px-4 py-2.5 sm:px-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="Page filter"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "all", label: `All ${counts("all")}` },
+              { value: "todo", label: `To review ${counts("todo")}` },
+              { value: "changes", label: `Needs changes ${counts("changes")}` },
+              { value: "approved", label: `Approved ${counts("approved")}` },
+            ]}
+          />
+          <label className="relative min-w-[12rem] flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              className={cn(inputClass, "h-9 min-h-9 py-1 pl-8 text-sm")}
+              placeholder="Find a page"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label="Find a page"
+            />
+          </label>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-[0.8rem]">
+          <label className="inline-flex items-center gap-2 font-medium text-slate-600">
+            <input
+              type="checkbox"
+              className="size-4 rounded border-slate-300 accent-[#22325a]"
+              checked={allShown}
+              onChange={() =>
+                setSelected(allShown ? new Set() : new Set(rows.map((page) => page.path)))
+              }
+            />
+            {selected.size ? `${selected.size} selected` : "Select all shown"}
+          </label>
+          {selected.size ? (
+            <div className="flex flex-wrap gap-1.5">
+              {PAGE_STATES.map((state) => (
+                <button
+                  key={state.value}
+                  type="button"
+                  disabled={setPages.isPending}
+                  onClick={() => apply([...selected], state.value)}
+                  className="lux-press-light inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[0.78rem] font-medium disabled:opacity-60"
                 >
-                  <ExternalLink className="size-4" />
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+                  <span className="size-1.5 rounded-full" style={{ background: state.color }} />
+                  Mark {state.label.toLowerCase()}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {setPages.isError ? (
+            <span className="font-medium text-rose-700">Couldn’t save. Try again.</span>
+          ) : null}
+        </div>
+      </div>
+      {inventory ? (
+        rows.length ? (
+          <ul className="divide-y divide-slate-100">
+            {rows.map((page) => {
+              const mark = decisions.pages[page.path];
+              const edits = feedback.filter((item) => item.path === page.path);
+              const open = edits.filter(isPending).length;
+              return (
+                <li
+                  key={page.path}
+                  className={cn(
+                    "flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-5",
+                    selected.has(page.path) && "bg-mist-soft/40",
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${page.title}`}
+                    className="size-4 shrink-0 rounded border-slate-300 accent-[#22325a]"
+                    checked={selected.has(page.path)}
+                    onChange={() => toggle(page.path)}
+                  />
+                  <div className="min-w-0 flex-1 basis-52">
+                    <p className="truncate font-medium text-brand-ink">{titleOf(page.path)}</p>
+                    <p className="truncate font-mono text-[0.7rem] text-slate-400">{page.path}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onShowEdits(page.path)}
+                    disabled={!edits.length}
+                    className={cn(
+                      "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[0.74rem] font-medium ring-1 ring-inset transition",
+                      open
+                        ? "bg-rose-50 text-rose-700 ring-rose-200 hover:bg-rose-100"
+                        : edits.length
+                          ? "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"
+                          : "text-slate-400 ring-transparent",
+                    )}
+                  >
+                    <Crop className="size-3.5" />
+                    {open
+                      ? `${open} open edit${open === 1 ? "" : "s"}`
+                      : edits.length
+                        ? `${edits.length} finished`
+                        : "No edits"}
+                  </button>
+                  <PageStatusControl
+                    title={page.title}
+                    value={pageState(mark)}
+                    disabled={setPages.isPending}
+                    onChange={(state) => apply([page.path], state)}
+                  />
+                  <span className="hidden w-36 text-right text-[0.72rem] text-slate-500 xl:block">
+                    {mark ? `${mark.by} · ${timeAgo(mark.at)}` : "Not reviewed yet"}
+                  </span>
+                  <a
+                    href={reviewLink(page.path)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="grid size-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-brand"
+                    aria-label={`Open ${page.title} in the review`}
+                  >
+                    <ExternalLink className="size-4" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="p-6">
+            <Empty title="No pages match" icon={<LayoutGrid className="size-5" />}>
+              Try another filter or search.
+            </Empty>
+          </div>
+        )
       ) : (
         <div className="p-6">
           <Empty title="No page list yet" icon={<LayoutGrid className="size-5" />}>

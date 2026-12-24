@@ -1703,13 +1703,13 @@ export function BlogEditor({
 
       {notice ? (
         <div className="pointer-events-none fixed bottom-4 left-1/2 z-[65] w-[min(30rem,calc(100%-2rem))] -translate-x-1/2">
-          <div className="pointer-events-auto rounded-xl bg-navy-deep px-4 py-3 text-sm text-white shadow-2xl animate-in fade-in slide-in-from-bottom-2">
+          <div className="pointer-events-auto rounded-xl bg-white/95 px-4 py-3 text-sm text-[var(--lux-ink)] shadow-[0_0_0_1px_rgb(13_24_48/0.08),0_24px_48px_-18px_rgb(13_24_48/0.35)] backdrop-blur animate-in fade-in slide-in-from-bottom-2">
             <div className="flex items-start gap-3">
-              <Sparkles className="mt-0.5 size-4 shrink-0 text-mist" />
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-[var(--lux-accent-bright)]" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{notice.text}</p>
                 {notice.items?.length ? (
-                  <ul className="mt-1 space-y-0.5 text-[0.8rem] text-white/75">
+                  <ul className="mt-1 space-y-0.5 text-[0.8rem] text-slate-600">
                     {notice.items.map((item) => (
                       <li key={item}>• {item}</li>
                     ))}
@@ -1720,7 +1720,7 @@ export function BlogEditor({
                 <button
                   type="button"
                   onClick={notice.undo}
-                  className="rounded-md bg-white/10 px-2 py-1 text-xs font-semibold hover:bg-white/20"
+                  className="lux-key rounded-md px-2 py-1 text-xs font-semibold text-[var(--lux-accent)]"
                 >
                   Undo
                 </button>
@@ -1728,7 +1728,7 @@ export function BlogEditor({
               <button
                 type="button"
                 onClick={() => setNotice(null)}
-                className="rounded p-0.5 text-white/60 hover:text-white"
+                className="rounded p-0.5 text-slate-400 hover:text-slate-700"
                 aria-label="Dismiss"
               >
                 <X className="size-4" />

@@ -1,5 +1,5 @@
+import { Fragment } from "react";
 import {
-  BadgeCheck,
   Car,
   Factory,
   FerrisWheel,
@@ -14,7 +14,10 @@ import {
   Waves,
 } from "lucide-react";
 
-import { Check } from "@/components/site/icons";
+import { Link } from "@tanstack/react-router";
+
+import { ArrowRight, Check } from "@/components/site/icons";
+
 import { industries } from "@/data/content";
 import { marketFaqs } from "@/data/faqs";
 import { markets, type Market } from "@/data/markets";
@@ -189,133 +192,134 @@ export function MarketPage({ market }: { market: Market }) {
 }
 
 /**
- * The market brief: what this market needs (headline, summary, credentials)
- * beside a supporting photo, and the six key capabilities as a checked grid.
- * Compact by design: the brief beside a landscape photo (never stretched
- * taller than the file), then the capabilities in one row across.
+ * The market brief.
+ *   Desktop: photo on the left at full height; on the right the headline and
+ *   lead, then the supporting copy and key facts beside the capabilities
+ *   list, both finishing level with the photo's bottom edge.
+ *   Tablet / phone: headline and lead, a wide photo, supporting copy and
+ *   key facts, then capabilities.
+ * The full file is used where the photo is cropped tall, so it stays sharp.
  */
-function MarketOverview({ market, number }: { market: Market; number: number }) {
+function MarketOverview({ market }: { market: Market; number: number }) {
   // Copy that cites a credential is filled from the live records.
   const { list } = useFill();
   const highlights = list(market.highlights);
-  const intro = list(market.intro);
-  const MarketIcon = marketIcon(market.path);
+  const [lead, ...support] = list(market.intro);
+  const rightColumn = "lg:col-span-8 lg:col-start-5 xl:col-span-7 xl:col-start-6";
   return (
     <section
       id="overview"
       aria-labelledby="overview-title"
       className="scroll-mt-28 border-b border-border bg-white"
     >
-      <div className="site-container py-8 sm:py-10 lg:py-11">
-        <div className="grid gap-y-5 md:grid-cols-12 md:gap-x-7 lg:gap-x-10 lg:gap-y-6">
-          {/* Brief */}
-          <Reveal className="md:col-span-7 lg:col-span-8">
-            <div className="flex items-center gap-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-brand text-white">
-                <MarketIcon className="size-4" aria-hidden="true" />
-              </span>
-              <p className="eyebrow tracking-[0.22em]">Market overview</p>
-            </div>
-            <h2
-              id="overview-title"
-              className="display-title mt-3.5 text-balance text-[1.95rem] leading-[1.02] text-brand-ink sm:text-[2.4rem] md:text-[2.15rem] lg:text-[2.6rem]"
-            >
-              {market.description}
-            </h2>
-            <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="At a glance">
-              {highlights.map((highlight) => (
-                <li
-                  key={highlight}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-brand/15 bg-tint px-2.5 py-1 font-display text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-brand sm:text-[0.84rem]"
-                >
-                  <BadgeCheck className="size-3.5 shrink-0" aria-hidden="true" />
-                  {highlight.replace(/\.$/, "")}
-                </li>
-              ))}
-            </ul>
-            {/* The full brief, always visible—no "Read more". */}
-            <div className="mt-4 space-y-3 text-[1.02rem] leading-relaxed text-muted-foreground lg:text-[1.04rem]">
-              {intro.map((paragraph) => (
+      <div className="site-container grid py-11 sm:py-14 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:py-16 xl:gap-x-16">
+        {/* Headline and lead */}
+        <Reveal className={cn(rightColumn, "lg:row-start-1")}>
+          <p className="eyebrow tracking-[0.22em]">Market overview</p>
+          <h2
+            id="overview-title"
+            className="display-title mt-3.5 text-[1.9rem] leading-[1.03] text-brand-ink sm:text-[2.3rem] xl:text-[2.5rem]"
+          >
+            {market.headline.map((phrase, index) => (
+              <Fragment key={phrase}>
+                {index > 0 ? " " : null}
+                <span className="whitespace-nowrap">{phrase}</span>
+              </Fragment>
+            ))}
+          </h2>
+          {lead ? (
+            <p className="mt-4 max-w-[68ch] text-[1.06rem] leading-relaxed text-brand-ink/90 sm:text-[1.1rem]">
+              {lead}
+            </p>
+          ) : null}
+        </Reveal>
+
+        {/* Photo */}
+        <Reveal className="mt-8 lg:col-span-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 xl:col-span-5">
+          <figure className="relative h-full overflow-hidden rounded-[3px] bg-navy ring-1 ring-brand-ink/5">
+            <img
+              src={market.overview.src}
+              srcSet={srcSetFor(market.overview.src)}
+              // Desktop crops the photo to a tall column, so the rendered image
+              // is much wider than the column: use the full file there.
+              sizes="(min-width: 1024px) 1600px, calc(100vw - 2.5rem)"
+              alt={market.overview.alt}
+              width={1600}
+              height={1067}
+              loading="lazy"
+              decoding="async"
+              style={market.overview.focus ? { objectPosition: market.overview.focus } : undefined}
+              className="aspect-[3/2] w-full object-cover md:aspect-[2/1] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
+            />
+          </figure>
+        </Reveal>
+
+        {/* Supporting copy beside the capabilities */}
+        <Reveal
+          delay={60}
+          className={cn(
+            rightColumn,
+            "mt-8 grid gap-x-10 gap-y-7 md:grid-cols-2 lg:row-start-2 lg:mt-8",
+          )}
+        >
+          {/* Supporting copy, then the key facts pinned to the column's
+              bottom so both columns finish on the same line. */}
+          <div className="flex flex-col">
+            <div className="space-y-3 text-[0.97rem] leading-relaxed text-muted-foreground">
+              {support.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-          </Reveal>
-
-          {/* Photo at a landscape shape close to the file's own, sized to the
-              column it fills, so it is never enlarged past its pixels. */}
-          <Reveal delay={100} className="md:col-span-5 lg:col-span-4">
-            <figure className="relative overflow-hidden rounded-lg bg-navy shadow-card">
-              <img
-                src={market.overview.src}
-                srcSet={srcSetFor(market.overview.src)}
-                sizes="(min-width: 1280px) 27rem, (min-width: 1024px) 32vw, (min-width: 768px) 40vw, calc(100vw - 2.5rem)"
-                alt={market.overview.alt}
-                width={1600}
-                height={1067}
-                loading="lazy"
-                decoding="async"
-                className="aspect-[3/2] w-full object-cover md:aspect-[4/3]"
-              />
-              <div
-                className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-navy-deep/85 via-navy-deep/30 to-transparent"
+            <ul
+              aria-label="At a glance"
+              className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 md:mt-auto md:pt-6"
+            >
+              {highlights.map((highlight, index) => (
+                <li
+                  key={highlight}
+                  className={cn(
+                    // An odd last fact spans the row, so no cell sits empty.
+                    highlights.length % 2 === 1 && index === highlights.length - 1 && "col-span-2",
+                  )}
+                >
+                  <span className="block border-t-2 border-brand pt-2.5 font-display text-[0.92rem] font-semibold uppercase leading-tight tracking-[0.08em] text-brand-ink">
+                    {highlight.replace(/\.$/, "")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.2em] text-brand-ink">
+              Key capabilities
+            </h3>
+            <ul className="mt-2.5 border-b border-border">
+              {market.capabilities.map((capability) => (
+                <li
+                  key={capability}
+                  className="flex items-start gap-2.5 border-t border-border py-2 text-[0.95rem] leading-snug text-brand-ink"
+                >
+                  <Check
+                    className="mt-[0.2em] size-3.5 shrink-0 text-brand"
+                    strokeWidth={2.6}
+                    aria-hidden="true"
+                  />
+                  {capability}
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/capabilities"
+              className="group mt-3 inline-flex items-center gap-1.5 font-display text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-brand hover:text-brand-ink"
+            >
+              All capabilities
+              <ArrowRight
+                className="size-3.5 transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-3.5 sm:p-4">
-                <span className="min-w-0">
-                  <span className="block font-display text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-mist">
-                    {market.tagline.replace(/\.$/, "")}
-                  </span>
-                  <span className="mt-0.5 block font-display text-[1.05rem] font-bold uppercase leading-tight tracking-[0.04em] text-white sm:text-lg">
-                    {market.title}
-                  </span>
-                </span>
-                <span className="hidden shrink-0 font-display text-[0.74rem] font-semibold uppercase tracking-[0.18em] text-white/80 sm:block md:hidden">
-                  {market.sectors.length} sectors served
-                </span>
-              </figcaption>
-            </figure>
-          </Reveal>
-
-          {/* Key capabilities: one row across the section (four columns on
-              desktop) keeps the brief short. */}
-          <Reveal delay={60} className="md:col-span-12">
-            <div className="rounded-lg border border-border bg-card">
-              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-5">
-                <h3 className="font-display text-[0.84rem] font-semibold uppercase tracking-[0.2em] text-brand">
-                  Key capabilities
-                </h3>
-                <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                  {market.capabilities.length} services
-                </span>
-              </div>
-              <ol className="grid sm:grid-cols-2 lg:grid-cols-4">
-                {market.capabilities.map((capability, index) => (
-                  <li
-                    key={capability}
-                    className={cn(
-                      "flex items-center gap-2.5 border-border px-4 py-2 sm:px-5",
-                      index > 0 && "border-t",
-                      // Rules between rows and columns for each layout.
-                      index === 1 && "sm:border-t-0",
-                      index % 2 === 1 && "sm:border-l",
-                      index < 4 ? "lg:border-t-0" : "lg:border-t",
-                      index % 4 === 0 ? "lg:border-l-0" : "lg:border-l",
-                    )}
-                  >
-                    <Check
-                      className="size-4 shrink-0 text-brand"
-                      strokeWidth={2.4}
-                      aria-hidden="true"
-                    />
-                    <span className="text-[0.96rem] font-medium leading-snug text-brand-ink">
-                      {capability}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </Reveal>
-        </div>
+            </Link>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

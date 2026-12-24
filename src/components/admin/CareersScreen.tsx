@@ -56,6 +56,7 @@ import { csvEscape } from "@/data/admin";
 import { divisions, INDEED_URL } from "@/data/site";
 import { getResume } from "@/lib/careers-api";
 import { cn } from "@/lib/utils";
+import { CareersInsights } from "./CareersInsights";
 import {
   Button,
   Drawer,
@@ -117,7 +118,7 @@ export function CareersScreen() {
   const navigate = route.useNavigate();
   const { data, isLoading, error } = useCareers();
   const analytics = useAnalytics(30);
-  const [tab, setTab] = useState<"jobs" | "applicants">("jobs");
+  const [tab, setTab] = useState<"jobs" | "applicants" | "insights">("jobs");
   const [editing, setEditing] = useState<Job | "new" | null>(null);
   const [applicant, setApplicant] = useState<string | null>(null);
   const [jobFilter, setJobFilter] = useState<string>("all");
@@ -225,6 +226,7 @@ export function CareersScreen() {
         tabs={[
           { value: "jobs", label: "Job listings", count: jobs.length },
           { value: "applicants", label: "Applicants", count: real.length },
+          { value: "insights", label: "Hiring insights" },
         ]}
       />
 
@@ -241,6 +243,18 @@ export function CareersScreen() {
             }}
             onNew={() => setEditing("new")}
           />
+        ) : tab === "insights" ? (
+          <div className="lg:h-full lg:overflow-y-auto">
+            <CareersInsights
+              jobs={jobs}
+              applications={applications}
+              views={views}
+              onApplicants={(id) => {
+                setJobFilter(id);
+                setTab("applicants");
+              }}
+            />
+          </div>
         ) : (
           <ApplicantList
             applications={applications}

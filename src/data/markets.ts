@@ -9,7 +9,12 @@
 import { testimonials } from "./content";
 import type { MarketPath } from "./site";
 
-export type MarketImage = { src: string; alt: string };
+export type MarketImage = {
+  src: string;
+  alt: string;
+  /** CSS object-position used when the photo is cropped (default centre). */
+  focus?: string;
+};
 
 export type Market = {
   slug: string;
@@ -18,6 +23,12 @@ export type Market = {
   tagline: string;
   /** One-line summary used on cards. */
   description: string;
+  /**
+   * The description split into phrases that never break inside, so the
+   * overview headline wraps between ideas ("civil work," stays together).
+   * Joined with spaces they must equal `description`.
+   */
+  headline: string[];
   /**
    * Market cards: a one-line summary and one highly relevant photo, plus the
    * two photos the diagonal market strip shows together (both specific to
@@ -53,6 +64,7 @@ export const markets: Market[] = [
     title: "Commercial & Industrial",
     tagline: "Keeping operations moving.",
     description: "Integrated facility solutions for demanding, always-on operations.",
+    headline: ["Integrated facility", "solutions for", "demanding,", "always-on operations."],
     card: {
       summary: "Manufacturing, processing and industrial facility solutions.",
       image: {
@@ -117,6 +129,7 @@ export const markets: Market[] = [
     title: "Government & Defense",
     tagline: "Mission-critical capability.",
     description: "Accountable execution for mission-critical public-sector facilities.",
+    headline: ["Accountable execution", "for mission-critical", "public-sector facilities."],
     card: {
       summary: "Supporting public infrastructure and mission-critical operations.",
       image: {
@@ -168,6 +181,7 @@ export const markets: Market[] = [
     title: "Infrastructure",
     tagline: "Building stronger communities.",
     description: "Resilient water systems, civil work, and rapid field response.",
+    headline: ["Resilient water systems,", "civil work,", "and rapid field response."],
     card: {
       summary: "Building and maintaining the essential systems that power our communities.",
       image: {
@@ -224,6 +238,12 @@ export const markets: Market[] = [
     title: "Sustainability",
     tagline: "Resilient solutions for the future.",
     description: "Water reuse, wastewater management, cleaner energy, and compliance that lasts.",
+    headline: [
+      "Water reuse,",
+      "wastewater management,",
+      "cleaner energy,",
+      "and compliance that lasts.",
+    ],
     card: {
       summary: "Water, energy and resource solutions for a more resilient future.",
       image: {

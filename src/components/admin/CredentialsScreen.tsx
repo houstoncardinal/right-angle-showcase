@@ -23,12 +23,14 @@ import {
   Trash2,
   Undo2,
   X,
+  ChevronDown,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import {
   daysUntil,
+  formatDate,
   isValidDate,
   todayPacific,
   type AdminCredential,
@@ -73,7 +75,8 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
   const actions = useCredentialActions(actor);
   const today = todayPacific();
 
-  const [view, setView] = useState<View>({ kind: "group", index: 0 });
+  // Opens on every credential, ready to edit; the filters narrow it down.
+  const [view, setView] = useState<View>({ kind: "all" });
   const [show, setShow] = useState<Show>("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("order");
@@ -142,6 +145,17 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
             a.name.localeCompare(b.name)
           : 0,
     );
+  // Phones: "All credentials" opens as a list of groups; tap one to open it.
+  const phone = usePhone();
+  const [opened, setOpened] = useState<Set<string>>(() => new Set());
+  const collapsible = phone && !group && !searching && current.kind !== "attention";
+  const toggleSection = (title: string) =>
+    setOpened((prev) => {
+      const next = new Set(prev);
+      if (next.has(title)) next.delete(title);
+      else next.add(title);
+      return next;
+    });
   const sections = (group ? [group] : GROUPS)
     .map((entry) => ({
       ...entry,
@@ -457,7 +471,7 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
             </p>
           ) : null}
 
-          <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          <div className="relative lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
             {current.kind === "removed" ? (
               <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white lg:rounded-none lg:border-0">
                 {removed.map((item) => (
@@ -490,14 +504,24 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
             ) : sections.length ? (
               sections.map((section) => (
                 <div key={section.title} className="mb-4 lg:mb-0">
-                  {!group ? (
+                  {!group && collapsible ? (
+                    <SectionToggle
+                      title={section.title}
+                      count={section.rows.length}
+                      attention={section.rows.filter((item) => attentionIds.has(item.id)).length}
+                      open={opened.has(section.title)}
+                      onToggle={() => toggleSection(section.title)}
+                    />
+                  ) : !group ? (
                     <h3 className="sticky top-0 z-[1] bg-[#f6f7f9] py-1.5 text-[0.78rem] font-semibold text-slate-600 lg:border-b lg:border-slate-100 lg:bg-slate-50/95 lg:px-4 lg:backdrop-blur">
                       {section.title}{" "}
                       <span className="font-normal text-slate-400">({section.rows.length})</span>
                     </h3>
                   ) : null}
-                  {section.categories.some((category) => TILE_CATEGORIES.includes(category)) ? (
-                    <ul className="grid gap-2 sm:grid-cols-2 lg:p-3 xl:grid-cols-3">
+                  {collapsible && !opened.has(section.title) ? null : section.categories.some(
+                      (category) => TILE_CATEGORIES.includes(category),
+                    ) ? (
+                    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:p-3 xl:grid-cols-3">
                       {section.rows.map((item) => (
                         <Tile
                           key={item.id}
@@ -719,7 +743,7 @@ function Row({
   const hasNumber = item.category !== "business_classification";
   const hasDates = !["naics", "business_classification"].includes(item.category);
   return (
-    <li className="group/row grid gap-3 px-3.5 py-3.5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_9rem_9.5rem_2.75rem_4.75rem] lg:items-center 2xl:grid-cols-[minmax(0,1fr)_10rem_10.5rem_8.5rem_4.75rem] lg:gap-3 lg:py-2">
+    <li className="group/row grid gap-3 px-3.5 py-3 sm:px-4 lg:grid-cols-[minmax(0,1fr)_9rem_9.5rem_2.75rem_4.75rem] lg:items-center 2xl:grid-cols-[minmax(0,1fr)_10rem_10.5rem_8.5rem_4.75rem] lg:gap-3 lg:py-2">
       <div className="flex items-start justify-between gap-3 lg:contents">
         <button
           type="button"
@@ -744,6 +768,20 @@ function Row({
               />
             </span>
             <Meta item={item} today={today} />
+            {hasNumber || (hasDates && item.expirationDate) ? (
+              <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[0.78rem] text-slate-700 lg:hidden">
+                {hasNumber && item.number ? (
+                  <span className="font-mono tracking-tight">{item.number}</span>
+                ) : hasNumber ? (
+                  <span className="text-slate-400">No number yet</span>
+                ) : null}
+                {hasDates && item.expirationDate ? (
+                  <span className="text-slate-500">
+                    {hasNumber ? "· " : ""}Expires {formatDate(item.expirationDate, "short")}
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
             {!state.showing ? (
               <span className="mt-0.5 block text-[0.75rem] font-medium text-slate-600 2xl:hidden">
                 {state.reason}
@@ -751,18 +789,13 @@ function Row({
             ) : null}
           </span>
         </button>
-        <span className="flex shrink-0 items-center gap-1 lg:hidden">
+        {/* Phones: the website switch only; number, dates and delete live in the editor. */}
+        <span className="flex shrink-0 items-center pt-1 lg:hidden">
           <Switch item={item} today={today} onShowing={onShowing} compact />
-          <DeleteButton name={item.name} onDelete={onDelete} />
         </span>
       </div>
 
-      <div
-        className={cn(
-          "grid grid-cols-2 gap-2 lg:contents",
-          !hasNumber && !hasDates && "max-lg:hidden",
-        )}
-      >
+      <div className={cn("hidden lg:contents")}>
         {hasNumber ? (
           <InlineField
             key={`n-${item.updatedAt}`}
@@ -985,7 +1018,7 @@ function StatusToast({
         <button
           type="button"
           onClick={status.undo}
-          className="flex min-h-9 items-center gap-1 rounded-lg bg-slate-900 px-3 text-[0.82rem] font-medium text-white"
+          className="lux-press flex min-h-9 items-center gap-1 rounded-lg px-3 text-[0.82rem] font-medium"
         >
           <RotateCcw className="size-3.5" /> Undo
         </button>
@@ -999,5 +1032,66 @@ function StatusToast({
         <X className="size-4" />
       </button>
     </div>
+  );
+}
+
+/** Below the desktop layout (1024px). False while the server renders. */
+const PHONE_QUERY = "(max-width: 1023px)";
+function usePhone() {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia(PHONE_QUERY);
+      query.addEventListener("change", notify);
+      return () => query.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(PHONE_QUERY).matches,
+    () => false,
+  );
+}
+
+/** A group header on phones: name, count, what needs attention, and open/close. */
+function SectionToggle({
+  title,
+  count,
+  attention,
+  open,
+  onToggle,
+}: {
+  title: string;
+  count: number;
+  attention: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={onToggle}
+      className={cn(
+        "lux-card flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-shadow active:scale-[0.995]",
+        open ? "mb-2 rounded-xl" : "rounded-xl",
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-[0.95rem] font-semibold text-slate-900">{title}</span>
+        <span className="mt-0.5 flex items-center gap-2 text-[0.76rem] text-slate-500">
+          {count} credential{count === 1 ? "" : "s"}
+          {attention ? (
+            <span className="inline-flex items-center gap-1 font-medium text-amber-700">
+              <AlertTriangle className="size-3.5" /> {attention} need attention
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-emerald-700">
+              <CheckCircle2 className="size-3.5" /> All good
+            </span>
+          )}
+        </span>
+      </span>
+      <ChevronDown
+        className={cn("size-5 shrink-0 text-slate-400 transition-transform", open && "rotate-180")}
+        aria-hidden="true"
+      />
+    </button>
   );
 }

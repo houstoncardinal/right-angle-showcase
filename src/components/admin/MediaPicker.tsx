@@ -116,7 +116,7 @@ export function MediaPicker({
     >
       <button
         type="button"
-        className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[rgb(51_74_118/0.18)] backdrop-blur-[2px]"
         onClick={onClose}
         aria-label="Close"
         tabIndex={-1}

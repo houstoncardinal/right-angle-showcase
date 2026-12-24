@@ -18,6 +18,7 @@ import {
   Plus,
   Search,
   Users,
+  Activity,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -32,6 +33,7 @@ import {
   KpiRow,
   Loading,
   Panel,
+  PanelExpandButton,
   Pill,
   Screen,
   Tabs,
@@ -46,6 +48,9 @@ import {
 import { seoIssues, sitePages } from "./seo-pages";
 import { credentialAlerts, useAdminCredentials } from "./credentials-data";
 import { useLaunchReview } from "./LaunchReviewScreen";
+import { Funnel, Gauge, SegmentBar } from "./charts";
+import { VIZ } from "./chart-utils";
+import { isExpired } from "@/lib/credentials/model";
 
 type Days = Analytics["current"];
 
@@ -88,6 +93,18 @@ export function DashboardScreen() {
   );
   const seoProblems = sitePages.filter((page) => seoIssues(page).length).length;
   const credentialAlert = credentialAlerts(credentialsQuery.data?.items ?? []);
+  // Health dials: page sign-off, verified credentials, healthy search snippets.
+  const reviewPages = launch.data?.inventory?.pages ?? [];
+  const signedOff = reviewPages.filter(
+    (page) => launch.data?.decisions.pages[page.path]?.status === "approved",
+  ).length;
+  const today = new Date().toLocaleDateString("en-CA");
+  const published = (credentialsQuery.data?.items ?? []).filter(
+    (item) => !item.deletedAt && item.isPublished,
+  );
+  const verified = published.filter(
+    (item) => item.private.verificationStatus === "verified" && !isExpired(item, today),
+  ).length;
   const lapsing = [...credentialAlert.expired, ...credentialAlert.expiring];
   const jobs = careers.data?.jobs ?? [];
   const applicants = (careers.data?.applications ?? []).filter((a) => !a.spam);
@@ -191,7 +208,38 @@ export function DashboardScreen() {
           )}
         </Panel>
 
-        <Panel fill flush className="lg:col-span-4" title="Needs attention">
+        <Panel
+          fill
+          flush
+          className="order-first lg:order-none lg:col-span-4"
+          title="Health & attention"
+        >
+          <div
+            aria-label="Platform health"
+            className="grid grid-cols-3 gap-1 border-b border-slate-100 px-2 pb-3 pt-3.5"
+          >
+            <Gauge
+              size={80}
+              value={reviewPages.length ? signedOff / reviewPages.length : 0}
+              label="Pages signed off"
+              detail={`${signedOff} of ${reviewPages.length || "—"}`}
+              color={VIZ.good}
+            />
+            <Gauge
+              size={80}
+              value={published.length ? verified / published.length : 0}
+              label="Credentials verified"
+              detail={`${verified} of ${published.length || "—"}`}
+              color={VIZ.brand}
+            />
+            <Gauge
+              size={80}
+              value={sitePages.length ? (sitePages.length - seoProblems) / sitePages.length : 0}
+              label="Search snippets"
+              detail={`${sitePages.length - seoProblems} of ${sitePages.length} healthy`}
+              color={VIZ.teal}
+            />
+          </div>
           <ul className="divide-y divide-slate-100">
             <Task
               done={!unread.length}
@@ -289,7 +337,7 @@ export function DashboardScreen() {
           liveJobs={liveJobs.length}
         />
 
-        <LeadMix week={week} formsWeek={formsWeek} className="lg:col-span-4" />
+        <LeadMix week={week} formsWeek={formsWeek} visitors={visitors} className="lg:col-span-4" />
       </Fill>
     </Screen>
   );
@@ -317,25 +365,42 @@ function RecentPanel({
   const [tab, setTab] = useState<"forms" | "applicants" | "activity">("forms");
   return (
     <Panel fill flush className={className} bodyClassName="flex flex-col lg:overflow-hidden">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 pl-2 pr-4">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[rgb(13_24_48/0.06)] bg-gradient-to-b from-[#fbfcfd] to-white pl-2 pr-3 sm:pl-3">
         <div className="min-w-0 flex-1">
           <Tabs
-            className="border-b-0"
+            variant="underline"
             label="Recent"
             value={tab}
             onChange={setTab}
             tabs={[
               {
                 value: "forms",
-                label: "Form submissions",
+                label: (
+                  <>
+                    <span className="sm:hidden">Forms</span>
+                    <span className="hidden sm:inline">Form submissions</span>
+                  </>
+                ),
+                icon: <Inbox />,
                 count: submissions.filter((s) => !s.read).length,
+                alert: submissions.some((s) => !s.read && s.tags?.includes("emergency")),
               },
               {
                 value: "applicants",
                 label: "Applicants",
+                icon: <Users />,
                 count: applicants.filter((a) => !a.read).length,
               },
-              { value: "activity", label: "Live activity" },
+              {
+                value: "activity",
+                label: (
+                  <>
+                    <span className="sm:hidden">Live</span>
+                    <span className="hidden sm:inline">Live activity</span>
+                  </>
+                ),
+                icon: <Activity />,
+              },
             ]}
           />
         </div>
@@ -350,6 +415,7 @@ function RecentPanel({
         >
           View all
         </MoreLink>
+        <PanelExpandButton />
       </div>
       <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
         {tab === "forms" ? (
@@ -553,81 +619,53 @@ function Task({
   );
 }
 
-/** How leads arrive: calls, Request Service (Jobber), forms, email, directions. */
+/**
+ * How leads arrive (calls, Request Service, forms, email, directions) as one
+ * whole, and the path from a visit to a sent request.
+ */
 function LeadMix({
   week,
   formsWeek,
+  visitors,
   className,
 }: {
   week: Days;
   formsWeek: number;
+  visitors: number;
   className?: string;
 }) {
-  const rows = [
-    { label: "Request Service opened", value: ev(week, "request_service"), color: "#334a76" },
-    { label: "Office calls", value: ev(week, "call_office"), color: "#5a74a8" },
-    { label: "24/7 emergency calls", value: ev(week, "call_emergency"), color: "#c8102e" },
-    { label: "Form submissions", value: formsWeek, color: "#8ea0c8" },
-    { label: "Email clicks", value: ev(week, "email"), color: "#b9c0d8" },
-    { label: "Directions", value: ev(week, "directions"), color: "#d7dcea" },
+  const calls = ev(week, "call_office") + ev(week, "call_emergency");
+  const parts = [
+    { label: "Request Service", value: ev(week, "request_service"), color: VIZ.brand },
+    { label: "Calls", value: calls, color: VIZ.teal },
+    { label: "Forms", value: formsWeek, color: VIZ.brass },
+    { label: "Email", value: ev(week, "email"), color: VIZ.violet },
+    { label: "Directions", value: ev(week, "directions"), color: VIZ.slate },
   ];
-  const total = Math.max(
-    1,
-    sumBy(rows, (row) => row.value),
-  );
-  const sent = ev(week, "request_sent");
+  const total = sumBy(parts, (part) => part.value);
   const opens = ev(week, "request_service");
   return (
     <Panel
       title="How leads come in"
-      subtitle="Last 7 full days"
+      subtitle={`Last 7 full days · ${total} lead action${total === 1 ? "" : "s"}`}
       fill
       className={className}
       action={<MoreLink to="/admin/service-requests">Requests</MoreLink>}
     >
-      <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-        {rows.map((row) =>
-          row.value ? (
-            <span
-              key={row.label}
-              style={{ width: `${(row.value / total) * 100}%`, background: row.color }}
-            />
-          ) : null,
-        )}
+      <SegmentBar label="Lead actions by channel" parts={parts} />
+      <div className="mt-4 border-t border-slate-100 pt-3.5">
+        <p className="mb-2 text-[0.72rem] font-semibold text-slate-500">From visit to request</p>
+        <Funnel
+          stages={[
+            { label: "Visitors", value: visitors },
+            { label: "Opened Request Service", value: opens },
+            { label: "Sent a request", value: ev(week, "request_sent") },
+          ]}
+        />
       </div>
-      <ul className="mt-3 space-y-1.5">
-        {rows.map((row) => (
-          <li key={row.label} className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex items-center gap-2.5 text-slate-700">
-              <span className="size-2.5 rounded-full" style={{ background: row.color }} />
-              {row.label}
-            </span>
-            <span className="tabular-nums">
-              <span className="font-semibold text-brand-ink">{row.value}</span>
-              <span className="ml-2 inline-block w-9 text-right text-xs text-slate-400">
-                {Math.round((row.value / total) * 100)}%
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2.5">
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-slate-600">Jobber requests completed</span>
-          <span className="font-semibold text-brand-ink">
-            {sent} of {opens}
-            <span className="ml-1.5 text-xs font-medium text-slate-400">
-              {opens ? Math.round((sent / opens) * 100) : 0}%
-            </span>
-          </span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
-          <div
-            className="h-full rounded-full bg-emerald-600"
-            style={{ width: `${opens ? Math.min(100, (sent / opens) * 100) : 0}%` }}
-          />
-        </div>
-      </div>
+      <p className="mt-3 text-[0.72rem] text-slate-500">
+        {ev(week, "call_emergency")} of {calls} call{calls === 1 ? "" : "s"} went to the 24/7 line.
+      </p>
     </Panel>
   );
 }

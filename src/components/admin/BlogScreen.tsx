@@ -42,6 +42,7 @@ import {
 } from "@/data/blog";
 import { analyzePost } from "@/lib/blog-format";
 import { cn } from "@/lib/utils";
+import { BlogInsights } from "./BlogInsights";
 import { useBlog, useDeletePost, useDuplicatePost, useSetPostStatus } from "./blog-data";
 import { BlogEditor } from "./BlogEditor";
 import { BLOG_TEMPLATES, type BlogTemplate } from "./blog-templates";
@@ -66,7 +67,7 @@ import {
   useAnalytics,
 } from "./kit";
 
-type Filter = "all" | "live" | "scheduled" | "draft";
+type Filter = "all" | "live" | "scheduled" | "draft" | "insights";
 
 /** Articles prospects search for, mapped to the service each one sells. */
 const IDEAS: { title: string; keyword: string; category: BlogCategory; related: string[] }[] = [
@@ -386,9 +387,10 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
                 { value: "live", label: "Live", count: live.length },
                 { value: "scheduled", label: "Scheduled", count: scheduled.length },
                 { value: "draft", label: "Drafts", count: drafts.length },
+                { value: "insights", label: "Insights" },
               ]}
             />
-            <label className="relative mb-2 sm:w-64">
+            <label className={cn("relative mb-2 sm:w-64", filter === "insights" && "invisible")}>
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
               <input
                 value={query}
@@ -400,7 +402,15 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
             </label>
           </div>
 
-          {shown.length ? (
+          {filter === "insights" ? (
+            <BlogInsights
+              posts={posts}
+              days={analytics.data?.current ?? []}
+              stats={stats}
+              scores={scores}
+              onOpen={(post) => open(post)}
+            />
+          ) : shown.length ? (
             <ul className="divide-y divide-slate-100 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
               {shown.map((post) => {
                 const score = scores.get(post.id) ?? 0;

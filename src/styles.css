@@ -1901,18 +1901,19 @@ body {
 /* -------------------------------------------------------------------------
    Command Center materials (/admin)
 
-   A precision instrument rather than a web page: an anodized navy rail, a
-   cool porcelain canvas with a fine grain, cards lit from above with layered
-   shadows, controls that sit in sunken tracks and keys that press down. One
-   brushed-brass detail marks where you are; everything else stays quiet.
+   A light, precise instrument: a white rail, a cool porcelain canvas with a
+   fine grain, cards lit from above with layered shadows, controls that sit in
+   sunken tracks and keys that press down. The accents are the logo's own:
+   RAS navy (#334A76) and its mist shadow (#B9C0D8). No dark surfaces.
    ------------------------------------------------------------------------- */
 :root {
-  --lux-canvas: #eceff4;
+  --lux-canvas: #f1f3f7;
   --lux-ink: #0d1830;
-  --lux-rail: #0b1529;
-  --lux-rail-2: #12203d;
-  --lux-brass: #b8955a;
-  --lux-brass-light: #e2c992;
+  /* Logo accents. */
+  --lux-accent: #334a76;
+  --lux-accent-bright: #3f5c9e;
+  --lux-accent-mist: #b9c0d8;
+  --lux-accent-wash: #eef1f8;
   --lux-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --lux-shadow-card:
     0 0 0 1px rgb(13 24 48 / 0.06), 0 1px 1px rgb(13 24 48 / 0.04),
@@ -1930,28 +1931,22 @@ body {
 @utility lux-canvas {
   background-color: var(--lux-canvas);
   background-image:
-    radial-gradient(120% 60% at 50% -10%, rgb(255 255 255 / 0.85), transparent 60%),
-    var(--lux-grain);
+    radial-gradient(120% 60% at 50% -10%, rgb(255 255 255 / 0.9), transparent 60%), var(--lux-grain);
   background-size:
     100% 100%,
     160px 160px;
   background-blend-mode: normal, soft-light;
 }
 
-/* The rail: anodized navy with a sheen and grain. */
+/* The rail: white enamel with a mist sheen and a hairline edge. */
 @utility lux-rail {
-  background-color: var(--lux-rail);
+  background-color: #ffffff;
   background-image:
-    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 30%),
-    linear-gradient(90deg, transparent 70%, rgb(255 255 255 / 0.03)), var(--lux-grain);
-  background-size:
-    100% 100%,
-    100% 100%,
-    160px 160px;
-  background-blend-mode: normal, normal, overlay;
+    radial-gradient(140% 40% at 0% 0%, rgb(185 192 216 / 0.22), transparent 60%),
+    linear-gradient(180deg, #ffffff, #fafbfd);
   box-shadow:
-    inset -1px 0 0 rgb(255 255 255 / 0.06),
-    1px 0 0 rgb(13 24 48 / 0.35);
+    inset -1px 0 0 rgb(13 24 48 / 0.07),
+    12px 0 32px -28px rgb(13 24 48 / 0.35);
 }
 
 /* A card lit from above: hairline edge, layered depth, a bright top lip. */
@@ -1973,27 +1968,27 @@ body {
   box-shadow: var(--lux-shadow-raised);
 }
 
-/* Primary button: lacquered navy that presses in. */
+/* Primary button: logo-navy lacquer that presses in. */
 @utility lux-press {
-  background: linear-gradient(180deg, #2b3f68 0%, #1a2a4c 55%, #15233f 100%);
+  background: linear-gradient(180deg, #4560a0 0%, #3a5590 45%, #334a76 100%);
   color: #fff;
   box-shadow:
-    0 0 0 1px rgb(10 18 38 / 0.9),
-    0 1px 2px rgb(10 18 38 / 0.35),
-    0 6px 14px -6px rgb(10 18 38 / 0.55),
-    inset 0 1px 0 rgb(255 255 255 / 0.18);
+    0 0 0 1px rgb(38 56 92 / 0.85),
+    0 1px 2px rgb(38 56 92 / 0.25),
+    0 8px 18px -8px rgb(51 74 118 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
   transition:
     transform 120ms ease,
     box-shadow 120ms ease,
     filter 120ms ease;
   &:hover:not(:disabled) {
-    filter: brightness(1.12);
+    filter: brightness(1.08) saturate(1.05);
   }
   &:active:not(:disabled) {
     transform: translateY(1px);
     box-shadow:
-      0 0 0 1px rgb(10 18 38 / 0.9),
-      inset 0 2px 4px rgb(0 0 0 / 0.35);
+      0 0 0 1px rgb(38 56 92 / 0.85),
+      inset 0 2px 4px rgb(13 24 48 / 0.3);
   }
 }
 
@@ -2014,13 +2009,13 @@ body {
   }
 }
 
-/* Brushed brass: the one accent. */
-@utility lux-brass {
+/* The logo accent: navy fading into the logo's mist. */
+@utility lux-accent {
   background: linear-gradient(
     180deg,
-    var(--lux-brass-light) 0%,
-    var(--lux-brass) 55%,
-    #8f6f3c 100%
+    var(--lux-accent-mist) 0%,
+    var(--lux-accent-bright) 45%,
+    var(--lux-accent) 100%
   );
 }
 
@@ -2039,52 +2034,85 @@ body {
   }
 }
 
-/* The instrument panel: the one dark, headline surface on a screen. Navy
-   lacquer with grain, a soft inner glow and a brass hairline along the top. */
+/* The instrument panel: the headline surface on a screen. White porcelain
+   with a mist wash from the corner and a logo-navy hairline along the top. */
 @utility lux-instrument {
   position: relative;
   isolation: isolate;
   border-radius: 1.125rem;
-  color: #fff;
-  background-color: #0f1c38;
+  color: var(--lux-ink);
+  background-color: #ffffff;
   background-image:
-    radial-gradient(90% 120% at 0% 0%, rgb(84 118 186 / 0.28), transparent 55%),
-    radial-gradient(70% 90% at 100% 100%, rgb(184 149 90 / 0.1), transparent 60%),
-    linear-gradient(180deg, #14244a, #0c1730), var(--lux-grain);
-  background-size:
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    160px 160px;
-  background-blend-mode: normal, normal, normal, overlay;
-  box-shadow:
-    0 0 0 1px rgb(8 15 32 / 0.9),
-    0 2px 4px rgb(8 15 32 / 0.2),
-    0 24px 48px -24px rgb(8 15 32 / 0.6),
-    inset 0 1px 0 rgb(255 255 255 / 0.1);
+    radial-gradient(90% 120% at 0% 0%, rgb(185 192 216 / 0.32), transparent 55%),
+    radial-gradient(70% 90% at 100% 100%, rgb(63 92 158 / 0.06), transparent 60%),
+    linear-gradient(180deg, #ffffff, #f8f9fc);
+  box-shadow: var(--lux-shadow-card);
   &::before {
     content: "";
     position: absolute;
     inset: 0 1.5rem auto;
-    height: 1px;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
     background: linear-gradient(
       90deg,
       transparent,
-      var(--lux-brass-light) 30%,
-      var(--lux-brass) 70%,
+      var(--lux-accent-mist) 20%,
+      var(--lux-accent-bright) 50%,
+      var(--lux-accent-mist) 80%,
       transparent
     );
-    opacity: 0.7;
     z-index: -1;
   }
 }
 
-/* A glass tile inside the instrument panel. */
+/* A raised porcelain tile inside the instrument panel. */
 @utility lux-glass {
   border-radius: 0.875rem;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.03));
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(248 249 252 / 0.9));
+  box-shadow: var(--lux-shadow-raised);
+}
+
+/* Light Mapbox maps in /admin: porcelain controls, ink labels on a white
+   halo, white area chips. The public site keeps its navy map. */
+[data-admin] .map-canvas .mapboxgl-ctrl-group {
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: var(--lux-shadow-raised);
+}
+[data-admin] .map-canvas .mapboxgl-ctrl-group button + button {
+  border-top-color: rgb(13 24 48 / 0.08);
+}
+[data-admin] .map-canvas .mapboxgl-ctrl-group .mapboxgl-ctrl-icon {
+  filter: none;
+}
+[data-admin] .map-canvas .mapboxgl-ctrl-group button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--lux-accent);
+}
+[data-admin] .map-pin:focus-visible {
+  outline-color: var(--lux-accent);
+}
+[data-admin] .map-pin__dot {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 10px 24px -16px rgb(0 0 0 / 0.6);
+    0 0 0 2px #fff,
+    0 2px 6px rgb(13 24 48 / 0.3);
+}
+[data-admin] .map-pin__label {
+  color: var(--lux-ink);
+  text-shadow:
+    0 0 2px #fff,
+    0 0 6px #fff,
+    0 0 10px #fff;
+}
+[data-admin] .map-pin__label b {
+  color: #fff;
+}
+[data-admin] .map-chip {
+  background: rgb(255 255 255 / 0.94);
+  color: var(--lux-ink);
+  box-shadow: var(--lux-shadow-raised);
+}
+[data-admin] .map-chip:hover {
+  background: var(--lux-accent-wash);
+}
+[data-admin] .map-chip:focus-visible {
+  outline-color: var(--lux-accent);
 }

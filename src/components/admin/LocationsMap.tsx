@@ -34,8 +34,8 @@ import {
   areaLngLat,
 } from "@/components/site/mapbox/engine";
 import { US_MAP_VIEWBOX, usStates } from "@/data/us-map";
+import { LIGHT_MAP } from "@/lib/mapbox";
 import {
-  DEPLOY_FILL,
   areaLabelAt,
   clampPoint,
   joinAnd,
@@ -360,13 +360,13 @@ export function LocationsMapEditor({
       </div>
 
       {/* Map */}
-      <div className="relative min-h-[18rem] flex-1 bg-navy-deep sm:min-h-[28rem] lg:min-h-[16rem]">
+      <div className="relative min-h-[18rem] flex-1 bg-[#f4f6fa] sm:min-h-[28rem] lg:min-h-[16rem]">
         {wantMapbox ? <MapboxEngine {...engine} /> : <SvgEngine {...engine} />}
 
         {/* What the current tool does, over the map so it never pushes it down. */}
         <p
           key={tool}
-          className="pointer-events-none absolute left-3 top-3 z-[2] max-w-[min(30rem,calc(100%-4.5rem))] rounded-lg bg-navy-deep/85 px-3 py-1.5 text-[0.74rem] leading-snug text-white/90 shadow-lg ring-1 ring-white/10 backdrop-blur"
+          className="pointer-events-none absolute left-3 top-3 z-[2] max-w-[min(30rem,calc(100%-4.5rem))] rounded-lg bg-white/95 px-3 py-1.5 text-[0.74rem] leading-snug text-slate-700 shadow-[var(--lux-shadow-raised)] backdrop-blur"
         >
           {hints[tool]}
         </p>
@@ -426,7 +426,7 @@ export function LocationsMapEditor({
             </button>
           ))}
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full" style={{ background: DEPLOY_FILL }} />
+            <span className="size-2.5 rounded-full" style={{ background: LIGHT_MAP.base }} />
             Nationwide deployment
           </span>
           {!wantMapbox ? (
@@ -470,7 +470,7 @@ function SvgEngine({
       .map((element) => element.getAttribute("data-state"))
       .find(Boolean) ?? null;
   const fill = (code: string) =>
-    areas.find((area) => area.states.includes(code))?.color ?? DEPLOY_FILL;
+    areas.find((area) => area.states.includes(code))?.color ?? LIGHT_MAP.base;
 
   const pinDown = (event: PointerEvent<SVGGElement>, item: EngineOffice) => {
     if (tool !== "select") return;
@@ -531,8 +531,8 @@ function SvgEngine({
             }}
             style={{ fill: fill(state.code) }}
             className={cn(
-              "cursor-pointer stroke-navy-deep transition-[filter] duration-150 [stroke-width:1.2] hover:brightness-125",
-              marked.includes(state.code) && "stroke-white [stroke-width:2.5]",
+              "cursor-pointer stroke-white transition-[filter] duration-150 [stroke-width:1.2] hover:brightness-95",
+              marked.includes(state.code) && "stroke-[var(--lux-accent)] [stroke-width:2.5]",
             )}
           />
         ))}
@@ -555,14 +555,14 @@ function SvgEngine({
                 width={width}
                 height={24}
                 rx={12}
-                className="fill-navy-deep/85 stroke-white/25"
+                className="fill-white/95 stroke-[rgb(13_24_48/0.12)]"
               />
               <circle cx={-width / 2 + 12} cy={0} r={4.5} fill={area.color} />
               <text
                 x={6}
                 y={4.5}
                 textAnchor="middle"
-                className="pointer-events-none fill-white font-display text-[12px] font-semibold uppercase tracking-[0.1em]"
+                className="pointer-events-none fill-[var(--lux-ink)] font-display text-[12px] font-semibold uppercase tracking-[0.1em]"
               >
                 {area.short}
               </text>
@@ -613,7 +613,7 @@ function SvgEngine({
               <text
                 x={at[0] + 13}
                 y={at[1] + 5}
-                className="pointer-events-none fill-white font-display text-[14px] font-semibold uppercase tracking-[0.06em] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] [stroke:#0f1830]"
+                className="pointer-events-none fill-[var(--lux-ink)] font-display text-[14px] font-semibold uppercase tracking-[0.06em] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] [stroke:#ffffff]"
               >
                 {item.office.city}
               </text>
@@ -632,7 +632,7 @@ const HINT_ROOM = { narrow: 76, wide: 52 };
 
 function MapboxEngine(props: EngineProps) {
   const container = useRef<HTMLDivElement>(null);
-  const mapbox = useMapbox(container, { cooperative: false });
+  const mapbox = useMapbox(container, { cooperative: false, tone: "light" });
   const latest = useLatest(props);
   const ready = mapbox.status === "ready";
 
@@ -661,7 +661,7 @@ function MapboxEngine(props: EngineProps) {
 
   useEffect(() => {
     if (mapbox.status !== "ready") return;
-    paintAreas(mapbox.map, props.areas, null, props.marked);
+    paintAreas(mapbox.map, props.areas, null, props.marked, LIGHT_MAP.base);
   }, [mapbox, props.areas, props.marked]);
 
   useEffect(() => {
@@ -734,7 +734,7 @@ function MapboxEngine(props: EngineProps) {
   return (
     <>
       {!ready ? (
-        <div className="absolute inset-0 grid place-items-center text-[0.8rem] text-white/70">
+        <div className="absolute inset-0 grid place-items-center text-[0.8rem] text-slate-500">
           <span className="inline-flex items-center gap-2">
             <Loader2 className="size-4 animate-spin" /> Loading map…
           </span>
@@ -767,7 +767,7 @@ export function OfficePinPicker({
 }) {
   const wanted = useMapboxWanted();
   const container = useRef<HTMLDivElement>(null);
-  const mapbox = useMapbox(container, { enabled: wanted });
+  const mapbox = useMapbox(container, { enabled: wanted, tone: "light" });
   const latest = useLatest({ onPlace, office });
   const markerRef = useRef<{ setLngLat: (at: LngLat) => unknown } | null>(null);
   const labelRef = useRef<Element | null>(null);
@@ -843,14 +843,14 @@ export function OfficePinPicker({
 
   useEffect(() => {
     if (mapbox.status !== "ready") return;
-    paintAreas(mapbox.map, areas, null, office.state ? [office.state] : []);
+    paintAreas(mapbox.map, areas, null, office.state ? [office.state] : [], LIGHT_MAP.base);
   }, [mapbox, areas, office.state]);
 
   if (!wanted || mapbox.status === "failed") return <>{fallback}</>;
   return (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-navy-deep ring-1 ring-slate-900/10">
+    <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#f4f6fa] ring-1 ring-slate-900/10">
       {mapbox.status !== "ready" ? (
-        <div className="absolute inset-0 grid place-items-center text-[0.8rem] text-white/70">
+        <div className="absolute inset-0 grid place-items-center text-[0.8rem] text-slate-500">
           <span className="inline-flex items-center gap-2">
             <Loader2 className="size-4 animate-spin" /> Loading map…
           </span>

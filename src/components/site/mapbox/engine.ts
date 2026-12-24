@@ -17,13 +17,16 @@ import {
 } from "@/lib/locations/model";
 import {
   FILL_OPACITY_BY_ZOOM,
+  LIGHT_MAP,
   MAP_STYLE,
+  MAP_STYLE_LIGHT,
   STATE_BORDER,
   boundsOf,
   brandStyle,
   loadMapbox,
   loadStates,
   mapboxAvailable,
+  type MapTone,
   type StateCollection,
 } from "@/lib/mapbox";
 
@@ -55,7 +58,11 @@ export function useMapboxWanted(): boolean {
  */
 export function useMapbox(
   container: RefObject<HTMLDivElement | null>,
-  { cooperative = true, enabled = true }: { cooperative?: boolean; enabled?: boolean } = {},
+  {
+    cooperative = true,
+    enabled = true,
+    tone = "dark",
+  }: { cooperative?: boolean; enabled?: boolean; tone?: MapTone } = {},
 ): MapboxState {
   const [state, setState] = useState<MapboxState>(() => ({ status: "off" }));
 
@@ -73,7 +80,7 @@ export function useMapbox(
           let loaded = false;
           map = new gl.Map({
             container: node,
-            style: MAP_STYLE,
+            style: tone === "light" ? MAP_STYLE_LIGHT : MAP_STYLE,
             projection: { name: "albers", center: [-96, 37.5], parallels: [29.5, 45.5] },
             bounds: LOWER48_BOUNDS,
             fitBoundsOptions: { padding: PADDING },
@@ -109,7 +116,7 @@ export function useMapbox(
           });
           map.on("style.load", () => {
             if (!map) return;
-            addStateLayers(map, states);
+            addStateLayers(map, states, tone);
           });
           map.once("load", () => {
             loaded = true;
@@ -139,22 +146,26 @@ export function useMapbox(
       observer.disconnect();
       map?.remove();
     };
-  }, [container, cooperative, enabled]);
+  }, [container, cooperative, enabled, tone]);
 
   return state;
 }
 
 /* ------------------------------------------------------------- Layers -- */
 
-function addStateLayers(map: MapboxMap, states: StateCollection) {
-  const labels = brandStyle(map);
+function addStateLayers(map: MapboxMap, states: StateCollection, tone: MapTone) {
+  const light = tone === "light";
+  const labels = brandStyle(map, tone);
   if (!map.getSource("ras-states")) map.addSource("ras-states", { type: "geojson", data: states });
   map.addLayer(
     {
       id: "ras-state-fill",
       type: "fill",
       source: "ras-states",
-      paint: { "fill-color": DEPLOY_FILL, "fill-opacity": [...FILL_OPACITY_BY_ZOOM] },
+      paint: {
+        "fill-color": light ? LIGHT_MAP.base : DEPLOY_FILL,
+        "fill-opacity": [...FILL_OPACITY_BY_ZOOM],
+      },
     },
     labels,
   );
@@ -164,8 +175,13 @@ function addStateLayers(map: MapboxMap, states: StateCollection) {
       type: "fill",
       source: "ras-states",
       paint: {
-        "fill-color": "#ffffff",
-        "fill-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 0.16, 0],
+        "fill-color": light ? LIGHT_MAP.accent : "#ffffff",
+        "fill-opacity": [
+          "case",
+          ["boolean", ["feature-state", "hover"], false],
+          light ? 0.14 : 0.16,
+          0,
+        ],
       },
     },
     labels,
@@ -176,7 +192,7 @@ function addStateLayers(map: MapboxMap, states: StateCollection) {
       type: "line",
       source: "ras-states",
       paint: {
-        "line-color": STATE_BORDER,
+        "line-color": light ? LIGHT_MAP.boundary : STATE_BORDER,
         "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.8, 8, 1.6],
       },
     },
@@ -188,7 +204,11 @@ function addStateLayers(map: MapboxMap, states: StateCollection) {
       type: "line",
       source: "ras-states",
       filter: ["in", ["get", "code"], ["literal", []]],
-      paint: { "line-color": "#ffffff", "line-width": 2, "line-opacity": 0.9 },
+      paint: {
+        "line-color": light ? LIGHT_MAP.accent : "#ffffff",
+        "line-width": light ? 2.5 : 2,
+        "line-opacity": 0.9,
+      },
     },
     labels,
   );
@@ -200,6 +220,8 @@ export function paintAreas(
   areas: ServiceArea[],
   focus: string | null,
   selectedStates: string[] = [],
+  /** Colour of states outside every area (the light admin map passes its own). */
+  base: string = DEPLOY_FILL,
 ) {
   if (!map.getLayer("ras-state-fill")) return;
   const pairs: string[] = [];
@@ -213,7 +235,7 @@ export function paintAreas(
   map.setPaintProperty(
     "ras-state-fill",
     "fill-color",
-    pairs.length ? ["match", ["get", "code"], ...pairs, DEPLOY_FILL] : DEPLOY_FILL,
+    pairs.length ? ["match", ["get", "code"], ...pairs, base] : base,
   );
   const focused = focus ? (areas.find((area) => area.id === focus)?.states ?? []) : null;
   const stops = FILL_OPACITY_BY_ZOOM.slice(3) as unknown as number[];

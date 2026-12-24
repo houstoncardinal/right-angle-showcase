@@ -108,8 +108,13 @@ export function boundsOf(data: StateCollection, codes: string[]): Bounds | null 
 
 /* -------------------------------------------------------------- Style -- */
 
-/** Mapbox's dark style, recoloured to the site's navy. */
+/** Mapbox's dark style, recoloured to the site's navy (the public site). */
 export const MAP_STYLE = "mapbox://styles/mapbox/dark-v11";
+/** Mapbox's light style, recoloured to porcelain (the /admin editor). */
+export const MAP_STYLE_LIGHT = "mapbox://styles/mapbox/light-v11";
+
+/** "dark" is the public site's navy map; "light" is the admin's porcelain map. */
+export type MapTone = "dark" | "light";
 
 const NAVY = {
   land: "#13203f",
@@ -117,17 +122,29 @@ const NAVY = {
   boundary: "#0f1830",
 };
 
+/** The admin's light map: porcelain land, mist water, white borders, logo navy. */
+export const LIGHT_MAP = {
+  land: "#f4f6fa",
+  water: "#dfe5f0",
+  boundary: "#ffffff",
+  /** States outside every service area. */
+  base: "#d3d9e6",
+  /** Hover tint and selected outline: the logo navy. */
+  accent: "#334a76",
+} as const;
+
 type StyledMap = InstanceType<MapboxModule["Map"]>;
 
 /** Recolours the base style and returns the first label layer (fills go under it). */
-export function brandStyle(map: StyledMap): string | undefined {
+export function brandStyle(map: StyledMap, tone: MapTone = "dark"): string | undefined {
+  const colors = tone === "light" ? LIGHT_MAP : NAVY;
   const layers = map.getStyle()?.layers ?? [];
   for (const layer of layers) {
     try {
       if (layer.type === "background")
-        map.setPaintProperty(layer.id, "background-color", NAVY.land);
+        map.setPaintProperty(layer.id, "background-color", colors.land);
       else if (layer.id === "water" && layer.type === "fill")
-        map.setPaintProperty(layer.id, "fill-color", NAVY.water);
+        map.setPaintProperty(layer.id, "fill-color", colors.water);
       else if (layer.id.startsWith("land") && layer.type === "fill")
         map.setPaintProperty(layer.id, "fill-opacity", 0.25);
     } catch {

@@ -24,6 +24,7 @@ import {
   type SubmissionTag,
 } from "@/data/admin";
 import { cn } from "@/lib/utils";
+import { InboxInsights } from "./InboxInsights";
 import {
   Button,
   Empty,
@@ -367,14 +368,17 @@ export function RequestsScreen() {
             }}
           />
         ) : (
-          <Panel fill className="hidden lg:flex">
-            <div className="grid h-full place-items-center py-16 text-center text-sm text-slate-500">
-              <div>
-                <Inbox className="mx-auto mb-2 size-6 text-slate-300" />
-                {rows.length ? "Select a submission to read it." : "Nothing to show yet."}
-              </div>
-            </div>
-          </Panel>
+          <InboxInsights
+            submissions={data.submissions}
+            onView={(next) => {
+              setView(next);
+              setQuery("");
+            }}
+            onSearch={(text) => {
+              setView("all");
+              setQuery(text);
+            }}
+          />
         )}
       </Fill>
     </Screen>

@@ -16,6 +16,7 @@ import {
   FileText,
   Globe2,
   Inbox,
+  Landmark,
   LayoutDashboard,
   MapPin,
   Menu,
@@ -47,7 +48,8 @@ export type AdminPath =
   | "/admin/website"
   | "/admin/credentials"
   | "/admin/locations"
-  | "/admin/launch-review";
+  | "/admin/launch-review"
+  | "/admin/contracts";
 
 type NavItem = {
   to: AdminPath;
@@ -88,6 +90,12 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
         label: "Service requests",
         icon: ClipboardCheck,
         hint: "Request Service (Jobber) activity",
+      },
+      {
+        to: "/admin/contracts",
+        label: "Gov contracts",
+        icon: Landmark,
+        hint: "Open federal bids, recompetes and market intelligence",
       },
       {
         to: "/admin/careers",
@@ -141,7 +149,12 @@ const TITLES = Object.fromEntries(ALL_ITEMS.map((item) => [item.to, item.label])
 >;
 
 /** Phones: the four places people go most, plus the full menu. */
-const TAB_BAR: AdminPath[] = ["/admin", "/admin/requests", "/admin/careers", "/admin/blog"];
+const TAB_BAR: AdminPath[] = [
+  "/admin",
+  "/admin/requests",
+  "/admin/contracts",
+  "/admin/credentials",
+];
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname =
@@ -193,9 +206,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <nav aria-label="Command center" className="space-y-3">
       {SECTIONS.map((section) => (
         <div key={section.heading}>
-          <p className="flex items-center gap-2 px-2.5 pb-1.5 text-[0.66rem] font-medium tracking-[0.08em] text-[#7f8bab]">
+          <p className="flex items-center gap-2 px-2.5 pb-1.5 text-[0.66rem] font-semibold tracking-[0.08em] text-slate-400">
             {section.heading.charAt(0) + section.heading.slice(1).toLowerCase()}
-            <span className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
+            <span className="h-px flex-1 bg-gradient-to-r from-[var(--lux-accent-mist)]/60 to-transparent" />
           </p>
           <ul className="space-y-px">
             {section.items.map((item) => {
@@ -210,13 +223,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     className={cn(
                       "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[0.85rem] font-medium transition-[background-color,color,box-shadow] duration-200",
                       active
-                        ? "bg-gradient-to-b from-white/[0.11] to-white/[0.05] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_0_0_1px_rgb(255_255_255/0.06),0_6px_14px_-8px_rgb(0_0_0/0.6)]"
-                        : "text-[#aeb8cf] hover:bg-white/[0.05] hover:text-white",
+                        ? "bg-gradient-to-b from-[#f3f5fa] to-[#e9edf6] text-[var(--lux-accent)] shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgb(51_74_118/0.12),0_4px_10px_-6px_rgb(51_74_118/0.35)]"
+                        : "text-slate-600 hover:bg-[var(--lux-accent-wash)] hover:text-[var(--lux-ink)]",
                     )}
                   >
                     {active ? (
                       <span
-                        className="lux-brass absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full shadow-[0_0_10px_rgb(226_201_146/0.45)]"
+                        className="lux-accent absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full shadow-[0_0_8px_rgb(63_92_158/0.35)]"
                         aria-hidden="true"
                       />
                     ) : null}
@@ -224,8 +237,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                       className={cn(
                         "size-4 shrink-0 transition-colors",
                         active
-                          ? "text-[var(--lux-brass-light)]"
-                          : "text-[#6f7b9c] group-hover:text-[#c9d1e4]",
+                          ? "text-[var(--lux-accent-bright)]"
+                          : "text-slate-400 group-hover:text-[var(--lux-accent)]",
                       )}
                       aria-hidden="true"
                     />
@@ -235,8 +248,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         className={cn(
                           "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.66rem] font-semibold tabular-nums",
                           item.to === "/admin/service-requests"
-                            ? "bg-white/10 text-[#c9d1e4]"
-                            : "bg-gradient-to-b from-[#e04a3f] to-[#b8281f] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(0_0_0/0.4)]",
+                            ? "bg-[var(--lux-accent-wash)] text-[var(--lux-accent)] ring-1 ring-[var(--lux-accent)]/10"
+                            : "bg-gradient-to-b from-[#e04a3f] to-[#b8281f] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(184_40_31/0.35)]",
                         )}
                         title={
                           item.to === "/admin/service-requests" ? "Opened today" : "Need attention"
@@ -257,18 +270,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const brand = (
     <Link to="/admin" className="flex items-center gap-3">
-      <img
-        src="/brand/ras-logo-white.svg"
-        alt="RAS"
-        width={176}
-        height={87}
-        className="h-7 w-auto drop-shadow-[0_1px_0_rgb(0_0_0/0.4)]"
-      />
-      <span className="border-l border-white/15 pl-3">
-        <span className="block font-display text-[0.95rem] font-semibold uppercase leading-none tracking-[0.14em] text-white">
+      <img src="/brand/ras-logo.svg" alt="RAS" width={176} height={87} className="h-7 w-auto" />
+      <span className="border-l border-[var(--lux-accent-mist)]/70 pl-3">
+        <span className="block whitespace-nowrap font-display text-[0.95rem] font-semibold uppercase leading-none tracking-[0.14em] text-[var(--lux-accent)]">
           Command Center
         </span>
-        <span className="mt-1 block text-[0.66rem] tracking-wide text-[#8a96b5]">
+        <span className="mt-1 block text-[0.66rem] tracking-wide text-slate-500">
           Right Angle Solutions
         </span>
       </span>
@@ -284,7 +291,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         : "Netlify storage";
 
   const sidebarFooter = (
-    <div className="space-y-1.5 rounded-xl border border-white/[0.07] bg-black/20 p-2 text-[0.75rem] text-[#9aa5c2] shadow-[inset_0_1px_2px_rgb(0_0_0/0.35)]">
+    <div className="space-y-1.5 lux-inset rounded-xl p-2 text-[0.75rem] text-slate-600">
       <p className="flex items-center gap-2 px-2.5">
         <span className="relative flex size-2">
           {liveNow ? (
@@ -293,7 +300,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <span
             className={cn(
               "relative inline-flex size-2 rounded-full",
-              liveNow ? "bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153/0.8)]" : "bg-[#4b5675]",
+              liveNow ? "bg-emerald-500 shadow-[0_0_6px_rgb(16_185_129/0.6)]" : "bg-slate-300",
             )}
           />
         </span>
@@ -304,7 +311,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           className={cn(
             "size-2 rounded-full",
             data?.storage === "supabase"
-              ? "bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153/0.7)]"
+              ? "bg-emerald-500 shadow-[0_0_6px_rgb(16_185_129/0.5)]"
               : data?.storage === "memory"
                 ? "bg-amber-400"
                 : "bg-sky-400",
@@ -316,7 +323,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         href="/"
         target="_blank"
         rel="noreferrer"
-        className="mt-0.5 flex h-8 items-center justify-between rounded-lg px-2.5 font-medium text-[#c9d1e4] transition-colors hover:bg-white/[0.06] hover:text-white"
+        className="lux-key mt-1 flex h-8 items-center justify-between rounded-lg px-2.5 font-medium text-[var(--lux-accent)] transition-colors hover:text-[var(--lux-ink)]"
       >
         View website <ExternalLink className="size-3.5" aria-hidden="true" />
       </a>
@@ -330,7 +337,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     >
       {/* Sidebar: never scrolls, every label in view */}
       <aside className="lux-rail relative hidden h-dvh flex-col overflow-hidden px-3 lg:flex">
-        <div className="flex h-16 shrink-0 items-center border-b border-white/[0.06] px-1.5">
+        <div className="flex h-16 shrink-0 items-center border-b border-[rgb(13_24_48/0.07)] px-1.5">
           {brand}
         </div>
         {/* Scrolls only on very short screens, so nothing ever overlaps. */}
@@ -407,7 +414,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Phone tab bar */}
       <nav
         aria-label="Quick navigation"
-        className="lux-rail fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-white/[0.06] pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[rgb(13_24_48/0.08)] bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-20px_rgb(13_24_48/0.3)] backdrop-blur-xl backdrop-saturate-150 lg:hidden"
       >
         {TAB_BAR.map((path) => {
           const item = ALL_ITEMS.find((entry) => entry.to === path)!;
@@ -419,18 +426,21 @@ export function AdminShell({ children }: { children: ReactNode }) {
               to={path}
               className={cn(
                 "relative flex flex-col items-center gap-0.5 py-2 text-[0.66rem] font-medium",
-                active ? "text-white" : "text-[#8a96b5]",
+                active ? "text-[var(--lux-accent)]" : "text-slate-500",
               )}
             >
               {active ? (
                 <span
-                  className="lux-brass absolute inset-x-[30%] top-0 h-[2px] rounded-b-full"
+                  className="lux-accent absolute inset-x-[30%] top-0 h-[2px] rounded-b-full"
                   aria-hidden="true"
                 />
               ) : null}
               <span className="relative">
                 <item.icon
-                  className={cn("size-5", active && "text-[var(--lux-brass-light)]")}
+                  className={cn(
+                    "size-5",
+                    active ? "text-[var(--lux-accent-bright)]" : "text-slate-400",
+                  )}
                   aria-hidden="true"
                 />
                 {count ? (
@@ -446,7 +456,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
-          className="flex flex-col items-center gap-0.5 py-2 text-[0.66rem] font-medium text-[#8a96b5]"
+          className="flex flex-col items-center gap-0.5 py-2 text-[0.66rem] font-medium text-slate-500 [&_svg]:text-slate-400"
         >
           <Menu className="size-5" aria-hidden="true" />
           More
@@ -463,18 +473,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
         >
           <button
             type="button"
-            className="absolute inset-0 bg-slate-950/30 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[rgb(51_74_118/0.16)] backdrop-blur-[3px]"
             onClick={() => setMenuOpen(false)}
             aria-label="Close menu"
             tabIndex={-1}
           />
-          <div className="lux-rail absolute inset-y-0 left-0 flex w-[min(17rem,84vw)] flex-col px-3 shadow-2xl animate-in slide-in-from-left-8 duration-200">
+          <div className="lux-rail absolute inset-y-0 left-0 flex w-[min(18rem,86vw)] flex-col px-3 shadow-2xl animate-in slide-in-from-left-8 duration-200">
             <div className="flex h-14 shrink-0 items-center justify-between px-1.5">
               {brand}
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="grid size-9 place-items-center rounded-lg text-[#aeb8cf] hover:bg-white/[0.06] hover:text-white"
+                className="grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-[var(--lux-accent-wash)] hover:text-[var(--lux-ink)]"
                 aria-label="Close menu"
               >
                 <X className="size-5" />
@@ -494,8 +504,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
 const TAB_LABELS: Partial<Record<AdminPath, string>> = {
   "/admin": "Home",
   "/admin/requests": "Leads",
-  "/admin/careers": "Careers",
-  "/admin/blog": "Blog",
+  "/admin/contracts": "Contracts",
+  "/admin/credentials": "Licenses",
 };
 
 /** Quick create: the things people add most, from any screen. */
@@ -714,7 +724,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     >
       <button
         type="button"
-        className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm"
+        className="absolute inset-0 bg-[rgb(51_74_118/0.18)] backdrop-blur-sm"
         onClick={onClose}
         aria-label="Close"
         tabIndex={-1}

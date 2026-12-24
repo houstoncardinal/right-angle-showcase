@@ -21,6 +21,7 @@ import {
   LIMITS,
   describeEdit,
   emptyDecisions,
+  isPending,
   type ReviewContext,
   type ReviewDecisions,
   type ReviewFeedback,
@@ -60,6 +61,38 @@ async function guard(limit: number) {
 
 const reviewer = z.string().trim().min(1).max(LIMITS.name);
 const key = z.string().min(1).max(LIMITS.key);
+
+/* ------------------------------------------------------- Page status -- */
+
+/** An edit that asks for a change (questions don't) and isn't finished yet. */
+const asksForChange = (item: ReviewFeedback) => item.kind !== "question" && isPending(item);
+
+/**
+ * Keeps a page's "Needs changes" in step with its edits. Once its last open
+ * change is done, closed, withdrawn or deleted, the page goes back to "To
+ * review" so the reviewer can approve it. Reopening an edit (`reopened`)
+ * flags the page again. An approval is never overridden.
+ */
+async function syncPageStatus(path: string, by: string, reopened = false) {
+  if (!path.startsWith("/")) return;
+  const store = await kv();
+  const [decisions, feedback] = await Promise.all([
+    store.get<ReviewDecisions>(DECISIONS),
+    all<ReviewFeedback>(FEEDBACK),
+  ]);
+  const open = feedback.some((item) => item.path === path && asksForChange(item));
+  const mark = decisions?.pages?.[path];
+  const clear = !open && mark?.status === "changes";
+  const flag = open && reopened && !mark;
+  if (!clear && !flag) return;
+  await store.update<ReviewDecisions>(DECISIONS, (stored) => {
+    const next = { ...emptyDecisions(), ...stored };
+    if (clear && next.pages[path]?.status === "changes") delete next.pages[path];
+    if (flag && !next.pages[path])
+      next.pages[path] = { status: "changes", by, at: new Date().toISOString() };
+    return next;
+  });
+}
 
 /* --------------------------------------------------------------- Read -- */
 
@@ -376,6 +409,7 @@ export const withdrawReviewFeedback = createServerFn({ method: "POST" })
       throw visibleError("Only open feedback you added can be withdrawn.");
     const file = shotKey(item);
     await Promise.all([store.remove(`${FEEDBACK}${data.id}`), file ? store.remove(file) : null]);
+    await syncPageStatus(item.path, item.by);
     return { ok: true };
   });
 
@@ -404,6 +438,7 @@ export const editReviewFeedback = createServerFn({ method: "POST" })
         : undefined;
       return { ...item, kind: data.kind, body, ...(context ? { context } : {}) };
     });
+    await syncPageStatus(next.path, by);
     return forReviewers(next);
   });
 
@@ -418,8 +453,10 @@ export const setReviewFeedbackStatus = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const store = await guard(400);
     const by = cleanLine(data.reviewer, LIMITS.name);
+    let reopened = false;
     const next = await store.update<ReviewFeedback>(`${FEEDBACK}${data.id}`, (item) => {
       if (!item) throw visibleError("That edit was removed.");
+      reopened = !isPending(item) && data.status === "open";
       const at = new Date().toISOString();
       return {
         ...item,
@@ -429,6 +466,7 @@ export const setReviewFeedbackStatus = createServerFn({ method: "POST" })
         log: [...(item.log ?? []), { status: data.status, by, at }].slice(-50),
       };
     });
+    await syncPageStatus(next.path, by, reopened);
     return forReviewers(next);
   });
 
@@ -486,9 +524,11 @@ export const updateReviewFeedback = createServerFn({ method: "POST" })
     const store = await kv();
     const by = cleanLine(data.by, LIMITS.name) || "RAS team";
     const now = new Date().toISOString();
-    return store.update<ReviewFeedback>(`${FEEDBACK}${data.id}`, (item) => {
+    let reopened = false;
+    const next = await store.update<ReviewFeedback>(`${FEEDBACK}${data.id}`, (item) => {
       if (!item) throw visibleError("That edit was removed.");
       const status = data.status ?? item.status;
+      reopened = !isPending(item) && isPending({ status });
       const changed = status !== item.status;
       const done = status === "resolved" || status === "dismissed";
       return {
@@ -502,6 +542,8 @@ export const updateReviewFeedback = createServerFn({ method: "POST" })
         log: changed ? [...(item.log ?? []), { status, by, at: now }].slice(-50) : (item.log ?? []),
       };
     });
+    await syncPageStatus(next.path, by, reopened);
+    return next;
   });
 
 export const deleteReviewFeedback = createServerFn({ method: "POST" })
@@ -511,7 +553,37 @@ export const deleteReviewFeedback = createServerFn({ method: "POST" })
     const item = await store.get<ReviewFeedback>(`${FEEDBACK}${data.id}`);
     const file = item ? shotKey(item) : null;
     await Promise.all([store.remove(`${FEEDBACK}${data.id}`), file ? store.remove(file) : null]);
+    if (item) await syncPageStatus(item.path, "RAS team");
     return { ok: true };
+  });
+
+/**
+ * The team sets a page's review status directly: approved, needs changes,
+ * or back to "to review" (null).
+ */
+export const setReviewPageStatus = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      paths: z.array(key).min(1).max(500),
+      status: z.enum(["approved", "changes"]).nullable(),
+      by: z.string().max(LIMITS.name).default("RAS team"),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const store = await kv();
+    const by = cleanLine(data.by, LIMITS.name) || "RAS team";
+    const at = new Date().toISOString();
+    const next = await store.update<ReviewDecisions>(DECISIONS, (stored) => {
+      const decisions = { ...emptyDecisions(), ...stored };
+      for (const raw of data.paths) {
+        const path = cleanLine(raw, LIMITS.key);
+        if (!path.startsWith("/")) continue;
+        if (data.status) decisions.pages[path] = { status: data.status, by, at };
+        else delete decisions.pages[path];
+      }
+      return decisions;
+    });
+    return next;
   });
 
 /** Starts the review over: clears every decision, all feedback and screenshots. */

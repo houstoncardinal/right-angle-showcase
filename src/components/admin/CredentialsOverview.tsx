@@ -99,7 +99,7 @@ export function CredentialsOverview({
 
   return (
     <section aria-label="Compliance overview" className="overflow-hidden lux-card">
-      <div className="grid divide-y divide-slate-100 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:divide-x lg:divide-y-0">
+      <div className="grid divide-y divide-slate-100 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:divide-x xl:divide-y-0">
         {/* Health + counts */}
         <div className="grid grid-cols-2 gap-px bg-slate-100 sm:grid-cols-4">
           <Stat
@@ -143,8 +143,8 @@ export function CredentialsOverview({
           />
         </div>
 
-        {/* Renewal timeline */}
-        <div className="min-w-0 px-4 py-3">
+        {/* Renewal timeline (left out on small laptops so the list keeps its room). */}
+        <div className="min-w-0 px-4 py-3 lg:hidden xl:block">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[0.75rem] font-medium text-slate-500">Renewals, next 12 months</p>
             <p className="text-[0.72rem] tabular-nums text-slate-400">

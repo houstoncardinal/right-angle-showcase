@@ -217,7 +217,7 @@ function Kpi({
           className={cn(
             "grid size-8 place-items-center rounded-lg [&_svg]:size-4",
             dark
-              ? "bg-gradient-to-b from-white/[0.14] to-white/[0.04] text-[var(--lux-brass-light)] shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_0_0_1px_rgb(255_255_255/0.06)]"
+              ? "bg-gradient-to-b from-white/[0.14] to-white/[0.04] text-[var(--lux-accent-bright)] shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_0_0_1px_rgb(255_255_255/0.06)]"
               : "lux-key text-[#2f4775]",
           )}
         >
@@ -509,13 +509,10 @@ export function SummaryTab({
 
   return (
     <>
-      <section
-        aria-label="Search performance"
-        className="lux-instrument p-5 sm:p-6 [&_.text-emerald-700]:text-emerald-300 [&_.text-rose-700]:text-rose-300 [&_.text-slate-400]:text-[#7f8bab] [&_.text-slate-500]:text-[#8a96b5]"
-      >
+      <section aria-label="Search performance" className="lux-instrument p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-[1.5rem] font-semibold uppercase leading-none tracking-[0.08em] text-white">
+            <h2 className="font-display text-[1.5rem] font-semibold uppercase leading-none tracking-[0.08em] text-[var(--lux-ink)]">
               Search performance
             </h2>
             <p className="text-[0.78rem] text-slate-500">
@@ -530,7 +527,6 @@ export function SummaryTab({
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Kpi
-            dark
             icon={<Search className="size-4" />}
             label="Visits from search engines"
             value={traffic.loading ? "…" : fmt(search)}
@@ -545,7 +541,6 @@ export function SummaryTab({
             }
           />
           <Kpi
-            dark
             icon={<Bot className="size-4" />}
             label="Visits from AI assistants"
             value={traffic.loading ? "…" : fmt(ai)}
@@ -560,7 +555,6 @@ export function SummaryTab({
             }
           />
           <Kpi
-            dark
             icon={<Eye className="size-4" />}
             label="Times shown in Google"
             value={live ? fmt(live.totals.impressions) : "—"}
@@ -576,7 +570,6 @@ export function SummaryTab({
             }
           />
           <Kpi
-            dark
             icon={<PhoneCall className="size-4" />}
             label="Contact actions"
             value={traffic.loading ? "…" : fmt(traffic.contacts.total)}
@@ -594,13 +587,11 @@ export function SummaryTab({
 
         <div className="mt-5 grid gap-5 lg:grid-cols-2">
           <DailyChart
-            dark
             bars={traffic.searchByDay}
             barLabel="Visits from search engines (site analytics)"
           />
           {live ? (
             <DailyChart
-              dark
               bars={live.byDay.map((day) => ({ date: day.date, value: day.clicks }))}
               line={live.byDay.map((day) => ({ date: day.date, value: day.impressions }))}
               barLabel="Google clicks"
@@ -608,7 +599,6 @@ export function SummaryTab({
             />
           ) : (
             <DailyChart
-              dark
               bars={traffic.aiByDay}
               barLabel="Visits from AI assistants (site analytics)"
             />

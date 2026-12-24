@@ -35,9 +35,9 @@ import { CoveragePanel } from "@/components/site/CoverageMap";
 import { LocationsPreview } from "@/components/site/locations/context";
 import { CONTACT_EMAIL, OFFICE_PHONE } from "@/data/contact";
 import { US_MAP_VIEWBOX, usStates } from "@/data/us-map";
+import { LIGHT_MAP } from "@/lib/mapbox";
 import {
   AREA_COLORS,
-  DEPLOY_FILL,
   LABEL_SIDES,
   STATE_CODES,
   areaForState,
@@ -738,7 +738,7 @@ function PickerMap({
   const hoveredOwner = hover ? owner(hover) : undefined;
 
   return (
-    <div className="relative overflow-hidden rounded-xl bg-navy-deep ring-1 ring-slate-900/10">
+    <div className="relative overflow-hidden rounded-xl bg-[#f4f6fa] ring-1 ring-slate-900/10">
       <svg
         viewBox={US_MAP_VIEWBOX}
         className={cn(
@@ -762,7 +762,7 @@ function PickerMap({
         {usStates.map((state) => {
           const isSelected = selected.includes(state.code);
           const other = owner(state.code);
-          const fill = isSelected ? (color ?? "#7aa7f7") : other ? other.color : DEPLOY_FILL;
+          const fill = isSelected ? (color ?? "#7aa7f7") : other ? other.color : LIGHT_MAP.base;
           return (
             <path
               key={state.code}
@@ -779,7 +779,7 @@ function PickerMap({
                 opacity: mode === "state" && !isSelected && other ? 0.55 : 1,
               }}
               className={cn(
-                "stroke-navy-deep transition-[opacity,filter] duration-150 [stroke-width:1.2]",
+                "stroke-white transition-[opacity,filter] duration-150 [stroke-width:1.2]",
                 hover === state.code && "brightness-125",
               )}
             />
@@ -793,7 +793,7 @@ function PickerMap({
             cx={office.pin[0]}
             cy={office.pin[1]}
             r={4}
-            className="pointer-events-none fill-white/70 stroke-navy-deep [stroke-width:1.5]"
+            className="pointer-events-none fill-[var(--lux-accent)]/25 stroke-[var(--lux-accent)] [stroke-width:1.5]"
           />
         ))}
 
@@ -808,7 +808,7 @@ function PickerMap({
               width={areaLabel.text.length * 6.4 + 26}
               height={24}
               rx={12}
-              className="fill-navy-deep/90 stroke-white/30"
+              className="fill-white/95 stroke-[rgb(13_24_48/0.12)]"
             />
             <circle
               cx={-(areaLabel.text.length * 6.4) / 2 - 3}
@@ -820,7 +820,7 @@ function PickerMap({
               x={6}
               y={4.5}
               textAnchor="middle"
-              className="fill-white font-display text-[12px] font-semibold uppercase tracking-[0.1em]"
+              className="fill-[var(--lux-ink)] font-display text-[12px] font-semibold uppercase tracking-[0.1em]"
             >
               {areaLabel.text}
             </text>
@@ -854,7 +854,7 @@ function PickerMap({
                 x={pin[0] + offset.dx}
                 y={pin[1] + offset.dy}
                 textAnchor={offset.anchor}
-                className="fill-white font-display text-[15px] font-semibold uppercase tracking-[0.06em] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] [stroke:#0f1830]"
+                className="fill-[var(--lux-ink)] font-display text-[15px] font-semibold uppercase tracking-[0.06em] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] [stroke:#ffffff]"
               >
                 {pinText}
               </text>

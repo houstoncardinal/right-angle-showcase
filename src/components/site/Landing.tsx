@@ -16,7 +16,7 @@ import {
   Target,
   type LucideIcon,
 } from "lucide-react";
-import { ArrowRight, Phone, Plus } from "@/components/site/icons";
+import { ArrowRight, ArrowUpRight, Phone, Plus } from "@/components/site/icons";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { creditLine } from "@/data/credits";
@@ -1319,126 +1319,187 @@ export function PartnerBand({
         srcSet={srcSetFor(image)}
         sizes="100vw"
         alt={altFor(image)}
-        className="absolute inset-0 -z-20 size-full object-cover object-[center_70%]"
+        className="absolute inset-0 -z-30 size-full object-cover object-[center_70%]"
         loading="lazy"
       />
+      {/* Navy wash: solid behind the copy, opening up toward the panel. */}
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_88%,transparent)_0%,color-mix(in_oklab,var(--navy-deep)_80%,transparent)_100%)] lg:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-deep)_92%,transparent)_0%,color-mix(in_oklab,var(--navy-deep)_72%,transparent)_55%,color-mix(in_oklab,var(--navy)_50%,transparent)_100%)]"
+        className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--navy-deep)_90%,transparent)_0%,color-mix(in_oklab,var(--navy-deep)_82%,transparent)_55%,color-mix(in_oklab,var(--navy-deep)_94%,transparent)_100%)] lg:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-deep)_95%,transparent)_0%,color-mix(in_oklab,var(--navy-deep)_80%,transparent)_48%,color-mix(in_oklab,var(--navy)_55%,transparent)_100%)]"
         aria-hidden="true"
       />
-      {/* Hairline brand rule along the top edge. */}
+      {/* Blueprint grid, fading out from the upper left. */}
       <div
-        className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--mist)_55%,transparent)_30%,transparent)]"
+        className="absolute inset-0 -z-10 opacity-[0.07] [background-image:linear-gradient(var(--mist)_1px,transparent_1px),linear-gradient(90deg,var(--mist)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_18%_30%,black,transparent_70%)]"
+        aria-hidden="true"
+      />
+      {/* Hairline brand rules along both edges. */}
+      <div
+        className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--mist)_60%,transparent)_28%,transparent_80%)]"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent_20%,color-mix(in_oklab,var(--mist)_30%,transparent)_75%,transparent)]"
         aria-hidden="true"
       />
 
-      <div className="site-container grid gap-7 py-10 sm:py-11 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:py-12 xl:gap-20">
-        <Reveal>
-          <p className="eyebrow tracking-[0.24em]">{eyebrow}</p>
+      <div className="site-container grid gap-8 py-12 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-16 xl:gap-16 xl:py-[4.5rem]">
+        <Reveal className="lg:col-span-6 xl:col-span-6">
+          <p className="eyebrow flex items-center gap-3 tracking-[0.24em]">
+            {/* A right angle: the mark the company is named for. */}
+            <span
+              className="size-3 shrink-0 border-b-2 border-l-2 border-mist"
+              aria-hidden="true"
+            />
+            {eyebrow}
+          </p>
           <h2
             id="partner-title"
-            className="display-title mt-2 text-[2.15rem] text-on-dark sm:text-[3.3rem] lg:text-[3.75rem]"
+            className="display-title mt-3 text-balance text-[2.35rem] leading-[0.98] text-on-dark sm:text-[3.3rem] lg:text-[3.6rem] xl:text-[4rem]"
           >
             {title}
           </h2>
-          <div className="mt-4 hidden h-1 w-12 bg-mist sm:block" aria-hidden="true" />
-          <div className="mt-3 max-w-lg text-[1.06rem] leading-relaxed text-on-dark sm:mt-4 sm:text-[1.05rem]">
+          <div className="mt-5 flex items-center gap-3" aria-hidden="true">
+            <span className="h-[3px] w-12 bg-mist" />
+            <span className="h-px w-24 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--mist)_55%,transparent),transparent)]" />
+          </div>
+          <div className="mt-5 max-w-[34rem] text-pretty text-[1.04rem] leading-relaxed text-on-dark/90 sm:text-[1.1rem]">
             {text}
           </div>
-          <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:gap-4">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
             <ButtonLink to={primary.to} hash={primary.hash} href={primary.href}>
               {primary.label}
             </ButtonLink>
             {panelHasRequest ? null : (
-              <ButtonLink href={SERVICE_REQUEST_URL} variant="outline" icon="external">
+              <ButtonLink
+                href={SERVICE_REQUEST_URL}
+                variant="outline"
+                icon="external"
+                className="border-on-dark/40 backdrop-blur-sm"
+              >
                 Request service
               </ButtonLink>
             )}
           </div>
         </Reveal>
 
-        <Reveal delay={140}>
-          <div className="overflow-hidden rounded-xl border border-on-dark/15 bg-navy-deep/60 shadow-[0_40px_80px_-40px_rgb(0_0_0/0.85)] backdrop-blur-md">
-            {panelLabel ? (
-              <p className="hidden border-b border-on-dark/10 px-5 py-2.5 font-display sm:block text-[0.82rem] font-semibold uppercase tracking-[0.22em] text-mist sm:px-6">
-                {panelLabel}
-              </p>
-            ) : null}
-            <ul className="divide-y divide-on-dark/10">
-              {promises.map((item) => {
-                const linked = Boolean(item.to || item.href);
-                const content = (
-                  <>
-                    <span
-                      className={cn(
-                        "grid size-10 shrink-0 place-items-center rounded-lg transition-colors duration-300 [&_svg]:size-[1.15rem]",
-                        item.tone === "emergency"
-                          ? "bg-safety-red text-white shadow-[0_8px_20px_-8px_rgb(200_16_46/0.8)] group-hover:bg-safety-red-hover"
-                          : "border border-on-dark/20 bg-on-dark/[0.06] text-on-dark group-hover:border-mist/70 group-hover:bg-on-dark/10",
-                      )}
-                      aria-hidden="true"
-                    >
-                      {item.icon}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-display text-[1rem] font-semibold uppercase leading-tight tracking-[0.05em] text-on-dark sm:text-[1.08rem]">
-                        {item.title}
-                      </span>
-                      <span className="mt-0.5 block text-[0.92rem] leading-snug text-on-dark-muted sm:text-[1rem]">
-                        {item.text}
-                      </span>
-                    </span>
-                    {linked ? (
+        <Reveal delay={140} className="lg:col-span-6 xl:col-start-7">
+          {/* Right-angle brackets frame the panel at each corner. */}
+          <div className="relative p-2 sm:p-2.5">
+            {(
+              [
+                "left-0 top-0 border-l-2 border-t-2",
+                "right-0 top-0 border-r-2 border-t-2",
+                "bottom-0 left-0 border-b-2 border-l-2",
+                "bottom-0 right-0 border-b-2 border-r-2",
+              ] as const
+            ).map((corner) => (
+              <span
+                key={corner}
+                className={cn(
+                  "pointer-events-none absolute size-3.5 border-mist/80 sm:size-4",
+                  corner,
+                )}
+                aria-hidden="true"
+              />
+            ))}
+
+            <div className="overflow-hidden rounded-[6px] border border-on-dark/[0.14] bg-[linear-gradient(160deg,color-mix(in_oklab,var(--navy)_55%,transparent),color-mix(in_oklab,var(--navy-deep)_80%,transparent))] shadow-[inset_0_1px_0_rgb(255_255_255/0.09),0_40px_90px_-40px_rgb(0_0_0/0.9)] backdrop-blur-xl">
+              {panelLabel ? (
+                <p className="hidden items-center justify-between gap-3 border-b border-on-dark/10 px-5 py-3 font-display text-[0.8rem] font-semibold uppercase tracking-[0.22em] text-mist sm:flex sm:px-6">
+                  {panelLabel}
+                  <span
+                    className="h-px flex-1 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--mist)_35%,transparent),transparent)]"
+                    aria-hidden="true"
+                  />
+                </p>
+              ) : null}
+              <ul className="divide-y divide-on-dark/[0.09]">
+                {promises.map((item) => {
+                  const linked = Boolean(item.to || item.href);
+                  const emergency = item.tone === "emergency";
+                  const content = (
+                    <>
+                      {/* Accent rule that draws in on hover. */}
                       <span
-                        className="grid size-8 shrink-0 place-items-center rounded-full border border-on-dark/20 text-on-dark transition-[background-color,border-color,color,transform] duration-300 group-hover:translate-x-0.5 group-hover:border-white group-hover:bg-white group-hover:text-navy-deep group-focus-visible:border-white group-focus-visible:bg-white group-focus-visible:text-navy-deep motion-reduce:transition-none"
+                        className={cn(
+                          "absolute inset-y-3 left-0 w-[3px] origin-center scale-y-0 transition-transform duration-300 group-hover:scale-y-100 group-focus-visible:scale-y-100 motion-reduce:transition-none",
+                          emergency ? "bg-safety-red" : "bg-mist",
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span
+                        className={cn(
+                          "relative grid size-11 shrink-0 place-items-center rounded-[5px] transition-[background-color,border-color,box-shadow] duration-300 sm:size-12 [&_svg]:size-[1.2rem] sm:[&_svg]:size-[1.3rem]",
+                          emergency
+                            ? "bg-[linear-gradient(160deg,#e0243f,var(--safety-red))] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_24px_-10px_rgb(200_16_46/0.9)] group-hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_12px_28px_-8px_rgb(200_16_46/1)]"
+                            : "border border-on-dark/[0.18] bg-[linear-gradient(160deg,rgb(255_255_255/0.12),rgb(255_255_255/0.03))] text-on-dark shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] group-hover:border-mist/60 group-hover:bg-[linear-gradient(160deg,rgb(255_255_255/0.18),rgb(255_255_255/0.06))]",
+                        )}
                         aria-hidden="true"
                       >
-                        <ArrowRight className="size-4" />
+                        {item.icon}
                       </span>
-                    ) : null}
-                  </>
-                );
-                const rowClass =
-                  "group flex min-h-16 items-center gap-3.5 px-4 py-3 outline-none transition-colors duration-300 hover:bg-on-dark/[0.06] focus-visible:bg-on-dark/[0.08] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mist sm:px-6";
-                return (
-                  <li key={item.title}>
-                    {item.to ? (
-                      <Link to={item.to} className={rowClass}>
-                        {content}
-                      </Link>
-                    ) : item.href ? (
-                      <a
-                        href={item.href}
-                        className={rowClass}
-                        {...(item.href.startsWith("http")
-                          ? { target: "_blank", rel: "noreferrer" }
-                          : {})}
-                      >
-                        {content}
-                      </a>
-                    ) : (
-                      <div className={cn(rowClass, "hover:bg-transparent")}>{content}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            {panelHasEmergency ? (
-              <p className="flex items-center gap-2.5 border-t border-on-dark/10 bg-on-dark/[0.04] px-4 py-2.5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-on-dark sm:px-6">
-                <span className="relative flex size-2 shrink-0" aria-hidden="true">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-[#5fd17a]/70 motion-reduce:animate-none" />
-                  <span className="relative size-2 rounded-full bg-[#5fd17a]" />
-                </span>
-                24/7/365 emergency response & support
-                <span
-                  className="hidden text-on-dark/60 sm:inline lg:hidden xl:inline"
-                  aria-hidden="true"
-                >
-                  ·
-                </span>
-                <span className="hidden sm:inline lg:hidden xl:inline">Nationwide deployment</span>
-              </p>
-            ) : null}
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-[1.02rem] font-semibold uppercase leading-tight tracking-[0.06em] text-on-dark sm:text-[1.1rem]">
+                          {item.title}
+                        </span>
+                        <span className="mt-1 block text-[0.93rem] leading-snug text-on-dark/75 transition-colors duration-300 group-hover:text-on-dark/95 sm:text-[0.98rem]">
+                          {item.text}
+                        </span>
+                      </span>
+                      {linked ? (
+                        <span
+                          className="grid size-9 shrink-0 place-items-center rounded-full border border-on-dark/20 text-on-dark transition-[background-color,border-color,color,transform] duration-300 group-hover:translate-x-0.5 group-hover:border-white group-hover:bg-white group-hover:text-navy-deep group-focus-visible:border-white group-focus-visible:bg-white group-focus-visible:text-navy-deep motion-reduce:transition-none"
+                          aria-hidden="true"
+                        >
+                          {item.href?.startsWith("http") ? (
+                            <ArrowUpRight className="size-4" />
+                          ) : (
+                            <ArrowRight className="size-4" />
+                          )}
+                        </span>
+                      ) : null}
+                    </>
+                  );
+                  const rowClass =
+                    "group relative flex min-h-[4.5rem] items-center gap-4 px-4 py-3.5 outline-none transition-colors duration-300 hover:bg-on-dark/[0.05] focus-visible:bg-on-dark/[0.08] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mist sm:gap-5 sm:px-6 sm:py-4";
+                  return (
+                    <li key={item.title}>
+                      {item.to ? (
+                        <Link to={item.to} className={rowClass}>
+                          {content}
+                        </Link>
+                      ) : item.href ? (
+                        <a
+                          href={item.href}
+                          className={rowClass}
+                          {...(item.href.startsWith("http")
+                            ? { target: "_blank", rel: "noreferrer" }
+                            : {})}
+                        >
+                          {content}
+                        </a>
+                      ) : (
+                        <div className={cn(rowClass, "hover:bg-transparent")}>{content}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {panelHasEmergency ? (
+                <p className="flex items-center border-t border-on-dark/10 bg-black/15 font-display text-[0.74rem] font-semibold uppercase tracking-[0.14em] text-on-dark">
+                  <span className="flex min-w-0 flex-1 items-center gap-2.5 px-4 py-3 sm:px-6">
+                    <span className="relative flex size-2 shrink-0" aria-hidden="true">
+                      <span className="absolute inset-0 animate-ping rounded-full bg-[#5fd17a]/70 motion-reduce:animate-none" />
+                      <span className="relative size-2 rounded-full bg-[#5fd17a]" />
+                    </span>
+                    24/7/365 emergency response & support
+                  </span>
+                  <span className="hidden shrink-0 self-stretch border-l border-on-dark/10 px-5 py-3 text-on-dark/75 sm:flex sm:items-center lg:hidden xl:flex">
+                    Nationwide deployment
+                  </span>
+                </p>
+              ) : null}
+            </div>
           </div>
         </Reveal>
       </div>

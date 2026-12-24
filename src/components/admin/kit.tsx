@@ -1,7 +1,25 @@
 /** Data hooks and UI primitives shared by every /admin screen. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownRight, ArrowUpRight, Check, Copy, Loader2, Minus, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  Minus,
+  X,
+} from "lucide-react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import type { SiteSettings, Submission } from "@/data/admin";
 import type { Application, Interview, Job, JobInput } from "@/data/careers";
@@ -251,6 +269,30 @@ export function Fill({
   return <div className={cn("min-w-0 lg:min-h-0 lg:flex-1", className)}>{children}</div>;
 }
 
+/** Lets a custom panel header place the expand button (see PanelExpandButton). */
+const PanelExpand = createContext<{ expanded: boolean; toggle: () => void } | null>(null);
+
+/** The expand / collapse control of the surrounding Panel. */
+export function PanelExpandButton({ className }: { className?: string }) {
+  const panel = useContext(PanelExpand);
+  if (!panel) return null;
+  return (
+    <button
+      type="button"
+      onClick={panel.toggle}
+      aria-pressed={panel.expanded}
+      aria-label={panel.expanded ? "Collapse" : "Expand"}
+      title={panel.expanded ? "Collapse (Esc)" : "Expand"}
+      className={cn(
+        "grid size-8 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-[var(--lux-accent-wash)] hover:text-[var(--lux-accent)] focus-visible:outline-2 focus-visible:outline-[var(--lux-accent)]",
+        className,
+      )}
+    >
+      {panel.expanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+    </button>
+  );
+}
+
 export function Panel({
   title,
   subtitle,
@@ -259,6 +301,7 @@ export function Panel({
   className,
   flush = false,
   fill = false,
+  expandable = fill,
   bodyClassName,
 }: {
   title?: ReactNode;
@@ -269,39 +312,77 @@ export function Panel({
   flush?: boolean;
   /** Fill the available height on desktop and scroll the body inside. */
   fill?: boolean;
+  /** Show an expand button that opens the panel full screen (on by default for fill panels). */
+  expandable?: boolean;
   bodyClassName?: string | undefined;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const toggle = () => setExpanded((value) => !value);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
+
   return (
-    <section
-      className={cn(
-        "lux-card overflow-hidden",
-        fill && "flex flex-col lg:h-full lg:min-h-0",
-        className,
-      )}
-    >
-      {title ? (
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[rgb(13_24_48/0.06)] bg-gradient-to-b from-[#fbfcfd] to-white px-5 py-3.5 shadow-[0_1px_0_rgb(255_255_255)]">
-          <div className="min-w-0 flex-1 basis-40">
-            <h2 className="text-[0.95rem] font-semibold tracking-[-0.01em] text-[var(--lux-ink)]">
-              {title}
-            </h2>
-            {subtitle ? (
-              <p className="mt-0.5 truncate text-[0.76rem] text-slate-500">{subtitle}</p>
-            ) : null}
-          </div>
-          {action ? <div className="min-w-0 max-w-full">{action}</div> : null}
-        </header>
+    <PanelExpand.Provider value={expandable ? { expanded, toggle } : null}>
+      {expanded ? (
+        <button
+          type="button"
+          aria-label="Collapse"
+          tabIndex={-1}
+          onClick={() => setExpanded(false)}
+          className="fixed inset-0 z-[55] bg-[rgb(51_74_118/0.18)] backdrop-blur-[3px] animate-in fade-in duration-200"
+        />
       ) : null}
-      <div
+      <section
         className={cn(
-          flush ? "" : "p-5",
-          fill && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto",
-          bodyClassName,
+          "lux-card overflow-hidden",
+          fill && "flex flex-col lg:h-full lg:min-h-0",
+          className,
+          expanded &&
+            "fixed inset-2 z-[60] !col-span-full flex !h-auto flex-col animate-in fade-in zoom-in-[0.98] duration-200 sm:inset-5 lg:inset-x-[max(2rem,calc((100vw-90rem)/2))] lg:inset-y-6",
         )}
       >
-        {children}
-      </div>
-    </section>
+        {title ? (
+          <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[rgb(13_24_48/0.06)] bg-gradient-to-b from-[#fbfcfd] to-white px-5 py-3.5 shadow-[0_1px_0_rgb(255_255_255)]">
+            <div className="min-w-0 flex-1 basis-40">
+              <h2 className="text-[0.95rem] font-semibold tracking-[-0.01em] text-[var(--lux-ink)]">
+                {title}
+              </h2>
+              {subtitle ? (
+                <p className="mt-0.5 truncate text-[0.76rem] text-slate-500">{subtitle}</p>
+              ) : null}
+            </div>
+            {action || expandable ? (
+              <div className="flex min-w-0 max-w-full items-center gap-1.5">
+                {action}
+                {expandable ? <PanelExpandButton className="-mr-2" /> : null}
+              </div>
+            ) : null}
+          </header>
+        ) : null}
+        <div
+          className={cn(
+            flush ? "" : "p-5",
+            fill && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto",
+            bodyClassName,
+            expanded && "min-h-0 flex-1 overflow-y-auto",
+          )}
+        >
+          {children}
+        </div>
+      </section>
+    </PanelExpand.Provider>
   );
 }
 
@@ -579,7 +660,7 @@ export function Drawer({
     >
       <button
         type="button"
-        className="absolute inset-0 bg-slate-950/40 backdrop-blur-[3px] animate-in fade-in duration-200"
+        className="absolute inset-0 bg-[rgb(51_74_118/0.18)] backdrop-blur-[3px] animate-in fade-in duration-200"
         onClick={onClose}
         aria-label="Close"
         tabIndex={-1}
@@ -923,13 +1004,80 @@ export function Tabs<T extends string>({
   tabs,
   label,
   className,
+  variant = "pill",
 }: {
   value: T;
   onChange: (value: T) => void;
-  tabs: { value: T; label: ReactNode; count?: number }[];
+  tabs: { value: T; label: ReactNode; count?: number; icon?: ReactNode; alert?: boolean }[];
   label: string;
   className?: string;
+  /** "underline": flat tabs that sit on a card's header edge. */
+  variant?: "pill" | "underline";
 }) {
+  if (variant === "underline")
+    return (
+      <div
+        role="tablist"
+        aria-label={label}
+        className={cn(
+          "flex min-w-0 max-w-full shrink-0 gap-1 overflow-x-auto [scrollbar-width:none]",
+          className,
+        )}
+      >
+        {tabs.map((tab) => {
+          const on = value === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => onChange(tab.value)}
+              className={cn(
+                "group relative flex h-12 shrink-0 items-center gap-2 px-3 text-[0.85rem] font-medium transition-colors duration-200",
+                on ? "text-[var(--lux-ink)]" : "text-slate-500 hover:text-[var(--lux-ink)]",
+              )}
+            >
+              {tab.icon ? (
+                <span
+                  className={cn(
+                    "grid size-6 place-items-center rounded-md transition-colors [&_svg]:size-3.5",
+                    on
+                      ? "bg-[var(--lux-accent-wash)] text-[var(--lux-accent)]"
+                      : "text-slate-400 group-hover:text-[var(--lux-accent)]",
+                  )}
+                  aria-hidden="true"
+                >
+                  {tab.icon}
+                </span>
+              ) : null}
+              {tab.label}
+              {tab.count !== undefined ? (
+                <span
+                  className={cn(
+                    "min-w-5 rounded-full px-1.5 py-px text-center text-[0.68rem] font-semibold tabular-nums",
+                    tab.alert && tab.count
+                      ? "bg-gradient-to-b from-[#e04a3f] to-[#b8281f] text-white"
+                      : on
+                        ? "bg-[var(--lux-accent)] text-white"
+                        : "bg-[rgb(13_24_48/0.06)] text-slate-500",
+                  )}
+                >
+                  {tab.count}
+                </span>
+              ) : null}
+              <span
+                className={cn(
+                  "lux-accent absolute inset-x-2 bottom-0 h-[2px] origin-center rounded-t-full transition-transform duration-300 motion-reduce:transition-none",
+                  on ? "scale-x-100" : "scale-x-0",
+                )}
+                aria-hidden="true"
+              />
+            </button>
+          );
+        })}
+      </div>
+    );
   return (
     <div
       role="tablist"
@@ -1075,7 +1223,7 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 }
 
 export const inputClass =
-  "w-full min-h-10 rounded-xl border border-[rgb(13_24_48/0.1)] bg-gradient-to-b from-[#f7f8fa] to-white px-3 py-2 text-[16px] sm:text-sm text-slate-900 shadow-[inset_0_1px_2px_rgb(13_24_48/0.06)] outline-none transition placeholder:text-slate-400 focus:border-[var(--lux-brass)] focus:ring-4 focus:ring-[rgb(184_149_90/0.15)] disabled:bg-slate-50";
+  "w-full min-h-10 rounded-xl border border-[rgb(13_24_48/0.1)] bg-gradient-to-b from-[#f7f8fa] to-white px-3 py-2 text-[16px] sm:text-sm text-slate-900 shadow-[inset_0_1px_2px_rgb(13_24_48/0.06)] outline-none transition placeholder:text-slate-400 focus:border-[var(--lux-accent-bright)] focus:ring-4 focus:ring-[rgb(63_92_158/0.14)] disabled:bg-slate-50";
 
 export function Field({
   label,
