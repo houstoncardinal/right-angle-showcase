@@ -11,30 +11,23 @@ import { EMERGENCY_PHONE } from "./contact";
 import {
   AlarmClock,
   Anchor,
-  BadgeCheck,
   Biohazard,
   Building2,
   CalendarClock,
-  CalendarDays,
   ChartLine,
   CircleDollarSign,
   ClipboardCheck,
   ClipboardList,
-  Clock3,
   Cog,
   Construction,
   DraftingCompass,
   Droplets,
-  EvCharger,
   Factory,
-  FileCheck2,
   Gauge,
   Globe,
-  HardHat,
   Landmark,
   Layers,
   LifeBuoy,
-  ListChecks,
   Map as MapIcon,
   MapPinned,
   Network,
@@ -66,8 +59,6 @@ export type CapabilityPath =
 
 export type CapabilityImage = { src: string; alt: string };
 
-export type CapabilityStat = { icon: LucideIcon; value: string; label?: string; caption: string };
-
 export type Capability = {
   id: string;
   path: CapabilityPath;
@@ -94,7 +85,6 @@ export type Capability = {
   naics: string[];
   /** Credential slugs (from /admin › Credentials); unpublished ones are skipped. */
   credentials: string[];
-  stats: CapabilityStat[];
   faqs: Faq[];
   related: string[];
 };
@@ -203,22 +193,6 @@ export const capabilities: Capability[] = [
     proof: ["theme-park-resort", "food-beverage-programs", "aerospace-design-build"],
     naics: ["561210", "561790", "811310", "561990"],
     credentials: ["osha-10-30", "confined-space", "cpr-first-aid-aed"],
-    stats: [
-      { icon: Network, value: "Nationwide", caption: "Multi-site facility programs" },
-      {
-        icon: CalendarDays,
-        value: "13+",
-        label: "Years",
-        caption: "With our longest-standing client",
-      },
-      {
-        icon: Layers,
-        value: "{{!code:561210}}",
-        label: "NAICS",
-        caption: "Facility Support Services",
-      },
-      { icon: Clock3, value: "24/7/365", caption: "Planned or emergency service" },
-    ],
     faqs: [
       {
         question: "What do RAS facility support services include?",
@@ -346,22 +320,6 @@ export const capabilities: Capability[] = [
     proof: ["aerospace-design-build", "food-beverage-programs", "ev-charging-program"],
     naics: ["236220", "236210", "238110", "238160", "238210", "238220", "238290"],
     credentials: ["osha-10-30", "nmsdc-mbe"],
-    stats: [
-      { icon: DraftingCompass, value: "Design-Build", caption: "Single-source delivery" },
-      {
-        icon: Layers,
-        value: "{{!code:236220}}",
-        label: "NAICS",
-        caption: "Commercial & institutional",
-      },
-      { icon: Network, value: "Nationwide", caption: "Programs incl. construction" },
-      {
-        icon: BadgeCheck,
-        value: "Trusted",
-        label: "Partner",
-        caption: "Aerospace & manufacturing clients",
-      },
-    ],
     faqs: [
       {
         question: "Is RAS bonded for construction projects?",
@@ -381,7 +339,7 @@ export const capabilities: Capability[] = [
       {
         question: "What types of construction does RAS perform?",
         answer:
-          "RAS performs commercial and institutional construction, design-build projects, tenant improvements, and construction management, registered under NAICS 236220 (Commercial & Institutional Building Construction).",
+          "RAS performs commercial and institutional construction, design-build projects, tenant improvements, and construction management. This work is registered under {{naics:236220}}.",
       },
       {
         question: "Does RAS deliver EPC (engineering, procurement and construction) projects?",
@@ -491,22 +449,6 @@ export const capabilities: Capability[] = [
     proof: ["federal-stormwater", "ev-charging-program", "theme-park-resort"],
     naics: ["237990", "237310", "238190", "238990"],
     credentials: ["osha-10-30", "confined-space", "hazwoper-40"],
-    stats: [
-      {
-        icon: Shovel,
-        value: "{{!code:237990}}",
-        label: "NAICS",
-        caption: "Heavy & civil construction",
-      },
-      {
-        icon: Route,
-        value: "{{!code:238190}}",
-        label: "NAICS",
-        caption: "Foundation, structure & exterior",
-      },
-      { icon: Droplets, value: "Federal", caption: "Stormwater infrastructure program" },
-      { icon: HardHat, value: "Self-performed", caption: "RAS crews & equipment" },
-    ],
     faqs: [
       {
         question: "What civil and utility work does RAS perform?",
@@ -638,12 +580,6 @@ export const capabilities: Capability[] = [
     proof: ["federal-stormwater", "theme-park-resort"],
     naics: ["237110", "541620"],
     credentials: ["confined-space", "hazwoper-40", "osha-10-30"],
-    stats: [
-      { icon: Droplets, value: "Federal", caption: "Stormwater infrastructure program" },
-      { icon: Layers, value: "{{!code:237110}}", label: "NAICS", caption: "Water & sewer line" },
-      { icon: BadgeCheck, value: "EPA", label: "ID", caption: "{{!epa_number}}" },
-      { icon: ScanSearch, value: "CCTV", caption: "Pipeline inspection & hydro-jetting" },
-    ],
     faqs: [
       {
         question: "What stormwater and water system services does RAS provide?",
@@ -772,12 +708,6 @@ export const capabilities: Capability[] = [
     proof: ["theme-park-resort"],
     naics: ["562910", "562998"],
     credentials: ["hazwoper-40", "fema-incident-management", "confined-space", "cpr-first-aid-aed"],
-    stats: [
-      { icon: Clock3, value: "24/7/365", caption: "Emergency response" },
-      { icon: Siren, value: "FEMA", label: "Incident Mgmt", caption: "Trained leadership" },
-      { icon: Biohazard, value: "40-Hour", label: "HAZWOPER", caption: "Trained personnel" },
-      { icon: MapPinned, value: "Nationwide", caption: "Deployment capability" },
-    ],
     faqs: [
       {
         question: "How do I reach RAS in an emergency?",
@@ -904,22 +834,6 @@ export const capabilities: Capability[] = [
     proof: ["food-beverage-programs", "theme-park-resort"],
     naics: ["561210", "811310", "238220"],
     credentials: ["osha-10-30", "confined-space", "cpr-first-aid-aed"],
-    stats: [
-      {
-        icon: CalendarDays,
-        value: "13+",
-        label: "Years",
-        caption: "With our longest-standing client",
-      },
-      { icon: Network, value: "Nationwide", caption: "Facility operations & maintenance" },
-      { icon: Clock3, value: "24/7/365", caption: "Reactive response" },
-      {
-        icon: Layers,
-        value: "{{!code:561210}}",
-        label: "NAICS",
-        caption: "Facility Support Services",
-      },
-    ],
     faqs: [
       {
         question: "What is included in an RAS O&M program?",
@@ -1043,12 +957,6 @@ export const capabilities: Capability[] = [
     proof: [],
     naics: ["561210", "561990"],
     credentials: ["twic", "osha-10-30", "hazwoper-40", "cmmc-level-1"],
-    stats: [
-      { icon: Globe, value: "OCONUS", caption: "International support" },
-      { icon: MapPinned, value: "Nationwide", caption: "Deployment capability" },
-      { icon: BadgeCheck, value: "TWIC", caption: "Credential holders" },
-      { icon: Landmark, value: "{{!cage}}", label: "CAGE", caption: "Active SAM registration" },
-    ],
     faqs: [
       {
         question: "What does OCONUS support mean?",
@@ -1175,17 +1083,6 @@ export const capabilities: Capability[] = [
     ],
     naics: ["541990"],
     credentials: ["nist-800-171-planning", "cmmc-level-1", "nmsdc-mbe"],
-    stats: [
-      { icon: Network, value: "Multi-site", caption: "Nationwide programs" },
-      { icon: EvCharger, value: "Design-Build", caption: "Multi-site EV charging program" },
-      { icon: Landmark, value: "Federal", caption: "Stormwater master planning" },
-      {
-        icon: FileCheck2,
-        value: "{{!code:541990}}",
-        label: "NAICS",
-        caption: "Professional & technical",
-      },
-    ],
     faqs: [
       {
         question: "What does RAS program management include?",

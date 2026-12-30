@@ -181,44 +181,34 @@ function CapabilityIndex() {
 
 /* ---------------------------------------------------------------- Hero -- */
 
-/** Scroll-to-footage rates (seconds per pixel): never slower or faster than this. */
-const RATE_MIN = 1 / 150;
-const RATE_MAX = 1 / 40;
-/** How quickly the playhead catches up with the scroll (per frame, 0–1). */
-const EASE = 0.14;
-/** Stay this far inside either end of the clip. */
-const EDGE = 0.08;
-/** Footage speed while the visitor scrolls down (×). */
-const FAST = 3;
-/** Fastest catch-up when a quick scroll needs the footage to keep pace (×). */
-const FAST_MAX = 16;
+/** Most a scroll down can speed the footage up to (×); normal speed is 1×. */
+const MAX_RATE = 2.5;
+/** Extra speed for each pixel of recent downward scroll. */
+const RATE_PER_PX = 0.012;
+/** How fast recent scroll fades (per frame), so the speed eases back to 1×. */
+const PUSH_DECAY = 0.95;
+/** How quickly the playback speed follows the target (per frame, 0–1). */
+const RATE_EASE = 0.08;
+/** The last moments of the clip dissolve into its opening frame (seconds). */
+const DISSOLVE = 0.9;
 
-/** The video's opening frame, shown until the footage plays. */
-const POSTER = "/images/hero-video-poster.jpg";
+/** The video's opening frame, shown until the footage plays and under every loop. */
+const POSTER = "/images/hero-sunrise-poster.jpg";
 
 /**
- * The hero's background video, treated as a scroll-linked animation. The
- * whole clip plays, from its first frame.
+ * The hero's background video. It only ever plays forward:
  *
- * - Left alone it plays forward, then glides back through the footage
- *   (a "boomerang"), so it never cuts from the last frame to the first.
- * - Scrolling down fast-forwards it at 3×, timed so the final frame (where
- *   it turns around) lands just as the bottom of the hero leaves the screen:
- *   the speed eases up or down around 3× to keep pace with the scroll. If it
- *   is already on its way back, scrolling down speeds the rewind to 3×.
- * - Scrolling up rewinds it with the scroll, toward the opening frames.
- * - When scrolling stops, it carries on at normal speed in the direction it
- *   was moving.
- *
- * The files carry a keyframe every third of a second, so seeking (and the
- * reverse half of the boomerang) stays smooth. The video pauses off-screen
- * and stays on its poster frame for reduced motion, "Stop animations" and
- * data saver.
+ * - Left alone it plays at normal speed.
+ * - Scrolling down gently fast-forwards it (up to 2.5×); the speed eases back
+ *   to normal when scrolling stops. Scrolling up never rewinds it.
+ * - At the end it dissolves into its opening frame (the poster image beneath)
+ *   and starts again, so the loop never jumps or plays backwards.
  *
  * The poster paints first and the footage is attached only once the page has
  * finished loading, so the video never competes with the text, styles and
- * hero image for bandwidth (it is skipped entirely for reduced motion and
- * data saver). This keeps the mobile Largest Contentful Paint fast.
+ * hero image for bandwidth. It is skipped entirely (the poster stays) for
+ * reduced motion, "Stop animations", data saver and slow connections, and it
+ * pauses while off-screen. This keeps the mobile Largest Contentful Paint fast.
  */
 function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -259,204 +249,79 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
     if (!video) return;
     const root = document.documentElement;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const saveData = Boolean(
-      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
-    );
-    const isStill = () => media.matches || root.hasAttribute("data-a11y-still") || saveData;
+    const isStill = () => media.matches || root.hasAttribute("data-a11y-still");
 
     let visible = true;
-    let mode: "forward" | "reverse" | "scrub" | "fast" = "forward";
-    let lastY = window.scrollY;
-    /** Speed of the rewind half of the boomerang (×): 3 while scrolling down. */
-    let reverseSpeed = 1;
-    let settling = false;
     let frame = 0;
-    let last = 0;
-    let idle: number | undefined;
-    // Scroll anchoring: footage time `anchorT` at scroll position `anchorY`,
-    // with separate rates below and above the anchor.
-    let anchorY = 0;
-    let anchorT = 0;
-    let rateDown = RATE_MAX;
-    let rateUp = RATE_MAX;
-    // Unwrapped (virtual) times; shown through `reflect` so the ends bounce.
-    let target = 0;
-    let head = 0;
-    let reverseT = 0;
+    let lastY = window.scrollY;
+    /** Recent downward scroll (px), fading each frame. */
+    let push = 0;
+    let rate = 1;
+    let fading = false;
 
-    const duration = () => (Number.isFinite(video.duration) ? video.duration : 0);
-    /** First frame in play. */
-    const lo = () => EDGE;
-    const clampRate = (value: number) => Math.min(RATE_MAX, Math.max(RATE_MIN, value));
-    const reflect = (time: number) => {
-      const span = duration() - EDGE - lo();
-      if (span <= 0) return time;
-      const period = span * 2;
-      const m = (((time - lo()) % period) + period) % period;
-      return lo() + (m <= span ? m : period - m);
+    const setRate = (value: number) => {
+      const change = Math.abs(video.playbackRate - value);
+      if (change > 0.02 || (value === 1 && change > 0)) video.playbackRate = value;
     };
-    const seek = (time: number) => {
-      if (!video.seeking && Math.abs(video.currentTime - time) > 0.012) video.currentTime = time;
+    const fade = (to: 0 | 1, seconds: number) => {
+      video.style.transition = seconds ? `opacity ${seconds}s linear` : "none";
+      video.style.opacity = String(to);
     };
-    const headerHeight = () =>
-      parseFloat(getComputedStyle(root).getPropertyValue("--header-h")) || 0;
-    /** The scroll position at which the hero has fully left the screen. */
-    const exitY = () => {
-      const el = section.current;
-      if (!el) return window.innerHeight;
-      return el.getBoundingClientRect().bottom + window.scrollY - headerHeight();
-    };
+    const play = () => void video.play().catch(() => undefined);
 
-    /** The turnaround lands this far (px) before the hero's bottom edge leaves. */
-    const turnMargin = () =>
-      Math.min(170, (section.current?.getBoundingClientRect().height ?? 0) * 0.24);
-
+    const tick = () => {
+      frame = 0;
+      if (isStill() || !visible) return;
+      push *= PUSH_DECAY;
+      if (push < 0.5) push = 0;
+      const target = Math.min(MAX_RATE, 1 + push * RATE_PER_PX);
+      rate += (target - rate) * RATE_EASE;
+      if (Math.abs(rate - target) < 0.01) rate = target;
+      setRate(rate);
+      const length = Number.isFinite(video.duration) ? video.duration : 0;
+      // Start the dissolve so it finishes as the last frame plays.
+      if (length && !fading && !video.paused && (length - video.currentTime) / rate <= DISSOLVE) {
+        fading = true;
+        fade(0, DISSOLVE / Math.max(1, rate));
+      }
+      frame = requestAnimationFrame(tick);
+    };
     const loop = () => {
       if (!frame) frame = requestAnimationFrame(tick);
     };
-    const setRate = (rate: number) => {
-      if (Math.abs(video.playbackRate - rate) > 0.05) video.playbackRate = rate;
-    };
-    const playForward = () => {
-      // play() on a finished clip restarts it from 0: turn around instead.
-      if (video.ended) return playReverse();
-      mode = "forward";
-      setRate(1);
-      if (video.preload !== "auto") video.preload = "auto";
-      if (duration() && video.currentTime < lo() - 0.05) video.currentTime = lo();
-      void video.play().catch(() => undefined);
-      loop();
-    };
-    const playReverse = () => {
-      mode = "reverse";
-      video.pause();
-      setRate(1);
-      reverseT = video.currentTime;
-      loop();
-    };
+
     const sync = () => {
       if (isStill() || !visible) {
         video.pause();
         cancelAnimationFrame(frame);
         frame = 0;
-        last = 0;
-      } else if (mode === "forward") playForward();
-      else loop();
+      } else {
+        if (video.paused && !video.ended) play();
+        loop();
+      }
     };
 
-    const tick = (now: number) => {
-      frame = 0;
-      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-      last = now;
-      if (isStill() || !visible) {
-        last = 0;
-        return;
-      }
-      const length = duration();
-      if (!length) return loop();
-
-      if (mode === "fast") {
-        // Fast-forward: 3× by default, nudged so the footage reaches its
-        // last frame as the hero's bottom edge leaves the screen.
-        if (settling) {
-          settling = false;
-          playForward();
-          return;
-        }
-        const end = length - EDGE;
-        if (video.ended || video.currentTime >= end - 0.06) {
-          // The turnaround: glide back, at 3× while the scroll continues.
-          playReverse();
-          reverseSpeed = FAST;
-          return;
-        }
-        const desired = Math.min(end, anchorT + (window.scrollY - anchorY) * rateDown);
-        const behind = desired - video.currentTime;
-        // A quick flick outruns any playback speed: jump to keep pace.
-        if (behind > 1.2) video.currentTime = Math.min(desired - 0.4, end - 0.05);
-        setRate(Math.min(FAST_MAX, Math.max(1, FAST + behind * 2)));
-        if (video.paused && !video.ended) void video.play().catch(() => undefined);
-      } else if (mode === "scrub") {
-        head += (target - head) * EASE;
-        const settled = Math.abs(target - head) < 0.025;
-        if (settled) head = target;
-        seek(reflect(head));
-        if (settled && settling) {
-          settling = false;
-          // Carry on in the direction the footage was last moving.
-          const span = length - EDGE - lo();
-          const m = (((head - lo()) % (span * 2)) + span * 2) % (span * 2);
-          const movingBack = m > span;
-          if (movingBack || video.currentTime > length - EDGE - 0.3) playReverse();
-          else playForward();
-          return;
-        }
-      } else if (mode === "reverse") {
-        if (settling) {
-          settling = false;
-          reverseSpeed = 1;
-        }
-        reverseT -= dt * reverseSpeed;
-        if (reverseT <= lo()) {
-          seek(lo());
-          playForward();
-          return;
-        }
-        seek(reverseT);
-      } else if (!video.paused && video.currentTime >= length - EDGE - 0.04) {
-        // End of the clip: glide back instead of cutting to the start.
-        playReverse();
-        return;
-      }
-      loop();
+    // The end: the poster (the opening frame) now shows through, so restart
+    // from frame one and bring the footage back without a visible cut.
+    const onEnded = () => {
+      video.currentTime = 0;
+      play();
+    };
+    const onRestarted = () => {
+      if (!fading || video.currentTime > 0.5) return;
+      fading = false;
+      fade(1, 0);
     };
 
     const onScroll = () => {
       const y = window.scrollY;
       const dy = y - lastY;
       lastY = y;
-      if (isStill() || !visible || !duration() || !dy) return;
-      const length = duration();
-      if (dy > 0) {
-        if (mode === "reverse") {
-          // Already rewinding (just turned around): rewind at 3× instead.
-          reverseSpeed = FAST;
-        } else if (mode !== "fast") {
-          mode = "fast";
-          anchorY = y;
-          anchorT = video.currentTime;
-          // Land the turnaround while a sliver of the hero is still on screen.
-          const room = exitY() - turnMargin() - y;
-          rateDown = room > 40 ? Math.max(0, (length - EDGE - anchorT) / room) : 0;
-          if (!video.ended) void video.play().catch(() => undefined);
-        }
-      } else {
-        if (mode !== "scrub") {
-          mode = "scrub";
-          video.pause();
-          setRate(1);
-          anchorY = y;
-          anchorT = video.currentTime;
-          head = target = anchorT;
-          rateUp = anchorY > 40 ? clampRate((anchorT - lo()) / anchorY) : RATE_MAX;
-        }
-        target = anchorT - (anchorY - y) * rateUp;
-      }
-      settling = false;
-      loop();
-      window.clearTimeout(idle);
-      idle = window.setTimeout(() => {
-        settling = true;
+      // Only scrolling down speeds the footage up; scrolling up changes nothing.
+      if (dy > 0 && visible && !isStill()) {
+        push = Math.min(push + dy, (MAX_RATE - 1) / RATE_PER_PX);
         loop();
-      }, 160);
-    };
-
-    const onEnded = () => {
-      if (mode === "forward") playReverse();
-    };
-    // Open on the first frame.
-    const onMetadata = () => {
-      if (video.currentTime < lo() - 0.05) video.currentTime = lo();
+      }
     };
 
     const io = new IntersectionObserver(([entry]) => {
@@ -469,8 +334,8 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
     media.addEventListener("change", sync);
     window.addEventListener("scroll", onScroll, { passive: true });
     video.addEventListener("ended", onEnded);
-    video.addEventListener("loadedmetadata", onMetadata);
-    if (video.readyState >= 1) onMetadata();
+    video.addEventListener("seeked", onRestarted);
+    video.addEventListener("playing", onRestarted);
     sync();
 
     return () => {
@@ -479,16 +344,16 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
       media.removeEventListener("change", sync);
       window.removeEventListener("scroll", onScroll);
       video.removeEventListener("ended", onEnded);
-      video.removeEventListener("loadedmetadata", onMetadata);
-      window.clearTimeout(idle);
+      video.removeEventListener("seeked", onRestarted);
+      video.removeEventListener("playing", onRestarted);
       cancelAnimationFrame(frame);
     };
   }, [section]);
 
-  // Pinned to the top so only the bottom of the clip is trimmed; the right
-  // edge is favoured where the frame is cropped sideways, keeping the vest in view.
-  // Phones: the clip fills the whole hero, framed on the worker at the right.
-  const fit = "absolute inset-0 size-full object-cover object-[93%_50%] md:object-[100%_38%]";
+  // Pinned toward the top so mostly the bottom of the clip is trimmed; the
+  // right edge is favoured where the frame is cropped sideways, keeping the
+  // worker and the RAS vest in view. Phones: framed on the worker at the right.
+  const fit = "absolute inset-0 size-full object-cover object-[91%_50%] md:object-[100%_38%]";
   return (
     <div className="absolute inset-0 -z-20 overflow-hidden">
       {/* The opening frame as a responsive image (phones get a small WebP);
@@ -515,8 +380,8 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
       >
         {attached ? (
           <>
-            <source src="/hero-720.mp4" type="video/mp4" media="(max-width: 767px)" />
-            <source src="/hero.mp4" type="video/mp4" />
+            <source src="/hero-sunrise-720.mp4" type="video/mp4" media="(max-width: 767px)" />
+            <source src="/hero-sunrise-1080.mp4" type="video/mp4" />
           </>
         ) : null}
       </video>

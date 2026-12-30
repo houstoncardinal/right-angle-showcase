@@ -78,7 +78,7 @@ export function WhyChoosePage() {
         kicker={["Why choose RAS", "Mission-first execution."]}
         title="One accountable partner."
         subtitle="Facilities, infrastructure & emergency response contractor"
-        text={why.text}
+        text={fillText(why.text, phrases) || why.textPlain}
         image={why.images.hero}
         actions={
           <>

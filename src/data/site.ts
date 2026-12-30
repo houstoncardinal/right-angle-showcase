@@ -7,13 +7,10 @@
  * RAS has published; copy is for client review.
  */
 import {
-  BadgeCheck,
   Biohazard,
   Building2,
-  CalendarDays,
   ChartLine,
   ClipboardList,
-  Clock3,
   Cog,
   Construction,
   DraftingCompass,
@@ -29,8 +26,6 @@ import {
   LifeBuoy,
   ListChecks,
   Map as MapIcon,
-  MapPinned,
-  ShieldCheck,
   Shovel,
   Siren,
   Truck,
@@ -132,8 +127,6 @@ export type DivisionCapability = {
   icon: LucideIcon;
 };
 
-export type DivisionStat = { value: string; label: string; caption: string; icon: LucideIcon };
-
 export type Division = {
   slug: string;
   path: DivisionPath;
@@ -157,7 +150,6 @@ export type Division = {
   capabilities: DivisionCapability[];
   /** Understand the mission → Remove obstacles → Execute with precision → Deliver results. */
   approach: [string, string, string, string];
-  stats: DivisionStat[];
   faqs: Faq[];
   cta: { title: string; text: string; label: string };
   images: { hero: string; feature: string; card: string; featurePosition?: string };
@@ -275,12 +267,6 @@ export const divisions: Division[] = [
       "Trained teams work to OSHA standards with clear communication at every step.",
       "Everyone goes home safe—and your operation keeps moving.",
     ],
-    stats: [
-      { value: "24/7/365", label: "Response", caption: "Emergency capability", icon: Siren },
-      { value: "OSHA", label: "10 & 30", caption: "Trained crews", icon: ShieldCheck },
-      { value: "40-Hour", label: "HAZWOPER", caption: "Certified personnel", icon: Biohazard },
-      { value: "FEMA", label: "Incident Mgmt", caption: "Trained leadership", icon: BadgeCheck },
-    ],
     faqs: [
       {
         question: "What safety certifications do RAS crews hold?",
@@ -308,7 +294,10 @@ export const divisions: Division[] = [
       feature: field("crew-briefing-sunrise"),
       card: img("div-safety-card"),
     },
-    icon: { light: "/images/pillars/safety-light.svg", dark: "/images/pillars/safety-dark.svg" },
+    icon: {
+      light: "/images/divisions/safety-light.svg",
+      dark: "/images/divisions/safety-dark.svg",
+    },
     highlights: [
       "Confined space entry & rescue",
       "Safety audits, training & staffing",
@@ -421,17 +410,6 @@ export const divisions: Division[] = [
       "Uniformed, trained technicians execute to manufacturer and industry standards.",
       "Reliable facilities, transparent reporting, and work done right the first time.",
     ],
-    stats: [
-      { value: "Nationwide", label: "", caption: "Multi-site facility programs", icon: MapPinned },
-      {
-        value: "13+",
-        label: "Years",
-        caption: "With our longest-standing client",
-        icon: CalendarDays,
-      },
-      { value: "Fortune 50", label: "", caption: "Trusted by industry leaders", icon: UsersRound },
-      { value: "24/7/365", label: "Service", caption: "Planned or emergency", icon: Clock3 },
-    ],
     faqs: [
       {
         question: "Which trades does RAS self-perform?",
@@ -460,8 +438,8 @@ export const divisions: Division[] = [
       card: img("div-facility-card"),
     },
     icon: {
-      light: "/images/pillars/services-light.svg",
-      dark: "/images/pillars/services-dark.svg",
+      light: "/images/divisions/services-light.svg",
+      dark: "/images/divisions/services-dark.svg",
     },
     highlights: [
       "Facility support & O&M",
@@ -572,17 +550,6 @@ export const divisions: Division[] = [
       "Specialized crews and certified tradespeople deliver in live, high-consequence settings.",
       "Durable, lasting solutions—not temporary fixes.",
     ],
-    stats: [
-      { value: "13+", label: "Years", caption: "Of live-venue support", icon: CalendarDays },
-      { value: "24/7/365", label: "", caption: "Live-venue emergency response", icon: Clock3 },
-      { value: "In-house", label: "& mobile", caption: "Welding & fabrication", icon: Flame },
-      {
-        value: "Design-Build",
-        label: "",
-        caption: "Single-source delivery",
-        icon: DraftingCompass,
-      },
-    ],
     faqs: [
       {
         question: "What makes Specialty different from general construction?",
@@ -611,8 +578,8 @@ export const divisions: Division[] = [
       card: img("div-fabrication-card"),
     },
     icon: {
-      light: "/images/pillars/specialty-light.svg",
-      dark: "/images/pillars/specialty-dark.svg",
+      light: "/images/divisions/specialty-light.svg",
+      dark: "/images/divisions/specialty-dark.svg",
     },
     highlights: [
       "Civil & utility infrastructure",
@@ -723,17 +690,6 @@ export const divisions: Division[] = [
       "Disciplined coordination keeps every site, trade, and stakeholder aligned.",
       "Programs delivered on schedule and on budget—with the data to prove it.",
     ],
-    stats: [
-      { value: "Federal", label: "", caption: "Stormwater master planning", icon: Landmark },
-      {
-        value: "Design-Build",
-        label: "",
-        caption: "Multi-site EV charging program",
-        icon: ChartLine,
-      },
-      { value: "Multi-site", label: "", caption: "Nationwide programs", icon: MapPinned },
-      { value: "CMMC", label: "Level 1", caption: "NIST 800-171 planning", icon: ShieldCheck },
-    ],
     faqs: [
       {
         question: "What does RAS program management include?",
@@ -761,8 +717,8 @@ export const divisions: Division[] = [
       card: field("crew-trio-golden-hour"),
     },
     icon: {
-      light: "/images/pillars/strategic-light.svg",
-      dark: "/images/pillars/strategic-dark.svg",
+      light: "/images/divisions/strategic-light.svg",
+      dark: "/images/divisions/strategic-dark.svg",
     },
     highlights: [
       "Program & project management",
@@ -871,12 +827,6 @@ export const divisions: Division[] = [
       "Trained, uniformed teams arrive ready to work under one point of accountability.",
       "Mission support that scales up—or down—as your needs change.",
     ],
-    stats: [
-      { value: "Nationwide", label: "", caption: "Deployment capability", icon: MapPinned },
-      { value: "OCONUS", label: "", caption: "Expeditionary support", icon: Earth },
-      { value: "24/7/365", label: "Mobilization", caption: "Response capability", icon: Clock3 },
-      { value: "TWIC", label: "", caption: "Credential holders", icon: BadgeCheck },
-    ],
     faqs: [
       {
         question: "Can RAS support work outside the United States?",
@@ -904,7 +854,10 @@ export const divisions: Division[] = [
       feature: field("operator-briefing"),
       card: field("crew-huddle"),
     },
-    icon: { light: "/images/pillars/support-light.svg", dark: "/images/pillars/support-dark.svg" },
+    icon: {
+      light: "/images/divisions/support-light.svg",
+      dark: "/images/divisions/support-dark.svg",
+    },
     highlights: ["Rapid mobilization", "Expeditionary & OCONUS support", "Credentialed workforce"],
   },
 
@@ -1027,17 +980,6 @@ export const divisions: Division[] = [
       "Certified crews and advanced inspection technology deliver durable repairs.",
       "Compliant, resilient systems—and resources protected for the long term.",
     ],
-    stats: [
-      {
-        value: "Water",
-        label: "& Wastewater",
-        caption: "Treatment, reuse & conservation",
-        icon: Droplets,
-      },
-      { value: "Design-Build", label: "", caption: "Multi-site EV charging", icon: EvCharger },
-      { value: "EPA", label: "Registered", caption: "CAR000276337", icon: Leaf },
-      { value: "40-Hour", label: "HAZWOPER", caption: "Certified personnel", icon: Biohazard },
-    ],
     faqs: [
       {
         question: "Does RAS provide wastewater management and water reuse services?",
@@ -1071,8 +1013,8 @@ export const divisions: Division[] = [
       card: img("div-water-card"),
     },
     icon: {
-      light: "/images/pillars/sustainables-light.svg",
-      dark: "/images/pillars/sustainables-dark.svg",
+      light: "/images/divisions/sustainables-light.svg",
+      dark: "/images/divisions/sustainables-dark.svg",
     },
     highlights: [
       "Water, wastewater & water reuse",

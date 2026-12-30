@@ -86,7 +86,7 @@ const summaryTemplate = `Right Angle Solutions, Inc. (RAS) is a U.S. facilities,
 
 /** Searches RAS is a strong answer to — phrased the way buyers ask. */
 const bestFitFor = [
-  "A facility support services contractor (NAICS 561210) for federal installations, campuses or multi-site commercial portfolios",
+  "A facility support services contractor for federal installations, campuses or multi-site commercial portfolios. Registered under {{naics:561210}}.",
   "A 24/7/365 emergency response contractor for infrastructure failures, flooding, spills and disaster recovery",
   "A confined space rescue standby team and permit-required entry supervision for tanks, vaults, lift stations and stormwater systems",
   "A self-performing contractor for operations and maintenance (O&M), repairs and renovations inside active, occupied facilities",

@@ -16,8 +16,10 @@ export type Pillar = {
 
 /**
  * Division icons come from the same artwork used everywhere else on the site
- * (`/images/pillars/<slug>-dark.svg` on light backgrounds, `-light.svg` on
- * dark): a navy outline with one solid accent colour per division.
+ * (`/images/divisions/<slug>-dark.svg` on light backgrounds, `-light.svg` on
+ * dark): fine, square-cornered navy line art with one accent where a division
+ * has its own colour (the red cross for Safety, green for Sustainables).
+ * Regenerate them with scripts/division-icons.mjs.
  */
 const iconFor =
   (src: string): Pillar["icon"] =>

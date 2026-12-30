@@ -124,6 +124,13 @@ describe("sentences from live records", () => {
     expect(fillText("Yes, RAS is an {{!mbe_name}}. More.", none)).toBe("");
   });
 
+  it("writes the coverage claim from its record, and drops it when hidden", () => {
+    expect(phrases(seed)["coverage_label"]).toBe("Licensed, bonded and insured");
+    const hidden = phrases(seed.filter((item) => item.slug !== "licensed-bonded-insured"));
+    expect(hidden["coverage_label"]).toBe("");
+    expect(fillText("{{coverage_label}}—with the people.", hidden)).toBe("");
+  });
+
   it("builds the federal list from records", () => {
     expect(phrases(seed)["federal"]).toBe(
       "an active SAM.gov registration (UEI TZGZZKMX8T44, CAGE 6BTA7), CMMC Level 1, PIEE registration, SPRS registration and NIST 800-171 Compliance Planning",

@@ -21,7 +21,6 @@ export const servicePartnerCta = {
   home: "Complex challenges deserve one accountable partner. Let’s talk about what your operation needs next.",
   about:
     "Ready for a partner that shows up? Let’s talk about your facilities, your goals, and what’s next.",
-  why: "Licensed, bonded, insured—and built for the long term. Let’s talk about what your operation needs next.",
   divisions:
     "Six divisions. One relationship. Let’s talk about the capabilities your operation needs.",
 };
@@ -120,18 +119,14 @@ export const communityPartners = [
 export const why = {
   eyebrow: "Why choose RAS",
   title: "One accountable partner.",
-  text: "Licensed, bonded and insured—with the people, expertise, and execution to deliver complex work anywhere in the country.",
+  /** {{coverage_label}} comes from /admin › Credentials; `textPlain` is used if that record is hidden. */
+  text: "{{coverage_label}}—with the people, expertise, and execution to deliver complex work anywhere in the country.",
+  textPlain:
+    "The people, expertise, and execution to deliver complex work anywhere in the country.",
   label: "Partner with RAS",
   coast: {
     title: "Nationwide reach. Rapid response.",
     text: "A skilled, agile team with field offices across the country—known for rapid response and unwavering reliability wherever our partners need us.",
-  },
-  safety: {
-    eyebrow: "Safety first",
-    title: "Everyone goes home safe.",
-    text: "We are licensed, bonded and insured. As our partner, you can always expect professional, uniformed, trained team members on site with modern equipment—every day.",
-    registrationsTitle: "Regulatory and Compliance Registration Numbers",
-    promise: "Delivered with assurance of safety.",
   },
   industries: {
     title: "Industries we serve",

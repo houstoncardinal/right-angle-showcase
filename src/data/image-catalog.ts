@@ -200,6 +200,8 @@ export const IMAGE_ALT: Record<string, string> = {
   "/images/ras/water-stormwater.jpg": "Labeled storm water piping in a facility utility space",
   "/images/hero-site-lead.jpg":
     "RAS site lead in a hard hat and branded safety vest overlooking a large steel-frame construction site with tower cranes at sunset",
+  "/images/hero-sunrise-poster.jpg":
+    "RAS site lead in a hard hat and branded safety vest watching the sun rise over a steel-frame construction site with tower cranes",
   "/images/hero-video-poster.jpg":
     "RAS site lead overlooking a large steel-frame construction site with tower cranes at sunset",
 };

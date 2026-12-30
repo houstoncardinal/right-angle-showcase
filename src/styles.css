@@ -1228,13 +1228,22 @@ html[data-a11y-noimg] main video {
 }
 
 /* ------------------------------------------------------ Emergency top bar -- */
+/* Quiet navy strip; red is kept for the phone number (the call button). */
 .emergency-bar {
-  background: linear-gradient(180deg, #cf1431, #bd0e2b);
-  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.18);
-  transition: background-color 200ms ease;
+  background: var(--navy-deep);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06);
 }
-.emergency-bar:hover {
-  background: linear-gradient(180deg, #bd0e2b, #a50d26);
+.emergency-bar .emergency-icon {
+  color: #ff5a6e; /* a lighter safety red that reads clearly on navy */
+}
+.emergency-call {
+  background: linear-gradient(180deg, #cf1431, var(--safety-red));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: background 200ms ease;
+}
+.emergency-bar:hover .emergency-call,
+.emergency-bar:focus-visible .emergency-call {
+  background: linear-gradient(180deg, var(--safety-red), var(--safety-red-hover));
 }
 
 /* ----------------------------------------------------------- Touch targets --

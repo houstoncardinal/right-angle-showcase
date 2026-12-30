@@ -161,6 +161,12 @@ export function CapabilitiesPage() {
  * with thumbnails—every capability visible without scrolling far.
  */
 function CapabilityGrid() {
+  // A card's NAICS label shows only a code that is live in /admin › Credentials.
+  const { items } = useCredentials();
+  const liveCodes = new Set(
+    items.filter((item) => item.category === "naics").map((item) => item.number),
+  );
+  const primaryCode = (codes: readonly string[]) => codes.find((code) => liveCodes.has(code));
   return (
     <section
       id="core-capabilities"
@@ -247,7 +253,9 @@ function CapabilityGrid() {
                   </span>
                   <span className="mt-auto flex items-center justify-between gap-3 pt-3.5">
                     <span className="font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                      {capability.naics.length ? `NAICS ${capability.naics[0]}` : capability.kicker}
+                      {primaryCode(capability.naics)
+                        ? `NAICS ${primaryCode(capability.naics)}`
+                        : capability.kicker}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-brand">
                       Explore

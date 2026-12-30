@@ -358,7 +358,7 @@ export const SEED_CREDENTIALS: SeedCredential[] = [
   training("hazwoper-40", "HAZWOPER 40", "HAZWOPER 40", "biohazard"),
   training("confined-space", "Confined Space", "Confined Space", "life-buoy"),
   training("twic", "TWIC Credential Holders", "TWIC", "id-card", {
-    logoUrl: "/images/badges/twic-seal.png",
+    logoUrl: "/images/badges/twic-dhs.png",
     logoAlt: "TWIC — Transportation Worker Identification Credential",
     placements: ["wcu_safety", ...SUMMARIES, "logo_strip", "menu_badges"],
   }),

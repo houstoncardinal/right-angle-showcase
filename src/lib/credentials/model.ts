@@ -482,6 +482,8 @@ export function phrases(items: PublicCredential[]): Record<string, string> {
     usdot: usdot && shownNumber(usdot) ? `USDOT ${shownNumber(usdot)}` : "",
     mc: mc && shownNumber(mc) ? `MC ${shownNumber(mc)}` : "",
     coverage: coverage ? coverage.name.toLowerCase() : "",
+    /** The same record as written, for the start of a sentence ("Licensed, bonded and insured"). */
+    coverage_label: coverage ? coverage.name : "",
     naics_count: naics.length ? String(naics.length) : "",
     naics_primary: (() => {
       const primary = naics.find((item) => /primary/i.test(item.description));
