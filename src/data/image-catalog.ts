@@ -182,7 +182,7 @@ export const IMAGE_ALT: Record<string, string> = {
   "/images/ras/safety-environmental-team.jpg":
     "RAS supervisors with a crew member in a protective suit and respirator during hazardous work",
   "/images/ras/safety-hero.jpg":
-    "Safety observer in a high-visibility vest monitoring a crane operation beside covered trailers",
+    "RAS safety observer in a branded high-visibility vest monitoring a crane operation beside covered trailers",
   "/images/ras/safety-priority.jpg":
     "Safety observer in a high-visibility vest monitoring a crane operation",
   "/images/ras/safety-rescue.jpg":
@@ -195,7 +195,8 @@ export const IMAGE_ALT: Record<string, string> = {
     "Technician working beneath large process piping in a tight crawl space",
   "/images/ras/water-hero.jpg":
     "RAS technician in a harness working at a large pipe flange inside a confined space",
-  "/images/ras/water-specialty.jpg": "Technician installing vertical turbine pumps in a pump room",
+  "/images/ras/water-specialty.jpg":
+    "RAS technician in a branded safety vest installing vertical turbine pumps in a pump room",
   "/images/ras/water-stormwater.jpg": "Labeled storm water piping in a facility utility space",
   "/images/hero-site-lead.jpg":
     "RAS site lead in a hard hat and branded safety vest overlooking a large steel-frame construction site with tower cranes at sunset",

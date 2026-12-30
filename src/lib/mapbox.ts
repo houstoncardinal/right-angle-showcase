@@ -122,22 +122,52 @@ const NAVY = {
   boundary: "#0f1830",
 };
 
-/** The admin's light map: porcelain land, mist water, white borders, logo navy. */
+/**
+ * The admin's light map: cool porcelain land, a slate-blue sea, crisp white
+ * state lines, and every label in deep ink on a white halo so it reads on any
+ * area colour. Canada and Mexico recede; the US sits on a soft shadow.
+ */
 export const LIGHT_MAP = {
-  land: "#f4f6fa",
-  water: "#dfe5f0",
+  land: "#f1f4f8",
+  water: "#d3dcea",
   boundary: "#ffffff",
   /** States outside every service area. */
-  base: "#d3d9e6",
+  base: "#dbe1eb",
   /** Hover tint and selected outline: the logo navy. */
   accent: "#334a76",
+  /** Every label on the light map. */
+  ink: "#101c36",
+  /** The soft shadow under the country. */
+  shadow: "rgba(16, 28, 54, 0.13)",
+  /** Map label fonts (Mapbox-hosted glyphs). */
+  font: ["DIN Pro Medium", "Arial Unicode MS Regular"],
+  fontBold: ["DIN Pro Bold", "Arial Unicode MS Bold"],
 } as const;
+
+/** WCAG relative luminance of a #rrggbb colour. */
+export function luminance(hex: string) {
+  const value = hex.replace("#", "");
+  const full = value.length === 3 ? [...value].map((c) => c + c).join("") : value;
+  const [r, g, b] = [0, 2, 4].map((at) => {
+    const channel = parseInt(full.slice(at, at + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Label colour for text on `fill`: the map ink, or white on fills too dark for it. */
+export function labelInkFor(fill: string) {
+  const l = luminance(fill);
+  const ink = luminance(LIGHT_MAP.ink);
+  return (l + 0.05) / (ink + 0.05) >= 1.05 / (l + 0.05) ? LIGHT_MAP.ink : "#ffffff";
+}
 
 type StyledMap = InstanceType<MapboxModule["Map"]>;
 
 /** Recolours the base style and returns the first label layer (fills go under it). */
 export function brandStyle(map: StyledMap, tone: MapTone = "dark"): string | undefined {
-  const colors = tone === "light" ? LIGHT_MAP : NAVY;
+  const light = tone === "light";
+  const colors = light ? LIGHT_MAP : NAVY;
   const layers = map.getStyle()?.layers ?? [];
   for (const layer of layers) {
     try {
@@ -147,6 +177,15 @@ export function brandStyle(map: StyledMap, tone: MapTone = "dark"): string | und
         map.setPaintProperty(layer.id, "fill-color", colors.water);
       else if (layer.id.startsWith("land") && layer.type === "fill")
         map.setPaintProperty(layer.id, "fill-opacity", 0.25);
+      else if (light && layer.type === "symbol") {
+        // The light map draws its own state names (see engine.ts); cities wait
+        // until you zoom in, and neighbouring countries' labels fade back.
+        if (layer.id === "state-label" || layer.id === "continent-label")
+          map.setLayoutProperty(layer.id, "visibility", "none");
+        else if (layer.id.startsWith("settlement")) map.setLayerZoomRange(layer.id, 5.5, 24);
+        else if (layer.id === "country-label")
+          map.setPaintProperty(layer.id, "text-color", "#8792a8");
+      }
     } catch {
       // A layer Mapbox renamed: leave it as is.
     }

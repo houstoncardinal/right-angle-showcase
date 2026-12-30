@@ -138,7 +138,17 @@ export async function checkSupabaseSchema(): Promise<{ ok: boolean; missing: str
   const results = await Promise.all(
     SUPABASE_TABLES.map(async (table) => {
       const { error } = await db.from(table).select("*", { count: "exact", head: true });
-      return error ? table : null;
+      if (!error) return null;
+      // Only a table that really isn't there counts as missing schema. Anything
+      // else (timeout, network, 5xx) is a connection problem: throw, so storage
+      // retries instead of switching to a different store.
+      if (
+        error.code === "PGRST205" ||
+        error.code === "42P01" ||
+        /does not exist|could not find the table/i.test(error.message ?? "")
+      )
+        return table;
+      throw new Error(`[supabase] ${table}: ${error.message || "unreachable"}`);
     }),
   );
   const missing = results.filter(

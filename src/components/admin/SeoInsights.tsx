@@ -9,8 +9,8 @@
  *             Console is connected, how the page actually ranks for it
  *
  * Every number comes from a live source: the site audit (each page's HTML as
- * Google receives it), the site's own analytics (real visits only, never the
- * demo sample) and Google Search Console. Nothing is estimated or sampled.
+ * Google receives it), the site's own analytics (real visits) and Google
+ * Search Console. Nothing is estimated or sampled.
  */
 import {
   AlertOctagon,

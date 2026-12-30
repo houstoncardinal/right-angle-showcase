@@ -69,6 +69,7 @@ import {
   timeAgo,
   type PillTone,
 } from "./kit";
+import { saveFailed } from "./admin-feedback";
 
 type ReviewData = Awaited<ReturnType<typeof getReviewAdmin>>;
 const KEY = ["site-review-admin"] as const;
@@ -145,8 +146,9 @@ function useSetPageStatus() {
       }
       return { before };
     },
-    onError: (_error, _vars, context) => {
+    onError: (error, _vars, context) => {
       if (context?.before) client.setQueryData(KEY, context.before);
+      saveFailed(error);
     },
     onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });
@@ -276,7 +278,11 @@ function Readiness({
           <Gauge
             value={total ? approved / total : 0}
             label="Pages signed off"
-            detail={`${approved} of ${total || "—"} approved`}
+            detail={
+              total
+                ? `${approved} of ${total} approved`
+                : "Page list builds on the first review visit"
+            }
             size={128}
             color={VIZ.good}
           />
@@ -470,8 +476,9 @@ function useUpdateFeedback() {
         });
       return { before };
     },
-    onError: (_error, _vars, context) => {
+    onError: (error, _vars, context) => {
       if (context?.before) client.setQueryData(KEY, context.before);
+      saveFailed(error);
     },
     onSuccess: (item) => {
       const current = client.getQueryData<ReviewData>(KEY);
@@ -499,8 +506,9 @@ function useDeleteFeedback() {
         });
       return { before: current };
     },
-    onError: (_error, _id, context) => {
+    onError: (error, _id, context) => {
       if (context?.before) client.setQueryData(KEY, context.before);
+      saveFailed(error);
     },
     onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });

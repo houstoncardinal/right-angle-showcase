@@ -410,7 +410,7 @@ export function BlogArticle({
               <span className="mt-[0.55em] h-px w-6 shrink-0 bg-brand" aria-hidden="true" />
               <span>
                 {post.cover.caption}{" "}
-                <span className="text-muted-foreground/60">Photo: Right Angle Solutions</span>
+                <span className="text-muted-foreground">Photo: Right Angle Solutions</span>
               </span>
             </figcaption>
           ) : null}

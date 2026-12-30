@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { PAGE_CACHE_TAG } from "./lib/live-updates";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -47,9 +48,9 @@ function isH3SwallowedErrorBody(body: string): boolean {
 /**
  * Public pages are the same for every visitor, so Netlify's edge may keep a
  * copy: fresh for 30 s, then served instantly while a new copy renders in the
- * background (up to 5 min). Admin edits (credentials, locations, jobs, posts)
- * therefore reach the public pages within about half a minute, and every
- * deploy clears the cache. The dashboard, review pages, APIs and server
+ * background (up to 5 min). Every admin save that affects the site clears
+ * these copies straight away (cache tag below), so the next page load shows
+ * the change; every deploy clears them too. The dashboard, review pages, APIs and server
  * functions are never cached.
  */
 const NEVER_CACHE = /^\/(admin|review|api|_server|_serverFn|__)/;
@@ -66,6 +67,8 @@ function withEdgeCache(request: Request, response: Response): Response {
     "public, durable, s-maxage=30, stale-while-revalidate=300",
   );
   headers.set("Netlify-Vary", "query");
+  // Lets an admin save clear every cached page at once (lib/site-updates.server.ts).
+  headers.set("Netlify-Cache-Tag", PAGE_CACHE_TAG);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

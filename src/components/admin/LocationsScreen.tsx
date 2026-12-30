@@ -637,7 +637,7 @@ function IconAction({
       disabled={disabled}
       className={cn(
         "grid place-items-center rounded-lg text-slate-500 transition-colors disabled:pointer-events-none disabled:opacity-30",
-        small ? "h-4.5 w-7" : "size-9",
+        small ? "h-6 w-7" : "size-9",
         danger ? "hover:bg-rose-50 hover:text-rose-600" : "hover:bg-slate-100 hover:text-slate-900",
       )}
     >

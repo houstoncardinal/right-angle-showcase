@@ -4,7 +4,8 @@
  * In order of preference:
  *  1. Supabase (./supabase-store), once SUPABASE_URL and the secret
  *     SUPABASE_SERVICE_ROLE_KEY are set and docs/supabase/schema.sql has been
- *     applied. Tables have Row Level Security with no public access.
+ *     applied. Tables have Row Level Security with no public access. When
+ *     Supabase is configured it is the only store (see kv()).
  *  2. A Netlify Blobs store ("ras-admin"), emulated by the Netlify Vite
  *     plugin during `npm run dev` and provided by Netlify in production.
  *  3. Process memory, where neither is available; the dashboard says so.
@@ -151,14 +152,36 @@ export async function blobsKV(): Promise<KV | null> {
   }
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The store every admin save and site read goes through.
+ *
+ * Once Supabase is configured (URL + secret key), it is the only store: a
+ * connection blip is retried, and if the database still can't be reached the
+ * call fails with a clear message. It never quietly writes to Netlify Blobs
+ * or memory instead, where a save would look done but never reach the
+ * database. Blobs/memory are only used where Supabase isn't set up at all
+ * (or its tables haven't been created yet).
+ */
 export function kv(): Promise<KV> {
   kvPromise ??= (async () => {
-    const supabase = await trySupabase();
+    let supabase = await trySupabase();
+    for (let attempt = 1; !supabase && databaseStatus.state === "error" && attempt < 3; attempt++) {
+      await wait(250 * attempt);
+      supabase = await trySupabase();
+    }
     if (supabase) return supabase;
-    // Supabase is set up but not ready yet (e.g. the schema isn't applied):
-    // check again in a minute so it switches over without a redeploy.
-    if (databaseStatus.state !== "not-configured" && databaseStatus.state !== "needs-secret-key")
-      setTimeout(resetStorage, 60_000);
+    if (databaseStatus.state === "error") {
+      kvPromise = undefined; // try again on the next call
+      const { visibleError } = await import("./form-security");
+      throw visibleError(
+        "Couldn’t reach the database just now, so nothing was saved. Please try again in a moment.",
+      );
+    }
+    // Supabase is set up but its tables aren't there yet: check again in a
+    // minute so it switches over without a redeploy.
+    if (databaseStatus.state === "needs-schema") setTimeout(resetStorage, 60_000);
     const blobs = await blobsKV();
     if (blobs) return blobs;
     console.warn("[storage] Using in-memory storage.");

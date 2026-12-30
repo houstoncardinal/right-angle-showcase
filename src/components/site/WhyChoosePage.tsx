@@ -299,7 +299,12 @@ function Testimonials() {
           title="In our partners’ words."
           lead={why.testimonials.text}
         />
-        <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 lg:mt-10">
+        {/* On phones this row scrolls sideways, so it takes keyboard focus for the arrow keys. */}
+        <ul
+          tabIndex={0}
+          aria-labelledby="testimonials-title"
+          className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-brand md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 lg:mt-10"
+        >
           {testimonials.map((testimonial, index) => (
             <li key={testimonial.name} className="w-[85%] shrink-0 snap-center md:w-auto">
               <figure

@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Clock3,
   Eye,
+  Globe2,
   MousePointerClick,
   Percent,
   Radio,
@@ -30,7 +31,13 @@ import {
 } from "recharts";
 
 import { usStates } from "@/data/us-map";
-import { EVENTS, INTERACTIONS, type EventName, type InteractionName } from "@/data/admin";
+import {
+  EVENTS,
+  INTERACTIONS,
+  LEAD_EVENTS,
+  type EventName,
+  type InteractionName,
+} from "@/data/admin";
 import {
   Empty,
   Fill,
@@ -50,6 +57,7 @@ import {
   useAdminData,
   useAnalytics,
   type Analytics,
+  EmptyNote,
 } from "./kit";
 import { CallsPanel } from "./CallsPanel";
 import { CoverageMap, SectionPerformance } from "./InsightPanels";
@@ -77,8 +85,9 @@ const STATE_NAMES: Record<string, string> = Object.fromEntries(
 const DEPTH_LABELS = ["Under 25%", "25–49%", "50–74%", "75–100%"];
 
 /** Actions that turn visitors into customers (EVENTS only, not interactions like searches). */
-export const conversionsOf = (rows: Rows) =>
-  sumBy(rows, (day) => sumBy(Object.keys(EVENTS), (name) => day.events[name] ?? 0));
+/** Leads in a period (see LEAD_EVENTS: real contact, not button clicks). */
+export const leadsOf = (rows: Rows) =>
+  sumBy(rows, (day) => sumBy([...LEAD_EVENTS], (name) => day.events[name] ?? 0));
 
 /**
  * Visits (sessions) in a period. Older days predate visit tracking, so fall
@@ -90,7 +99,7 @@ export const visitsOf = (rows: Rows) =>
 /** Share of visits with a lead action, capped at 100% (one visit can call twice). */
 export const leadRate = (rows: Rows) => {
   const visits = visitsOf(rows);
-  return visits ? Math.min(100, (conversionsOf(rows) / visits) * 100) : 0;
+  return visits ? Math.min(100, (leadsOf(rows) / visits) * 100) : 0;
 };
 
 const shortDate = (date: string) =>
@@ -245,7 +254,7 @@ function Overview({ current, previous }: { current: Rows; previous: Rows }) {
   const visitors = sumBy(current, (d) => d.visitorCount);
   const views = sumBy(current, (d) => d.views);
   const visits = visitsOf(current);
-  const conversions = conversionsOf(current);
+  const conversions = leadsOf(current);
   const rate = leadRate(current);
   const prevRate = leadRate(previous);
 
@@ -254,13 +263,23 @@ function Overview({ current, previous }: { current: Rows; previous: Rows }) {
     label: pageLabel(row.key),
   }));
   const sources = mergeCounts(current.map((d) => d.referrers));
-  const events = (Object.keys(EVENTS) as EventName[])
+  // Leads first, then actions that only show interest (opens, directions, hiring).
+  const actionLabel = (name: string) =>
+    (EVENTS as Record<string, string>)[name] ??
+    (INTERACTIONS as Record<string, string>)[name] ??
+    name;
+  const isLead = (name: string) => (LEAD_EVENTS as readonly string[]).includes(name);
+  const events = [
+    ...LEAD_EVENTS,
+    ...(Object.keys(EVENTS) as EventName[]).filter((name) => !isLead(name)),
+  ]
     .map((name) => ({
       key: name,
-      label: EVENTS[name],
+      label: actionLabel(name),
+      lead: isLead(name),
       value: sumBy(current, (d) => d.events[name] ?? 0),
     }))
-    .sort((a, b) => b.value - a.value);
+    .sort((a, b) => Number(b.lead) - Number(a.lead) || b.value - a.value);
   const live = current
     .flatMap((d) => d.recent)
     .filter((entry) => Date.now() - new Date(entry.t).getTime() < 30 * 60_000);
@@ -271,7 +290,7 @@ function Overview({ current, previous }: { current: Rows; previous: Rows }) {
 
   return (
     <Stack>
-      <KpiRow className="md:grid-cols-5">
+      <KpiRow className="md:grid-cols-3 xl:grid-cols-5">
         <Kpi
           label="Visitors"
           value={visitors.toLocaleString()}
@@ -303,8 +322,8 @@ function Overview({ current, previous }: { current: Rows; previous: Rows }) {
           label="Leads"
           value={conversions.toLocaleString()}
           current={conversions}
-          previous={conversionsOf(previous)}
-          hint="Calls, requests, forms, emails"
+          previous={leadsOf(previous)}
+          hint="Calls, emails, forms & requests sent"
           icon={<MousePointerClick />}
         />
         <Kpi
@@ -346,8 +365,8 @@ function Overview({ current, previous }: { current: Rows; previous: Rows }) {
         <Panel
           fill
           className="lg:col-span-4"
-          title="Leads by type"
-          subtitle="Actions that turn visitors into customers"
+          title="Visitor actions"
+          subtitle="Leads first; opens and clicks show interest"
         >
           <ul className="-my-1 divide-y divide-slate-100">
             {events.map((event) => (
@@ -363,6 +382,11 @@ function Overview({ current, previous }: { current: Rows; previous: Rows }) {
                   ) : (
                     event.label
                   )}
+                  {event.lead ? (
+                    <span className="ml-1.5 rounded bg-emerald-50 px-1.5 py-px text-[0.68rem] font-medium text-emerald-700">
+                      Lead
+                    </span>
+                  ) : null}
                 </span>
                 <span className="font-semibold tabular-nums text-brand-ink">{event.value}</span>
               </li>
@@ -412,7 +436,9 @@ function Overview({ current, previous }: { current: Rows; previous: Rows }) {
               ))}
             </ul>
           ) : (
-            <p className="py-6 text-center text-sm text-slate-500">Waiting for visitors…</p>
+            <EmptyNote icon={<Radio aria-hidden="true" />}>
+              Waiting for visitors. Anyone on the website shows here within seconds.
+            </EmptyNote>
           )}
         </Panel>
       </Grid>
@@ -518,7 +544,7 @@ function Audience({ current }: { current: Rows }) {
             </ul>
           </div>
         ) : (
-          <p className="py-6 text-center text-sm text-slate-500">No visits yet.</p>
+          <EmptyNote icon={<Globe2 aria-hidden="true" />}>No visits yet.</EmptyNote>
         )}
         <div className="mt-3 border-t border-slate-100 pt-3">
           <RankList rows={browsers} empty="No browser data yet." max={5} />

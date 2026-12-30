@@ -20,21 +20,24 @@ import {
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import {
-  chipElement,
+  AREA_CHIP_LAYER,
+  areaChipAt,
   fitOnResize,
+  moveOfficeLabel,
   onMarker,
   paintAreas,
   pinElement,
   showAll,
   stateAt,
+  syncAreaChips,
+  syncOfficeLabels,
   trackHover,
   useLatest,
   useMapbox,
   useMapboxWanted,
-  areaLngLat,
 } from "@/components/site/mapbox/engine";
 import { US_MAP_VIEWBOX, usStates } from "@/data/us-map";
-import { LIGHT_MAP } from "@/lib/mapbox";
+import { LIGHT_MAP, MAPBOX_TOKEN, labelInkFor } from "@/lib/mapbox";
 import {
   areaLabelAt,
   clampPoint,
@@ -431,7 +434,9 @@ export function LocationsMapEditor({
           </span>
           {!wantMapbox ? (
             <span className="ml-auto pl-4 text-slate-400 max-xl:hidden">
-              Add VITE_MAPBOX_TOKEN to zoom to street level.
+              {MAPBOX_TOKEN
+                ? "This browser can’t show the street-level map."
+                : "Add VITE_MAPBOX_TOKEN to zoom to street level."}
             </span>
           ) : null}
         </div>
@@ -441,6 +446,9 @@ export function LocationsMapEditor({
 }
 
 /* --------------------------------------------------------- SVG engine -- */
+
+/** Northeastern states too small to fit a label at country scale. */
+const UNLABELLED = new Set(["RI", "DE", "CT", "NJ", "MD", "DC", "MA", "VT", "NH"]);
 
 function SvgEngine({
   offices,
@@ -517,28 +525,74 @@ function SvgEngine({
             });
         }}
       >
-        {usStates.map((state) => (
-          <path
-            key={state.code}
-            d={state.d}
-            data-state={state.code}
-            onMouseEnter={() => onHover(state.code)}
-            onMouseLeave={() => onHover(null)}
-            onClick={(event) => {
-              if (tool === "place") return;
-              event.stopPropagation();
-              onStateClick(state.code);
-            }}
-            style={{ fill: fill(state.code) }}
-            className={cn(
-              "cursor-pointer stroke-white transition-[filter] duration-150 [stroke-width:1.2] hover:brightness-95",
-              marked.includes(state.code) && "stroke-[var(--lux-accent)] [stroke-width:2.5]",
-            )}
-          />
-        ))}
+        <defs>
+          <filter id="map-lift" x="-5%" y="-5%" width="110%" height="115%">
+            <feDropShadow
+              dx="0"
+              dy="2.5"
+              stdDeviation="3.5"
+              floodColor="#101c36"
+              floodOpacity="0.14"
+            />
+          </filter>
+          <filter id="map-chip" x="-20%" y="-40%" width="140%" height="190%">
+            <feDropShadow
+              dx="0"
+              dy="1.5"
+              stdDeviation="2"
+              floodColor="#101c36"
+              floodOpacity="0.2"
+            />
+          </filter>
+        </defs>
+        <g filter="url(#map-lift)">
+          {usStates.map((state) => (
+            <path
+              key={state.code}
+              d={state.d}
+              data-state={state.code}
+              onMouseEnter={() => onHover(state.code)}
+              onMouseLeave={() => onHover(null)}
+              onClick={(event) => {
+                if (tool === "place") return;
+                event.stopPropagation();
+                onStateClick(state.code);
+              }}
+              style={{ fill: fill(state.code) }}
+              className={cn(
+                "cursor-pointer stroke-white transition-[filter] duration-150 [stroke-width:1.2] hover:brightness-95",
+                marked.includes(state.code) && "stroke-[var(--lux-accent)] [stroke-width:2.5]",
+              )}
+            />
+          ))}
+        </g>
+        {/* State codes in ink on a white halo (white on dark area colours). */}
+        <g aria-hidden="true" className="pointer-events-none">
+          {usStates
+            .filter((state) => !UNLABELLED.has(state.code))
+            .map((state) => {
+              const ink = labelInkFor(fill(state.code));
+              return (
+                <text
+                  key={state.code}
+                  x={state.c[0]}
+                  y={state.c[1] + 4}
+                  textAnchor="middle"
+                  className="font-display text-[12.5px] font-semibold uppercase tracking-[0.12em] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:3px]"
+                  style={{
+                    fill: ink,
+                    fillOpacity: 0.82,
+                    stroke: ink === "#ffffff" ? "rgb(16 28 54 / 0.4)" : "rgb(255 255 255 / 0.85)",
+                  }}
+                >
+                  {state.code}
+                </text>
+              );
+            })}
+        </g>
         {areas.map((area) => {
           const [x, y] = areaLabelAt(area);
-          const width = area.short.length * 7 + 28;
+          const width = area.short.length * 9.5 + 40;
           return (
             <g
               key={area.id}
@@ -551,18 +605,25 @@ function SvgEngine({
             >
               <rect
                 x={-width / 2}
-                y={-12}
+                y={-15}
                 width={width}
-                height={24}
-                rx={12}
-                className="fill-white/95 stroke-[rgb(13_24_48/0.12)]"
+                height={30}
+                rx={15}
+                filter="url(#map-chip)"
+                className="fill-white stroke-[rgb(16_28_54/0.12)]"
               />
-              <circle cx={-width / 2 + 12} cy={0} r={4.5} fill={area.color} />
+              <circle
+                cx={-width / 2 + 15}
+                cy={0}
+                r={5.5}
+                fill={area.color}
+                className="stroke-[rgb(16_28_54/0.18)]"
+              />
               <text
-                x={6}
-                y={4.5}
+                x={9}
+                y={5}
                 textAnchor="middle"
-                className="pointer-events-none fill-[var(--lux-ink)] font-display text-[12px] font-semibold uppercase tracking-[0.1em]"
+                className="pointer-events-none fill-[var(--lux-ink)] font-display text-[14.5px] font-bold uppercase tracking-[0.14em]"
               >
                 {area.short}
               </text>
@@ -589,11 +650,11 @@ function SvgEngine({
               <circle cx={at[0]} cy={at[1]} r={16} fill="transparent" />
               {hq ? (
                 <rect
-                  x={at[0] - 6.5}
-                  y={at[1] - 6.5}
-                  width={13}
-                  height={13}
-                  rx={2}
+                  x={at[0] - 7.5}
+                  y={at[1] - 7.5}
+                  width={15}
+                  height={15}
+                  rx={3}
                   className={cn(
                     "stroke-white [stroke-width:2.5]",
                     item.moved ? "fill-white stroke-safety-red" : "fill-safety-red",
@@ -603,7 +664,7 @@ function SvgEngine({
                 <circle
                   cx={at[0]}
                   cy={at[1]}
-                  r={6.5}
+                  r={7.5}
                   className={cn(
                     "stroke-white [stroke-width:2.5]",
                     item.moved ? "fill-white stroke-safety-red" : "fill-safety-red",
@@ -611,11 +672,16 @@ function SvgEngine({
                 />
               )}
               <text
-                x={at[0] + 13}
-                y={at[1] + 5}
-                className="pointer-events-none fill-[var(--lux-ink)] font-display text-[14px] font-semibold uppercase tracking-[0.06em] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px] [stroke:#ffffff]"
+                x={at[0] + 14}
+                y={at[1] + 5.5}
+                className="pointer-events-none fill-[var(--lux-ink)] font-display text-[16px] font-bold uppercase tracking-[0.06em] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] [stroke:#ffffff]"
               >
                 {item.office.city}
+                {hq ? (
+                  <tspan dx={6} className="fill-safety-red text-[12px]">
+                    HQ
+                  </tspan>
+                ) : null}
               </text>
             </g>
           );
@@ -644,8 +710,19 @@ function MapboxEngine(props: EngineProps) {
     const handOff = latest.current.onFitReady;
     handOff?.(() => showAll(map, HINT_ROOM));
     trackHover(map, (state) => latest.current.onHover(state?.code ?? null));
+    map.on("mouseenter", AREA_CHIP_LAYER, () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+    map.on("mouseleave", AREA_CHIP_LAYER, () => {
+      map.getCanvas().style.cursor = latest.current.tool === "place" ? "crosshair" : "";
+    });
     map.on("click", (event) => {
       if (onMarker(event)) return;
+      const chip = latest.current.tool === "place" ? null : areaChipAt(map, event.point);
+      if (chip) {
+        latest.current.onAreaClick(chip);
+        return;
+      }
       const code = stateAt(map, event.point);
       const now = latest.current;
       const at: LngLat = [event.lngLat.lng, event.lngLat.lat];
@@ -670,56 +747,71 @@ function MapboxEngine(props: EngineProps) {
   }, [mapbox, props.tool]);
 
   const { offices, areas, tool } = props;
+  // Area names: drawn in the map so they move clear of pins and each other.
   useEffect(() => {
     if (mapbox.status !== "ready") return;
-    const { map, gl, states } = mapbox;
-    const markers = [
-      ...areas.map((area) => {
-        const element = chipElement(area, `${area.name}: edit`);
-        element.addEventListener("click", () => latest.current.onAreaClick(area.id));
-        return new gl.Marker({ element }).setLngLat(areaLngLat(area, states)).addTo(map);
-      }),
-      ...offices.map((item) => {
-        const { office } = item;
-        const element = pinElement({
-          label: `${office.city}, ${stateName(office.state)}: ${tool === "select" ? "drag to move, click to edit" : office.label}`,
-          city: office.city,
-          hq: office.kind === "headquarters",
-          side: office.labelSide,
+    syncAreaChips(mapbox.map, areas, mapbox.states);
+  }, [mapbox, areas]);
+
+  useEffect(() => {
+    if (mapbox.status !== "ready") return;
+    const { map, gl } = mapbox;
+    syncOfficeLabels(
+      map,
+      offices.map((item) => ({
+        id: item.office.id,
+        city: item.office.city,
+        hq: item.office.kind === "headquarters",
+        published: item.office.published,
+        lngLat: item.lngLat,
+      })),
+    );
+    const markers = offices.map((item) => {
+      const { office } = item;
+      const element = pinElement({
+        label: `${office.city}, ${stateName(office.state)}: ${tool === "select" ? "drag to move, click to edit" : office.label}`,
+        city: office.city,
+        hq: office.kind === "headquarters",
+        side: office.labelSide,
+      });
+      // The name is drawn by the map (syncOfficeLabels); the pin is just the dot.
+      element.classList.add("map-pin--bare");
+      if (tool === "select") element.classList.add("map-pin--draggable");
+      if (item.moved) element.classList.add("map-pin--ghost");
+      if (!office.published) element.style.opacity = "0.55";
+      let dragged = false;
+      const marker = new gl.Marker({ element, draggable: tool === "select" })
+        .setLngLat(item.lngLat)
+        .addTo(map);
+      marker.on("dragstart", () => {
+        dragged = true;
+        element.classList.add("map-pin--dragging");
+      });
+      marker.on("drag", () => {
+        const { lng, lat } = marker.getLngLat();
+        moveOfficeLabel(map, office.id, [lng, lat]);
+      });
+      marker.on("dragend", () => {
+        element.classList.remove("map-pin--dragging");
+        const { lng, lat } = marker.getLngLat();
+        const code = stateAt(map, map.project([lng, lat]));
+        const at: LngLat = [Math.round(lng * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5];
+        latest.current.onPinMove(office.id, {
+          pin: pointForLngLat(at, code ?? office.state),
+          lngLat: at,
+          droppedIn: code,
         });
-        if (tool === "select") element.classList.add("map-pin--draggable");
-        if (item.moved) element.classList.add("map-pin--ghost");
-        if (!office.published) element.style.opacity = "0.55";
-        let dragged = false;
-        const marker = new gl.Marker({ element, draggable: tool === "select" })
-          .setLngLat(item.lngLat)
-          .addTo(map);
-        marker.on("dragstart", () => {
-          dragged = true;
-          element.classList.add("map-pin--dragging");
-        });
-        marker.on("dragend", () => {
-          element.classList.remove("map-pin--dragging");
-          const { lng, lat } = marker.getLngLat();
-          const code = stateAt(map, map.project([lng, lat]));
-          const at: LngLat = [Math.round(lng * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5];
-          latest.current.onPinMove(office.id, {
-            pin: pointForLngLat(at, code ?? office.state),
-            lngLat: at,
-            droppedIn: code,
-          });
-          window.setTimeout(() => {
-            dragged = false;
-          }, 0);
-        });
-        element.addEventListener("click", () => {
-          if (!dragged) latest.current.onPinClick(office.id);
-        });
-        return marker;
-      }),
-    ];
+        window.setTimeout(() => {
+          dragged = false;
+        }, 0);
+      });
+      element.addEventListener("click", () => {
+        if (!dragged) latest.current.onPinClick(office.id);
+      });
+      return marker;
+    });
     return () => markers.forEach((marker) => marker.remove());
-  }, [mapbox, offices, areas, tool, latest]);
+  }, [mapbox, offices, tool, latest]);
 
   if (mapbox.status === "failed")
     return (

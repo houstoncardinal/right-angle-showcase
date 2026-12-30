@@ -9,8 +9,9 @@
  *   solicitations, pre-solicitations and sources-sought notices.
  *
  * Every search is scoped to the company's own NAICS codes and states, which
- * the browser sends from the credentials record. Results are cached in memory
- * so the public APIs are called a few times a day, not on every visit.
+ * the browser sends from the credentials record. USAspending results are
+ * cached in memory; SAM.gov results are saved in the database (see below), so
+ * the public APIs are called a few times a day, not on every visit.
  */
 
 const USASPENDING = "https://api.usaspending.gov/api/v2";
@@ -23,7 +24,6 @@ const HEADERS = {
 /** Contracts only (definitive contracts, purchase orders, delivery orders, BPA calls). */
 const CONTRACT_TYPES = ["A", "B", "C", "D"];
 const INTEL_TTL = 6 * 60 * 60 * 1000;
-const OPPORTUNITY_TTL = 3 * 60 * 60 * 1000;
 
 export type ContractFilters = {
   naics: string[];
@@ -88,10 +88,20 @@ export type OpportunityReport =
   | { connected: false; reason: "missing-key" | "rejected" }
   | {
       connected: true;
+      /** When the oldest of the shown results was fetched. */
       fetchedAt: string;
       days: number;
       opportunities: Opportunity[];
+      /** NAICS codes whose search failed this time (older results still show). */
       errors: string[];
+      /** NAICS codes with no saved results yet. */
+      notLoaded: string[];
+      /** NAICS codes with saved results (fresh or older). */
+      loaded: number;
+      /** SAM.gov's daily quota is used up until this time (ISO). */
+      throttledUntil: string | null;
+      /** SAM.gov refused the key this time; saved results still show. */
+      rejected: boolean;
     };
 
 /* -------------------------------------------------------------- Cache -- */
@@ -380,6 +390,94 @@ type RawOpportunity = {
   pointOfContact?: { fullName?: string; email?: string; phone?: string }[] | null;
 };
 
+/* SAM.gov results are saved per NAICS code in the database, so changing
+ * filters, reloading, and every server copy reuse them instead of searching
+ * again. That matters: a personal SAM.gov key gets only a few searches a day
+ * (a key from an account with a role on the company's SAM.gov entity gets
+ * 1,000). Searches stop at the first "quota used up" answer and pause until
+ * SAM.gov says they can resume; a failed search is never saved as "no bids". */
+const OPP_PREFIX = "contracts/opps/";
+const OPP_THROTTLE = "contracts/opps-throttle";
+/** How old saved results may be before a normal visit searches again. */
+const OPP_MAX_AGE = 12 * 60 * 60 * 1000;
+/** Refresh only re-searches codes older than this. */
+const OPP_REFRESH_AGE = 30 * 60 * 1000;
+/** Stop starting new searches after this long, so the request finishes in time. */
+const OPP_TIME_BUDGET = 7000;
+const OPP_PARALLEL = 4;
+
+type SavedCode = { at: string; days: number; items: Opportunity[] };
+type Searched =
+  { ok: true; items: Opportunity[] } | { ok: false; status: number; retryAt?: string };
+
+function toOpportunity(raw: RawOpportunity, today: string): Opportunity | null {
+  const id = raw.noticeId ?? "";
+  if (!id) return null;
+  if (raw.active && raw.active.toLowerCase() !== "yes") return null;
+  if (/award/i.test(raw.type ?? "")) return null;
+  const due = raw.responseDeadLine ? raw.responseDeadLine.slice(0, 10) : null;
+  if (due && due < today) return null;
+  const path = (raw.fullParentPathName ?? "").split(".").map((part) => part.trim());
+  const contact = raw.pointOfContact?.[0];
+  return {
+    id,
+    title: (raw.title ?? "Untitled notice").trim(),
+    solicitation: raw.solicitationNumber ?? null,
+    agency: titleCase(path[0] ?? ""),
+    office: titleCase(path.slice(1).join(" · ")),
+    type: raw.type ?? "Notice",
+    setAside: raw.typeOfSetAsideDescription ?? null,
+    setAsideCode: raw.typeOfSetAside ?? null,
+    posted: raw.postedDate ?? null,
+    due,
+    dueAt: raw.responseDeadLine ?? null,
+    naics: raw.naicsCode ?? null,
+    city: raw.placeOfPerformance?.city?.name ?? null,
+    state: raw.placeOfPerformance?.state?.code ?? null,
+    url: raw.uiLink ?? `https://sam.gov/opp/${encodeURIComponent(id)}/view`,
+    contact: contact
+      ? {
+          name: contact.fullName ?? null,
+          email: contact.email ?? null,
+          phone: contact.phone ?? null,
+        }
+      : null,
+  };
+}
+
+async function searchCode(apiKey: string, code: string, days: number): Promise<Searched> {
+  const url = new URL(SAM);
+  url.searchParams.set("api_key", apiKey);
+  url.searchParams.set("postedFrom", samDate(new Date(Date.now() - days * 86_400_000)));
+  url.searchParams.set("postedTo", samDate(new Date()));
+  url.searchParams.set("ncode", code);
+  url.searchParams.set("limit", "1000");
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json", "User-Agent": HEADERS["User-Agent"] },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (response.status === 429) {
+      const header = Date.parse(response.headers.get("retry-after") ?? "");
+      return {
+        ok: false,
+        status: 429,
+        ...(Number.isFinite(header) ? { retryAt: new Date(header).toISOString() } : {}),
+      };
+    }
+    if (!response.ok) return { ok: false, status: response.status };
+    const body = (await response.json()) as { opportunitiesData?: RawOpportunity[] };
+    const today = isoDay(new Date());
+    const items = (body.opportunitiesData ?? [])
+      .map((raw) => toOpportunity(raw, today))
+      .filter((item): item is Opportunity => item !== null);
+    return { ok: true, items };
+  } catch (error) {
+    console.warn("[contracts] SAM.gov", code, error);
+    return { ok: false, status: 0 };
+  }
+}
+
 export async function opportunities(
   naics: string[],
   states: string[],
@@ -388,86 +486,76 @@ export async function opportunities(
 ): Promise<OpportunityReport> {
   const apiKey = process.env["SAM_GOV_API_KEY"]?.trim();
   if (!apiKey) return { connected: false, reason: "missing-key" };
-  const key = `opps:${naics.join(",")}:${states.join(",")}:${days}`;
-  return cached<OpportunityReport>(key, OPPORTUNITY_TTL, fresh, async () => {
-    const to = new Date();
-    const from = new Date(Date.now() - days * 86_400_000);
-    const errors: string[] = [];
-    let rejected = false;
-    // One request per NAICS code (SAM.gov takes a single code per search).
-    const batches = await Promise.all(
-      naics.slice(0, 12).map(async (code) => {
-        const url = new URL(SAM);
-        url.searchParams.set("api_key", apiKey);
-        url.searchParams.set("postedFrom", samDate(from));
-        url.searchParams.set("postedTo", samDate(to));
-        url.searchParams.set("ncode", code);
-        url.searchParams.set("limit", "200");
-        try {
-          const response = await fetch(url, {
-            headers: { Accept: "application/json", "User-Agent": HEADERS["User-Agent"] },
-            signal: AbortSignal.timeout(25_000),
-          });
-          if (response.status === 401 || response.status === 403) rejected = true;
-          if (!response.ok) throw new Error(`SAM.gov answered ${response.status}`);
-          const body = (await response.json()) as { opportunitiesData?: RawOpportunity[] };
-          return body.opportunitiesData ?? [];
-        } catch (error) {
-          console.warn("[contracts] SAM.gov", code, error);
-          errors.push(code);
-          return [];
-        }
-      }),
-    );
-    if (rejected && batches.every((batch) => !batch.length))
-      return { connected: false, reason: "rejected" };
+  const { kv } = await import("./store");
+  const store = await kv();
+  const codes = [...new Set(naics)];
+  const saved = new Map<string, SavedCode>();
+  await Promise.all(
+    codes.map(async (code) => {
+      const record = await store.get<SavedCode>(OPP_PREFIX + code);
+      if (record?.days === days) saved.set(code, record);
+    }),
+  );
 
-    const today = isoDay(new Date());
-    const seen = new Set<string>();
-    const list: Opportunity[] = [];
-    for (const raw of batches.flat()) {
-      const id = raw.noticeId ?? "";
-      if (!id || seen.has(id)) continue;
-      seen.add(id);
-      if (raw.active && raw.active.toLowerCase() !== "yes") continue;
-      if (/award/i.test(raw.type ?? "")) continue;
-      const due = raw.responseDeadLine ? raw.responseDeadLine.slice(0, 10) : null;
-      if (due && due < today) continue;
-      const state = raw.placeOfPerformance?.state?.code ?? null;
-      if (states.length && state && !states.includes(state)) continue;
-      const path = (raw.fullParentPathName ?? "").split(".").map((part) => part.trim());
-      const contact = raw.pointOfContact?.[0];
-      list.push({
-        id,
-        title: (raw.title ?? "Untitled notice").trim(),
-        solicitation: raw.solicitationNumber ?? null,
-        agency: titleCase(path[0] ?? ""),
-        office: titleCase(path.slice(1).join(" · ")),
-        type: raw.type ?? "Notice",
-        setAside: raw.typeOfSetAsideDescription ?? null,
-        setAsideCode: raw.typeOfSetAside ?? null,
-        posted: raw.postedDate ?? null,
-        due,
-        dueAt: raw.responseDeadLine ?? null,
-        naics: raw.naicsCode ?? null,
-        city: raw.placeOfPerformance?.city?.name ?? null,
-        state,
-        url: raw.uiLink ?? `https://sam.gov/opp/${encodeURIComponent(id)}/view`,
-        contact: contact
-          ? {
-              name: contact.fullName ?? null,
-              email: contact.email ?? null,
-              phone: contact.phone ?? null,
-            }
-          : null,
-      });
+  const started = Date.now();
+  const pause = await store.get<{ until: string }>(OPP_THROTTLE);
+  let throttledUntil = pause && Date.parse(pause.until) > started ? pause.until : null;
+  let rejected = false;
+  const errors: string[] = [];
+  const maxAge = fresh ? OPP_REFRESH_AGE : OPP_MAX_AGE;
+  // Never-searched codes first, then the oldest results.
+  const due = codes
+    .filter((code) => {
+      const record = saved.get(code);
+      return !record || started - Date.parse(record.at) > maxAge;
+    })
+    .sort((a, b) => (saved.get(a)?.at ?? "").localeCompare(saved.get(b)?.at ?? ""));
+
+  for (let i = 0; i < due.length && !throttledUntil && !rejected; i += OPP_PARALLEL) {
+    if (Date.now() - started > OPP_TIME_BUDGET) break;
+    const round = due.slice(i, i + OPP_PARALLEL);
+    const results = await Promise.all(round.map((code) => searchCode(apiKey, code, days)));
+    for (const [index, result] of results.entries()) {
+      const code = round[index] as string;
+      if (result.ok) {
+        const record: SavedCode = { at: new Date().toISOString(), days, items: result.items };
+        saved.set(code, record);
+        await store.set(OPP_PREFIX + code, record);
+      } else if (result.status === 429) {
+        // SAM.gov says when the quota resets; otherwise wait an hour.
+        const until = result.retryAt ?? new Date(Date.now() + 3_600_000).toISOString();
+        if (!throttledUntil || until > throttledUntil) throttledUntil = until;
+      } else if (result.status === 401 || result.status === 403) {
+        rejected = true;
+      } else errors.push(code);
     }
-    return {
-      connected: true,
-      fetchedAt: new Date().toISOString(),
-      days,
-      opportunities: list,
-      errors,
-    };
-  });
+  }
+  if (throttledUntil && throttledUntil !== pause?.until)
+    await store.set(OPP_THROTTLE, { until: throttledUntil });
+  if (rejected && !saved.size) return { connected: false, reason: "rejected" };
+
+  const today = isoDay(new Date());
+  const seen = new Set<string>();
+  const list: Opportunity[] = [];
+  for (const code of codes) {
+    for (const item of saved.get(code)?.items ?? []) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      if (item.due && item.due < today) continue;
+      if (states.length && item.state && !states.includes(item.state)) continue;
+      list.push(item);
+    }
+  }
+  const times = [...saved.values()].map((record) => record.at).sort();
+  return {
+    connected: true,
+    fetchedAt: times[0] ?? new Date().toISOString(),
+    days,
+    opportunities: list,
+    errors,
+    notLoaded: codes.filter((code) => !saved.has(code)),
+    loaded: saved.size,
+    throttledUntil,
+    rejected,
+  };
 }

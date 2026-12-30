@@ -3,7 +3,6 @@
  * here is derived from the same data the detail pages render, so a card's
  * preview always matches the page it links to.
  */
-import { capabilities } from "./capabilities";
 import type { PastPerformance } from "./company";
 import type { Market } from "./markets";
 import { divisions } from "./site";
@@ -37,27 +36,4 @@ export function projectDetails(item: PastPerformance): PanelDetails {
 export function projectLink(item: PastPerformance, current?: string) {
   const lead = item.divisions.find((path) => path !== current) ?? item.divisions[0];
   return lead ? { to: lead, cta: `Explore the ${divisionTitle(lead)} division` } : {};
-}
-
-type WaterKind = "systems" | "wastewater" | "reuse" | "stormwater";
-
-/** The water cards: the matching scope text from the water capability page. */
-export function waterDetails(kind: WaterKind): PanelDetails {
-  const scope = capabilities.find((item) => item.id === "stormwater-water-systems")?.scope ?? [];
-  const scopeText = (title: string) => scope.find((entry) => entry.title === title)?.text;
-
-  switch (kind) {
-    case "systems":
-      return {
-        summary: [scopeText("Pump & lift stations"), scopeText("Pipelines")]
-          .filter(Boolean)
-          .join(" "),
-      };
-    case "wastewater":
-      return { summary: scopeText("Wastewater management") };
-    case "reuse":
-      return { summary: scopeText("Water reuse & conservation") };
-    case "stormwater":
-      return { summary: scopeText("Drainage & stormwater") };
-  }
 }

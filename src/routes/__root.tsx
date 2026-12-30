@@ -19,10 +19,13 @@ import { NotFoundPage } from "@/components/site/NotFoundPage";
 import { REVIEW_PATH } from "@/data/site-review";
 import { trackEvent, useSiteAnalytics } from "@/lib/analytics";
 import { A11Y_BOOT_SCRIPT } from "@/lib/a11y";
+import { ZOD_BOOT_SCRIPT } from "@/lib/zod-csp";
 import { siteGraph } from "@/lib/schema";
+import { scriptJson } from "@/lib/seo";
 
 import { IconSprite } from "@/components/site/icons";
 import { CredentialsProvider, credentialsQuery } from "@/components/site/credentials/context";
+import { LiveUpdates } from "@/components/site/LiveUpdates";
 import { setCredentialSnapshot, setLocationPhrases } from "@/lib/credentials/snapshot";
 import { LocationsProvider, locationsQuery } from "@/components/site/locations/context";
 import { locationPhrases } from "@/lib/locations/model";
@@ -139,9 +142,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       // Applies saved accessibility preferences before first paint (no flash).
       { children: A11Y_BOOT_SCRIPT },
+      // Keeps zod within the Content-Security-Policy (see lib/zod-csp.ts).
+      { children: ZOD_BOOT_SCRIPT },
       {
         type: "application/ld+json",
-        children: JSON.stringify({
+        children: scriptJson({
           "@context": "https://schema.org",
           "@graph": siteGraph(loaderData?.credentials.items ?? []),
         }),
@@ -183,6 +188,7 @@ function RootComponent() {
       <QueryClientProvider client={queryClient}>
         <LocationsProvider initial={locations}>
           <CredentialsProvider initial={credentials}>
+            <LiveUpdates />
             {/* Required: nested routes render here. */}
             <Outlet />
           </CredentialsProvider>
@@ -195,6 +201,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LocationsProvider initial={locations}>
         <CredentialsProvider initial={credentials}>
+          <LiveUpdates />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-3 focus:font-display focus:font-semibold focus:uppercase focus:text-primary-foreground"

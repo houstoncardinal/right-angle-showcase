@@ -14,6 +14,22 @@ export const canonicalUrl = (path: string) =>
 type JsonLd = Record<string, unknown>;
 
 /**
+ * JSON for an inline <script> tag. Script contents are raw HTML to the
+ * browser, so a value containing "</script>" (a credential name, job or
+ * article title typed in the dashboard) would end the tag and run whatever
+ * follows. Escaping <, > and & as \u escapes keeps the JSON identical to
+ * parsers while making it inert as HTML; U+2028/2029 are escaped too.
+ */
+export function scriptJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+/**
  * The page's branded share card (scripts/og-images.mjs), if it has one. Job
  * postings share the Careers card; blog articles use their own cover photo.
  */
@@ -87,7 +103,7 @@ export function pageHead({
       ? [
           {
             type: "application/ld+json",
-            children: JSON.stringify({ "@context": "https://schema.org", "@graph": schema }),
+            children: scriptJson({ "@context": "https://schema.org", "@graph": schema }),
           },
         ]
       : [],

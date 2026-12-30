@@ -1,14 +1,17 @@
 /**
- * /admin › Form submissions: the right-hand pane before a message is opened.
- * The inbox at a glance: where it stands, the last eight weeks of messages,
- * what people ask about and how they found the site. Every row filters the list.
+ * /admin › Leads: the right-hand pane before a lead is opened. The pipeline
+ * at a glance (how many leads sit in each stage), the last eight weeks of
+ * leads, what people ask about and how they found the site. Every row filters
+ * the list.
  */
 import { useMemo } from "react";
 
-import { SUBMISSION_TAGS, type Submission, type SubmissionStatus } from "@/data/admin";
+import { SUBMISSION_TAGS, type Submission } from "@/data/admin";
+import { LEAD_STAGES, followUp, leadStage, type LeadStage } from "@/data/leads";
 import { BarList, Columns, Heatmap, SegmentBar } from "./charts";
 import { VIZ, countByDay, lastDays } from "./chart-utils";
 import { Panel } from "./kit";
+import { STAGE_COLOR } from "./lead-ui";
 
 const WEEKS = 8;
 
@@ -18,7 +21,7 @@ export function InboxInsights({
   onSearch,
 }: {
   submissions: Submission[];
-  onView: (view: "all" | SubmissionStatus | "emergency") => void;
+  onView: (view: "all" | LeadStage | "follow" | "emergency") => void;
   onSearch: (query: string) => void;
 }) {
   const real = useMemo(() => submissions.filter((item) => !item.spam), [submissions]);
@@ -64,7 +67,8 @@ export function InboxInsights({
   const interests = tally((item) => item.fields.interest);
   const sources = tally((item) => item.context?.source);
 
-  const status = (id: SubmissionStatus) => real.filter((item) => item.status === id).length;
+  const inStage = (id: LeadStage) => real.filter((item) => leadStage(item) === id).length;
+  const waiting = real.filter((item) => followUp(item)).length;
   const recent = weeks
     .slice(-4)
     .reduce((sum, week) => sum + (week.values[0] ?? 0) + (week.values[1] ?? 0), 0);
@@ -76,24 +80,25 @@ export function InboxInsights({
     <Panel
       fill
       className="hidden lg:flex"
-      title="Inbox at a glance"
-      subtitle={`${real.length} message${real.length === 1 ? "" : "s"} in all · ${recent} in the last 4 weeks${spam ? ` · ${spam} caught as spam` : ""}`}
+      title="Leads at a glance"
+      subtitle={`${real.length} lead${real.length === 1 ? "" : "s"} in all · ${recent} in the last 4 weeks${spam ? ` · ${spam} caught as spam` : ""}`}
     >
       <div className="space-y-6">
-        <section aria-label="Where the inbox stands">
+        <section aria-label="Where the leads stand">
           <SegmentBar
-            label="Messages by status"
-            parts={[
-              { label: "New", value: status("new"), color: VIZ.brand },
-              { label: "In progress", value: status("in_progress"), color: VIZ.teal },
-              { label: "Closed", value: status("closed"), color: VIZ.slate },
-            ]}
+            label="Leads by stage"
+            parts={LEAD_STAGES.map((stage) => ({
+              label: stage.label,
+              value: inStage(stage.id),
+              color: STAGE_COLOR[stage.id],
+            }))}
           />
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {(
               [
-                ["new", "Open new"],
-                ["in_progress", "Open in progress"],
+                ["new", `New · ${inStage("new")}`],
+                ...(waiting ? ([["follow", `Need a follow-up · ${waiting}`]] as const) : []),
+                ["quoted", `Quoted · ${inStage("quoted")}`],
               ] as const
             ).map(([id, text]) => (
               <button
@@ -120,12 +125,12 @@ export function InboxInsights({
           </div>
         </section>
 
-        <section aria-label="Messages per week">
+        <section aria-label="Leads per week">
           <h3 className="mb-2 text-[0.72rem] font-semibold text-slate-500">
-            Messages per week, last {WEEKS} weeks
+            Leads per week, last {WEEKS} weeks
           </h3>
           <Columns
-            label="Messages per week"
+            label="Leads per week"
             height={150}
             data={weeks}
             series={[
@@ -139,7 +144,7 @@ export function InboxInsights({
           <section aria-label="What people ask about">
             <h3 className="mb-1.5 text-[0.72rem] font-semibold text-slate-500">What they need</h3>
             <BarList
-              empty="No messages yet"
+              empty="No leads yet"
               rows={interests.map(([key, value]) => ({
                 key,
                 label: key,
@@ -169,7 +174,7 @@ export function InboxInsights({
           <h3 className="mb-2 text-[0.72rem] font-semibold text-slate-500">
             Daily activity, last 6 months
           </h3>
-          <Heatmap days={heat} label="Messages per day" unit="messages" />
+          <Heatmap days={heat} label="Leads per day" unit="leads" />
         </section>
       </div>
     </Panel>

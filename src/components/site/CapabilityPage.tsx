@@ -117,7 +117,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         id="scope"
         variant="cards"
         className="bg-white"
-        eyebrow="What's included"
+        eyebrow="What’s included"
         // The hero's sub-headline becomes this section's headline, so the page
         // reads as one argument instead of repeating the H1.
         title={

@@ -6,6 +6,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SiteScope } from "./live-updates";
 
 import {
   BID_STAGE_IDS,
@@ -17,6 +18,10 @@ import {
   type TrackedBid,
 } from "@/data/pipeline";
 import { all, kv } from "./store";
+
+/** Clears cached pages and tells open pages to reload (see lib/live-updates.ts). */
+const announce = async (...scopes: SiteScope[]) =>
+  (await import("./site-updates.server")).announceSiteChange(...scopes);
 
 const noticeId = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
 const text = (max: number) => z.string().trim().max(max);
@@ -79,7 +84,7 @@ export const trackBid = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const store = await kv();
     const now = new Date().toISOString();
-    return store.update<TrackedBid>(key(data.id), (current) => {
+    const saved = await store.update<TrackedBid>(key(data.id), (current) => {
       if (current) return current;
       return {
         id: data.id,
@@ -98,6 +103,8 @@ export const trackBid = createServerFn({ method: "POST" })
         history: [{ at: now, text: "Added to the pipeline" }],
       };
     });
+    await announce("pipeline");
+    return saved;
   });
 
 /** Saves changes to a tracked bid. Stage moves are kept in its history. */
@@ -119,7 +126,7 @@ export const updateBid = createServerFn({ method: "POST" })
     const { id, ...patch } = data;
     const existing = await store.get<TrackedBid>(key(id));
     if (!existing) throw new Error("That bid isn't in the pipeline anymore.");
-    return store.update<TrackedBid>(key(id), (current) => {
+    const saved = await store.update<TrackedBid>(key(id), (current) => {
       const bid = current ?? existing;
       const now = new Date().toISOString();
       let history = bid.history;
@@ -148,6 +155,8 @@ export const updateBid = createServerFn({ method: "POST" })
       };
       return next;
     });
+    await announce("pipeline");
+    return saved;
   });
 
 /** Stops tracking a bid. */
@@ -156,5 +165,6 @@ export const removeBid = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const store = await kv();
     await store.remove(key(data.id));
+    await announce("pipeline");
     return { id: data.id };
   });

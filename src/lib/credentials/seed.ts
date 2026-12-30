@@ -358,7 +358,7 @@ export const SEED_CREDENTIALS: SeedCredential[] = [
   training("hazwoper-40", "HAZWOPER 40", "HAZWOPER 40", "biohazard"),
   training("confined-space", "Confined Space", "Confined Space", "life-buoy"),
   training("twic", "TWIC Credential Holders", "TWIC", "id-card", {
-    logoUrl: "/images/badges/twic.png",
+    logoUrl: "/images/badges/twic-seal.png",
     logoAlt: "TWIC — Transportation Worker Identification Credential",
     placements: ["wcu_safety", ...SUMMARIES, "logo_strip", "menu_badges"],
   }),
@@ -405,6 +405,33 @@ export const SEED_CREDENTIALS: SeedCredential[] = [
     verification: "needs_confirmation",
     source: CAP_STATEMENT,
   },
+
+  /* Industry associations, added at RAS's request (12/29/2026): the logo strip
+     and Why Choose Us › Certifications & Identifiers. */
+  ...(
+    [
+      [
+        "ccpia",
+        "Certified Commercial Property Inspectors Association (CCPIA)",
+        "CCPIA",
+        "ccpia.png",
+      ],
+      ["aia", "The American Institute of Architects (AIA)", "AIA", "aia.svg"],
+      ["seia", "Solar Energy Industries Association (SEIA)", "SEIA", "seia.png"],
+      ["wef", "Water Environment Federation (WEF)", "WEF", "wef.svg"],
+    ] as const
+  ).map(([slug, name, shortLabel, file]): SeedCredential => ({
+    slug,
+    category: "membership",
+    name,
+    shortLabel,
+    logoUrl: `/images/badges/${file}`,
+    logoAlt: name,
+    icon: "users",
+    placements: ["wcu_identifiers", "logo_strip"],
+    verification: "needs_confirmation",
+    source: "Requested by RAS for the logo strip (12/29/2026)",
+  })),
 
   /* Certifications and identifiers. */
   {

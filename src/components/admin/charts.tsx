@@ -95,10 +95,26 @@ function useWidth<T extends HTMLElement>() {
 }
 
 /** Whether a fill is light enough to need dark text on it. */
-const isLight = (hex: string) => {
+/** WCAG relative luminance of a #rrggbb colour. */
+const luminance = (hex: string) => {
   const value = Number.parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
-  return 0.299 * r + 0.587 * g + 0.114 * b > 170;
+  const linear = (channel: number) => {
+    const c = channel / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return (
+    0.2126 * linear((value >> 16) & 255) +
+    0.7152 * linear((value >> 8) & 255) +
+    0.0722 * linear(value & 255)
+  );
+};
+/** Ink for labels on light segments: deep enough for 4.5:1 on every mid-tone. */
+const LABEL_INK = "#0d1424";
+/** True when dark ink reads better than white on this colour (higher WCAG contrast). */
+const isLight = (hex: string) => {
+  const l = luminance(hex);
+  const dark = luminance(LABEL_INK);
+  return (l + 0.05) / (dark + 0.05) > 1.05 / (l + 0.05);
 };
 
 /** Two decimals: server and browser then draw identical markup. */
@@ -308,7 +324,7 @@ export function SegmentBar({
                   flexGrow: part.value,
                   flexBasis: 0,
                   background: part.color,
-                  color: isLight(part.color) ? "#1b2540" : "#ffffff",
+                  color: isLight(part.color) ? LABEL_INK : "#ffffff",
                 }}
               >
                 {fits ? text : null}
@@ -678,7 +694,7 @@ export function TileMap({
                 ])
               }
               onBlur={tip.hide}
-              className="block size-[18px] rounded-[5px] shadow-[inset_0_-1px_0_rgb(0_0_0/0.12),inset_0_1px_0_rgb(255_255_255/0.35)] transition hover:scale-[1.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none sm:size-5"
+              className="block size-6 rounded-[5px] shadow-[inset_0_-1px_0_rgb(0_0_0/0.12),inset_0_1px_0_rgb(255_255_255/0.35)] transition hover:scale-[1.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none sm:size-5"
               style={{ background: tile.color }}
             />
           </li>

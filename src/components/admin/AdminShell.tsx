@@ -1,9 +1,12 @@
 /**
  * The RAS Command Center frame: a light sidebar that always shows every
- * section (desktop), a top bar with search (⌘K) and Create, a bottom tab bar
- * on phones, and the notices that apply everywhere (sample data, temporary
- * storage). On desktop the frame fills the window and each screen fits it.
+ * section (desktop; collapses to an icon rail), a top bar with breadcrumb,
+ * search (⌘K) and Create, a bottom tab bar on phones, keyboard shortcuts
+ * (G then a letter, ? for the list), and the notices that apply everywhere
+ * (offline, temporary storage). On desktop the frame fills the window and
+ * each screen fits it.
  */
+import { useIsFetching } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   BadgeCheck,
@@ -13,6 +16,10 @@ import {
   Command,
   CornerDownLeft,
   ExternalLink,
+  Keyboard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  WifiOff,
   FileText,
   Globe2,
   Inbox,
@@ -25,16 +32,18 @@ import {
   Plus,
   Rocket,
   Search,
-  Sparkles,
   TriangleAlert,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Toaster } from "sonner";
 
+import { INTERNAL_VISITS_KEY } from "@/data/admin";
 import { searchItems } from "@/data/site";
 import { isPending } from "@/data/site-review";
 import { cn } from "@/lib/utils";
-import { useAdminData, useAnalytics, useCareers, useSetDemoMode } from "./kit";
+import { trapTab } from "./admin-feedback";
+import { useAdminData, useAnalytics, useCareers } from "./kit";
 import { useLaunchReview } from "./LaunchReviewScreen";
 import { usePipeline } from "./BidPipeline";
 import { pipelineSummary } from "@/data/pipeline";
@@ -58,6 +67,8 @@ type NavItem = {
   label: string;
   icon: typeof Inbox;
   hint: string;
+  /** Second key of the "G then …" shortcut. */
+  key: string;
 };
 
 const SECTIONS: { heading: string; items: NavItem[] }[] = [
@@ -66,12 +77,14 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
     items: [
       {
         to: "/admin",
+        key: "d",
         label: "Command center",
         icon: LayoutDashboard,
         hint: "Today at a glance",
       },
       {
         to: "/admin/analytics",
+        key: "a",
         label: "Analytics",
         icon: BarChart3,
         hint: "Visitors, pages and behavior",
@@ -83,24 +96,28 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
     items: [
       {
         to: "/admin/requests",
-        label: "Form submissions",
+        key: "l",
+        label: "Leads",
         icon: Inbox,
-        hint: "Contact form leads",
+        hint: "Every lead and the sales pipeline: new, contacted, quoted, won",
       },
       {
         to: "/admin/service-requests",
+        key: "s",
         label: "Service requests",
         icon: ClipboardCheck,
         hint: "Request Service (Jobber) activity",
       },
       {
         to: "/admin/contracts",
+        key: "f",
         label: "Gov contracts",
         icon: Landmark,
         hint: "Open federal bids, recompetes and market intelligence",
       },
       {
         to: "/admin/careers",
+        key: "j",
         label: "Careers",
         icon: BriefcaseBusiness,
         hint: "Job listings and applicants",
@@ -112,30 +129,35 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
     items: [
       {
         to: "/admin/launch-review",
+        key: "r",
         label: "Launch readiness",
         icon: Rocket,
         hint: "Suggested edits and page sign-offs before launch",
       },
       {
         to: "/admin/website",
+        key: "w",
         label: "Website & SEO",
         icon: Globe2,
         hint: "Search rankings health, page speed and fixes",
       },
       {
         to: "/admin/credentials",
+        key: "c",
         label: "Licenses & Credentials",
         icon: BadgeCheck,
         hint: "Licenses, registrations, training and NAICS codes",
       },
       {
         to: "/admin/locations",
+        key: "m",
         label: "Locations",
         icon: MapPin,
         hint: "Headquarters, offices and service areas on the maps",
       },
       {
         to: "/admin/blog",
+        key: "b",
         label: "Blog",
         icon: Newspaper,
         hint: "Articles that bring in new clients",
@@ -145,6 +167,56 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
 ];
 
 const ALL_ITEMS = SECTIONS.flatMap((section) => section.items);
+const SECTION_OF = Object.fromEntries(
+  SECTIONS.flatMap((section) => section.items.map((item) => [item.to, section.heading])),
+) as Record<AdminPath, string>;
+
+const RAIL_KEY = "ras-admin-rail";
+
+/** Desktop sidebar: full, or collapsed to icons (remembered per browser). */
+function useRail() {
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    try {
+      setCollapsed(window.localStorage.getItem(RAIL_KEY) === "collapsed");
+    } catch {
+      // Private mode: keep the full sidebar.
+    }
+  }, []);
+  const toggle = () =>
+    setCollapsed((value) => {
+      try {
+        window.localStorage.setItem(RAIL_KEY, value ? "full" : "collapsed");
+      } catch {
+        // Not remembered; still toggles.
+      }
+      return !value;
+    });
+  return [collapsed, toggle] as const;
+}
+
+/** Whether the browser has a connection (true while rendering on the server). */
+function useOnline() {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  return online;
+}
+
+const typing = (target: EventTarget | null) => {
+  const element = target as HTMLElement | null;
+  return Boolean(
+    element && (/^(INPUT|TEXTAREA|SELECT)$/.test(element.tagName) || element.isContentEditable),
+  );
+};
 const TITLES = Object.fromEntries(ALL_ITEMS.map((item) => [item.to, item.label])) as Record<
   AdminPath,
   string
@@ -158,6 +230,42 @@ const TAB_BAR: AdminPath[] = [
   "/admin/credentials",
 ];
 
+/**
+ * The team's own visits to the website aren't counted in Analytics: opening
+ * the dashboard marks this browser as internal. The switch counts it again.
+ */
+function InternalVisits() {
+  const [counted, setCounted] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(INTERNAL_VISITS_KEY);
+      if (stored === null) window.localStorage.setItem(INTERNAL_VISITS_KEY, "1");
+      setCounted(stored === "0");
+    } catch {
+      setCounted(null);
+    }
+  }, []);
+  if (counted === null) return null;
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-2 px-2.5 py-0.5">
+      <span>{counted ? "My visits are counted" : "My visits aren’t counted"}</span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={counted}
+        aria-label="Count this browser's visits in Analytics"
+        title="Your own visits to the website are left out of Analytics. Turn on to count them."
+        onChange={(event) => {
+          const next = event.target.checked;
+          window.localStorage.setItem(INTERNAL_VISITS_KEY, next ? "0" : "1");
+          setCounted(next);
+        }}
+        className="size-4 accent-[var(--lux-accent)]"
+      />
+    </label>
+  );
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname =
     useRouterState({ select: (state) => state.location.pathname }).replace(/\/$/, "") || "/admin";
@@ -167,7 +275,52 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const launch = useLaunchReview();
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  useEffect(() => setMenuOpen(false), [pathname]);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [collapsed, toggleRail] = useRail();
+  const online = useOnline();
+  const navigate = useNavigate();
+  const main = useRef<HTMLElement>(null);
+  // A screen's first load (not background refreshes) shows the bar under the top bar.
+  const fetchingFirst = useIsFetching({ predicate: (query) => query.state.data === undefined });
+  // Only after hydration: the server never shows it, so the first client render mustn't either.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const loading = mounted && fetchingFirst > 0;
+  useEffect(() => {
+    setMenuOpen(false);
+    main.current?.scrollTo({ top: 0 });
+  }, [pathname]);
+
+  // G then a letter jumps to a screen; ? lists the shortcuts; [ folds the sidebar.
+  const pendingG = useRef(0);
+  const latest = useRef({ navigate, toggleRail });
+  latest.current = { navigate, toggleRail };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
+      if (document.querySelector("[aria-modal='true'], [role='dialog']")) return;
+      const key = event.key.toLowerCase();
+      if (pendingG.current && Date.now() - pendingG.current < 1200) {
+        pendingG.current = 0;
+        const item = ALL_ITEMS.find((entry) => entry.key === key);
+        if (item) {
+          event.preventDefault();
+          void latest.current.navigate({ to: item.to });
+        }
+        return;
+      }
+      if (key === "g") pendingG.current = Date.now();
+      else if (event.key === "?") {
+        event.preventDefault();
+        setShortcutsOpen(true);
+      } else if (event.key === "/") {
+        event.preventDefault();
+        setPaletteOpen(true);
+      } else if (event.key === "[") latest.current.toggleRail();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // ⌘K / Ctrl+K opens search from anywhere in the portal.
   useEffect(() => {
@@ -198,6 +351,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pipeline = usePipeline();
   const bidsDue = pipeline.data ? pipelineSummary(pipeline.data.bids).dueSoon : 0;
 
+  // The browser tab names the screen and shows unread leads.
+  useEffect(() => {
+    document.title = `${unread ? `(${unread}) ` : ""}${current === "/admin" ? "Overview" : TITLES[current]} · RAS Command Center`;
+  }, [current, unread]);
+
   const counts: Partial<Record<AdminPath, number>> = {
     "/admin/requests": unread,
     "/admin/careers": newApplicants,
@@ -208,26 +366,36 @@ export function AdminShell({ children }: { children: ReactNode }) {
     "/admin/launch-review": launch.data?.feedback.filter((item) => isPending(item)).length ?? 0,
   };
 
-  const nav = (
-    <nav aria-label="Command center" className="space-y-3">
+  const renderNav = (compact: boolean) => (
+    <nav aria-label="Command center" className={compact ? "space-y-2" : "space-y-3"}>
       {SECTIONS.map((section) => (
         <div key={section.heading}>
-          <p className="flex items-center gap-2 px-2.5 pb-1.5 text-[0.66rem] font-semibold tracking-[0.08em] text-slate-400">
-            {section.heading.charAt(0) + section.heading.slice(1).toLowerCase()}
-            <span className="h-px flex-1 bg-gradient-to-r from-[var(--lux-accent-mist)]/60 to-transparent" />
-          </p>
+          {compact ? (
+            <span
+              className="mx-auto mb-1.5 block h-px w-6 bg-[var(--lux-accent-mist)]/70 first:hidden"
+              aria-hidden="true"
+            />
+          ) : (
+            <p className="flex items-center gap-2 px-2.5 pb-1.5 text-[0.66rem] font-semibold tracking-[0.08em] text-slate-500">
+              {section.heading.charAt(0) + section.heading.slice(1).toLowerCase()}
+              <span className="h-px flex-1 bg-gradient-to-r from-[var(--lux-accent-mist)]/60 to-transparent" />
+            </p>
+          )}
           <ul className="space-y-px">
             {section.items.map((item) => {
               const active = item.to === current;
               const count = counts[item.to] ?? 0;
+              const neutral = item.to === "/admin/service-requests";
               return (
                 <li key={item.to}>
                   <Link
                     to={item.to}
                     aria-current={active ? "page" : undefined}
-                    title={item.hint}
+                    aria-label={compact ? `${item.label}${count ? ` (${count})` : ""}` : undefined}
+                    title={`${compact ? `${item.label}: ` : ""}${item.hint} (G then ${item.key.toUpperCase()})`}
                     className={cn(
-                      "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[0.85rem] font-medium transition-[background-color,color,box-shadow] duration-200",
+                      "group relative flex h-9 items-center rounded-lg text-[0.85rem] font-medium transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--lux-accent-bright)]",
+                      compact ? "mx-auto w-10 justify-center" : "gap-2.5 px-2.5",
                       active
                         ? "bg-gradient-to-b from-[#f3f5fa] to-[#e9edf6] text-[var(--lux-accent)] shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgb(51_74_118/0.12),0_4px_10px_-6px_rgb(51_74_118/0.35)]"
                         : "text-slate-600 hover:bg-[var(--lux-accent-wash)] hover:text-[var(--lux-ink)]",
@@ -248,22 +416,34 @@ export function AdminShell({ children }: { children: ReactNode }) {
                       )}
                       aria-hidden="true"
                     />
-                    <span className="flex-1 truncate">{item.label}</span>
-                    {count ? (
-                      <span
-                        className={cn(
-                          "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.66rem] font-semibold tabular-nums",
-                          item.to === "/admin/service-requests"
-                            ? "bg-[var(--lux-accent-wash)] text-[var(--lux-accent)] ring-1 ring-[var(--lux-accent)]/10"
-                            : "bg-gradient-to-b from-[#e04a3f] to-[#b8281f] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(184_40_31/0.35)]",
-                        )}
-                        title={
-                          item.to === "/admin/service-requests" ? "Opened today" : "Need attention"
-                        }
-                      >
-                        {count}
-                      </span>
-                    ) : null}
+                    {compact ? (
+                      count ? (
+                        <span
+                          className={cn(
+                            "absolute right-1 top-1 size-2 rounded-full ring-2 ring-white",
+                            neutral ? "bg-[var(--lux-accent-bright)]" : "bg-[#d8392f]",
+                          )}
+                          aria-hidden="true"
+                        />
+                      ) : null
+                    ) : (
+                      <>
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {count ? (
+                          <span
+                            className={cn(
+                              "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.66rem] font-semibold tabular-nums",
+                              neutral
+                                ? "bg-[var(--lux-accent-wash)] text-[var(--lux-accent)] ring-1 ring-[var(--lux-accent)]/10"
+                                : "bg-gradient-to-b from-[#e04a3f] to-[#b8281f] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(184_40_31/0.35)]",
+                            )}
+                            title={neutral ? "Opened today" : "Need attention"}
+                          >
+                            {count}
+                          </span>
+                        ) : null}
+                      </>
+                    )}
                   </Link>
                 </li>
               );
@@ -325,6 +505,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         />
         {storageLabel}
       </p>
+      <InternalVisits />
       <a
         href="/"
         target="_blank"
@@ -339,18 +520,94 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div
       data-admin
-      className="lux-canvas min-h-dvh font-sans text-slate-900 antialiased lg:grid lg:h-dvh lg:grid-cols-[16rem_minmax(0,1fr)] lg:overflow-hidden"
+      className={cn(
+        "lux-canvas min-h-dvh font-sans text-slate-900 antialiased lg:grid lg:h-dvh lg:overflow-hidden lg:transition-[grid-template-columns] lg:duration-300 motion-reduce:transition-none",
+        collapsed ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]" : "lg:grid-cols-[16rem_minmax(0,1fr)]",
+      )}
     >
+      <a
+        href="#admin-main"
+        className="sr-only z-[80] rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[var(--lux-accent)] shadow-lg focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Skip to content
+      </a>
       {/* Sidebar: never scrolls, every label in view */}
       <aside className="lux-rail relative hidden h-dvh flex-col overflow-hidden px-3 lg:flex">
-        <div className="flex h-16 shrink-0 items-center border-b border-[rgb(13_24_48/0.07)] px-1.5">
-          {brand}
+        <div
+          className={cn(
+            "flex h-16 shrink-0 items-center border-b border-[rgb(13_24_48/0.07)]",
+            collapsed ? "justify-center" : "px-1.5",
+          )}
+        >
+          {collapsed ? (
+            <Link to="/admin" aria-label="Command center" title="Command center">
+              <img
+                src="/brand/ras-logo.svg"
+                alt="RAS"
+                width={176}
+                height={87}
+                className="h-6 w-auto"
+              />
+            </Link>
+          ) : (
+            brand
+          )}
         </div>
         {/* Scrolls only on very short screens, so nothing ever overlaps. */}
         <div className="-mx-3 mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:none]">
-          {nav}
+          {renderNav(collapsed)}
         </div>
-        <div className="shrink-0 pb-3">{sidebarFooter}</div>
+        <div className="shrink-0 space-y-1.5 pb-3">
+          {collapsed ? (
+            <div className="flex flex-col items-center gap-1.5">
+              <span
+                className="grid size-9 place-items-center"
+                title={liveNow ? `${liveNow} on the site now` : "No one on the site now"}
+              >
+                <span
+                  className={cn(
+                    "size-2 rounded-full",
+                    liveNow
+                      ? "bg-emerald-500 shadow-[0_0_6px_rgb(16_185_129/0.6)]"
+                      : "bg-slate-300",
+                  )}
+                />
+              </span>
+              <a
+                href="/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="View website (opens in a new tab)"
+                title="View website"
+                className="lux-key grid size-9 place-items-center rounded-lg text-[var(--lux-accent)]"
+              >
+                <ExternalLink className="size-4" aria-hidden="true" />
+              </a>
+            </div>
+          ) : (
+            sidebarFooter
+          )}
+          <div className={cn("flex gap-1", collapsed ? "flex-col items-center" : "px-1")}>
+            <RailButton
+              onClick={toggleRail}
+              label={collapsed ? "Expand sidebar ([)" : "Collapse sidebar ([)"}
+              text={collapsed ? null : "Collapse"}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="size-4" />
+              ) : (
+                <PanelLeftClose className="size-4" />
+              )}
+            </RailButton>
+            <RailButton
+              onClick={() => setShortcutsOpen(true)}
+              label="Keyboard shortcuts (?)"
+              text={collapsed ? null : "Shortcuts"}
+            >
+              <Keyboard className="size-4" />
+            </RailButton>
+          </div>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col pb-20 lg:h-dvh lg:pb-0">
@@ -371,13 +628,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
             height={87}
             className="h-6 w-auto sm:hidden"
           />
-          <p className="hidden min-w-0 truncate font-display text-[1.02rem] font-semibold uppercase tracking-[0.12em] text-[var(--lux-ink)] sm:block lg:w-52">
-            {current === "/admin" ? "Overview" : TITLES[current]}
-          </p>
+          <nav
+            aria-label="Breadcrumb"
+            className="hidden shrink-0 sm:block lg:w-60 lg:shrink xl:w-64"
+          >
+            <ol className="flex min-w-0 items-center gap-1.5 text-[0.82rem]">
+              <li className="hidden shrink-0 text-slate-500 xl:block">
+                {current === "/admin" ? "Command center" : SECTION_OF[current]}
+              </li>
+              <li className="hidden shrink-0 text-slate-300 xl:block" aria-hidden="true">
+                /
+              </li>
+              <li
+                aria-current="page"
+                className="truncate font-display text-[1rem] font-semibold uppercase tracking-[0.12em] text-[var(--lux-ink)]"
+              >
+                {current === "/admin" ? "Overview" : TITLES[current]}
+              </li>
+            </ol>
+          </nav>
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="lux-inset ml-auto flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm text-slate-500 transition-shadow hover:text-slate-700 sm:ml-0 sm:w-full sm:max-w-md"
+            className="lux-inset ml-auto flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm text-slate-500 transition-shadow hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lux-accent-bright)] sm:ml-0 sm:min-w-0 sm:flex-1 sm:max-w-md"
             aria-label="Search (Command K)"
           >
             <Search className="size-4 shrink-0" aria-hidden="true" />
@@ -398,9 +671,27 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </span>
             <CreateMenu />
           </div>
+          {loading ? (
+            <span
+              className="admin-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
+              role="progressbar"
+              aria-label="Loading"
+            />
+          ) : null}
         </header>
 
-        {data?.settings.demo ? <SampleDataBar /> : null}
+        {!online ? (
+          <div
+            role="status"
+            className="flex shrink-0 items-center gap-2 border-b border-rose-200 bg-rose-50 px-4 py-2 text-[0.8rem] text-rose-900 sm:px-5"
+          >
+            <WifiOff className="size-4 shrink-0" aria-hidden="true" />
+            <p className="min-w-0">
+              <strong className="font-semibold">You’re offline.</strong> Changes can’t be saved
+              until the connection is back. What’s on screen may be out of date.
+            </p>
+          </div>
+        ) : null}
 
         {data?.storage === "memory" ? (
           <div className="flex shrink-0 items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-[0.8rem] text-amber-900 sm:px-5">
@@ -412,7 +703,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
 
-        <main className="mx-auto w-full max-w-[100rem] px-4 py-5 sm:px-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto xl:px-7 xl:py-6">
+        <main
+          id="admin-main"
+          ref={main}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[100rem] px-4 py-5 outline-none sm:px-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto xl:px-7 xl:py-6"
+        >
           {children}
         </main>
       </div>
@@ -496,13 +792,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 <X className="size-5" />
               </button>
             </div>
-            <div className="mt-2 min-h-0 flex-1 overflow-y-auto">{nav}</div>
+            <div className="mt-2 min-h-0 flex-1 overflow-y-auto">{renderNav(false)}</div>
             <div className="shrink-0 pb-3">{sidebarFooter}</div>
           </div>
         </div>
       ) : null}
 
       {paletteOpen ? <CommandPalette onClose={() => setPaletteOpen(false)} /> : null}
+      {shortcutsOpen ? <ShortcutSheet onClose={() => setShortcutsOpen(false)} /> : null}
+      <Toaster
+        position="bottom-right"
+        offset={24}
+        mobileOffset={{ bottom: 92, left: 12, right: 12 }}
+        closeButton
+        toastOptions={{
+          classNames: {
+            toast:
+              "!rounded-xl !border-0 !bg-white !font-sans !text-[0.86rem] !text-[var(--lux-ink)] !shadow-[0_24px_48px_-18px_rgb(13_24_48/0.4),0_0_0_1px_rgb(13_24_48/0.08)]",
+            description: "!text-slate-500",
+            error: "[&_[data-icon]]:!text-rose-600",
+            success: "[&_[data-icon]]:!text-emerald-600",
+          },
+        }}
+      />
     </div>
   );
 }
@@ -578,6 +890,7 @@ function CreateMenu() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label="Create"
         className="lux-press inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-medium"
       >
         <Plus className="size-4" aria-hidden="true" />
@@ -683,7 +996,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         id: item.to,
         group: "Command center",
         label: item.label,
-        hint: item.hint,
+        hint: `${item.hint} · G then ${item.key.toUpperCase()}`,
         icon: item.icon,
         run: go(item.to),
       })),
@@ -812,36 +1125,152 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
           )}
         </ul>
         <p className="flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-4 py-2 text-[0.72rem] text-slate-500">
-          <Command className="size-3" aria-hidden="true" /> K to open anywhere · ↑↓ to move · Enter
-          to go
+          <Command className="size-3" aria-hidden="true" /> K or / to open anywhere · ↑↓ to move ·
+          Enter to go · ? for every shortcut
         </p>
       </div>
     </div>
   );
 }
 
-function SampleDataBar() {
-  const setDemo = useSetDemoMode();
+/** A small sidebar footer control (collapse, shortcuts). */
+function RailButton({
+  onClick,
+  label,
+  text,
+  children,
+}: {
+  onClick: () => void;
+  label: string;
+  text: string | null;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-2 border-b border-blue-100 bg-blue-50 px-4 py-2.5 text-sm text-blue-900 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-      <p className="flex items-center gap-2">
-        <Sparkles className="size-4 shrink-0 text-blue-600" aria-hidden="true" />
-        <span>
-          <strong className="font-semibold">Sample data is on.</strong> The example requests,
-          tickets and traffic show how the portal works — real activity appears alongside them.
-        </span>
-      </p>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "inline-flex h-8 items-center gap-1.5 rounded-lg text-[0.74rem] font-medium text-slate-500 transition-colors hover:bg-[var(--lux-accent-wash)] hover:text-[var(--lux-ink)] focus-visible:outline-2 focus-visible:outline-[var(--lux-accent-bright)]",
+        text ? "flex-1 justify-center px-2" : "size-9 justify-center",
+      )}
+    >
+      {children}
+      {text}
+    </button>
+  );
+}
+
+const Key = ({ children }: { children: ReactNode }) => (
+  <kbd className="lux-key inline-grid min-w-6 place-items-center rounded-md px-1.5 py-0.5 font-sans text-[0.72rem] font-semibold text-slate-700">
+    {children}
+  </kbd>
+);
+
+/** Every keyboard shortcut in the Command Center. */
+function ShortcutSheet({ onClose }: { onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeRef.current();
+      trapTab(event, sheet.current);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previous?.focus?.();
+    };
+  }, []);
+  const general: [ReactNode, string][] = [
+    [
+      <>
+        <Key>⌘</Key> <Key>K</Key>
+      </>,
+      "Search and jump anywhere",
+    ],
+    [<Key key="/">/</Key>, "Search"],
+    [<Key key="[">[</Key>, "Collapse or expand the sidebar"],
+    [<Key key="?">?</Key>, "This list"],
+    [<Key key="esc">Esc</Key>, "Close a panel, drawer or dialog"],
+    [
+      <>
+        <Key>J</Key> <Key>K</Key>
+      </>,
+      "Next or previous lead (Leads list)",
+    ],
+  ];
+  return (
+    <div
+      className="fixed inset-0 z-[70] grid place-items-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Keyboard shortcuts"
+    >
       <button
         type="button"
-        disabled={setDemo.isPending}
-        onClick={() => {
-          if (window.confirm("Remove all sample requests and traffic? Real data is not affected."))
-            setDemo.mutate(false);
-        }}
-        className="shrink-0 self-start rounded-md border border-blue-200 bg-white px-3 py-1 text-xs font-medium text-blue-800 hover:bg-blue-100 disabled:opacity-50 sm:self-auto"
+        tabIndex={-1}
+        aria-label="Close"
+        onClick={onClose}
+        className="absolute inset-0 bg-[rgb(51_74_118/0.18)] backdrop-blur-[3px] animate-in fade-in duration-150"
+      />
+      <div
+        ref={sheet}
+        className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-[0_32px_64px_-24px_rgb(13_24_48/0.45),0_0_0_1px_rgb(13_24_48/0.08)] animate-in fade-in zoom-in-95 duration-150"
       >
-        {setDemo.isPending ? "Removing…" : "Remove sample data"}
-      </button>
+        <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+          <h2 className="flex items-center gap-2 text-[0.95rem] font-semibold text-[var(--lux-ink)]">
+            <Keyboard className="size-4 text-[var(--lux-accent-bright)]" aria-hidden="true" />
+            Keyboard shortcuts
+          </h2>
+          <button
+            ref={close}
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
+          >
+            <X className="size-4" />
+          </button>
+        </header>
+        <div className="grid max-h-[70vh] gap-6 overflow-y-auto p-5 sm:grid-cols-2">
+          <section>
+            <h3 className="mb-2 text-[0.72rem] font-semibold text-slate-500">Go to</h3>
+            <ul className="space-y-1.5">
+              {ALL_ITEMS.map((item) => (
+                <li
+                  key={item.to}
+                  className="flex items-center justify-between gap-3 text-[0.84rem]"
+                >
+                  <span className="flex min-w-0 items-center gap-2 text-slate-700">
+                    <item.icon className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-[0.7rem] text-slate-400">
+                    <Key>G</Key> then <Key>{item.key.toUpperCase()}</Key>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h3 className="mb-2 text-[0.72rem] font-semibold text-slate-500">Anywhere</h3>
+            <ul className="space-y-2">
+              {general.map(([keys, text]) => (
+                <li key={text} className="flex items-center justify-between gap-3 text-[0.84rem]">
+                  <span className="text-slate-700">{text}</span>
+                  <span className="flex shrink-0 items-center gap-1">{keys}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

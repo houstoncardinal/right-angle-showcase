@@ -82,13 +82,7 @@ export function MarketPage({ market }: { market: Market }) {
         }
       />
 
-      <TrustBadges
-        {...(market.slug === "federal-defense"
-          ? {
-              text: "Industry-recognized safety credentials and memberships, alongside our active federal registrations.",
-            }
-          : {})}
-      />
+      <TrustBadges />
 
       {/* 1. Overview: what this market needs, and the capabilities that answer it */}
       <MarketOverview market={market} number={number} />

@@ -1,7 +1,7 @@
 /**
  * Command center: the platform at a glance on one screen. Leads this week,
- * traffic, what needs attention, recent submissions and applicants, and how
- * leads come in.
+ * what the website earns (jobs won from website leads), traffic, what needs
+ * attention, and recent leads and applicants.
  */
 import { Link } from "@tanstack/react-router";
 import {
@@ -12,6 +12,8 @@ import {
   ClipboardCheck,
   ClipboardList,
   Eye,
+  FileText,
+  Trophy,
   Inbox,
   Rocket,
   PenLine,
@@ -23,7 +25,15 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { EVENTS, type Submission } from "@/data/admin";
+import { EVENTS, pacificDate, type Submission } from "@/data/admin";
+import {
+  isWebsiteLead,
+  leadStage,
+  leadStageLabel,
+  leadSummary,
+  waitingText,
+  type LeadSummary,
+} from "@/data/leads";
 import { applicationRef, isLive, type Application } from "@/data/careers";
 import { cn } from "@/lib/utils";
 import { TrafficChart } from "./AnalyticsScreen";
@@ -37,6 +47,7 @@ import {
   PanelExpandButton,
   Pill,
   Screen,
+  Sparkline,
   Tabs,
   pageLabel,
   sumBy,
@@ -49,7 +60,9 @@ import {
 import { seoIssues, sitePages } from "./seo-pages";
 import { credentialAlerts, useAdminCredentials } from "./credentials-data";
 import { useLaunchReview } from "./LaunchReviewScreen";
-import { Funnel, Gauge, SegmentBar } from "./charts";
+import { Funnel, Gauge } from "./charts";
+import { money, moneyFull } from "./contract-fit";
+import { leadName, stageTone } from "./lead-ui";
 import { VIZ } from "./chart-utils";
 import { isExpired } from "@/lib/credentials/model";
 import { daysLeft, dueSoon, isOpenStage, pipelineSummary } from "@/data/pipeline";
@@ -77,18 +90,22 @@ export function DashboardScreen() {
   const spark = (pick: (d: Days[number]) => number) => days.slice(-15).map(pick);
 
   const visitors = sumBy(week, (d) => d.visitorCount);
-  const requestOpens = ev(week, "request_service");
   const calls = callsOf(week);
   const real = data.submissions.filter((s) => !s.spam);
-  const age = (iso: string) => Date.now() - new Date(iso).getTime();
-  const formsWeek = real.filter((s) => age(s.createdAt) < 7 * 86_400_000).length;
-  const formsPrev = real.filter(
-    (s) => age(s.createdAt) >= 7 * 86_400_000 && age(s.createdAt) < 14 * 86_400_000,
-  ).length;
-  const formSpark = Array.from({ length: 15 }, (_, index) => {
-    const day = new Date(Date.now() - (14 - index) * 86_400_000).toISOString().slice(0, 10);
-    return real.filter((s) => s.createdAt.slice(0, 10) === day).length;
-  });
+  // Forms counted on the same Pacific-time days as the traffic numbers.
+  const formsOn = (dates: string[]) =>
+    real.filter((s) => dates.includes(pacificDate(new Date(s.createdAt)))).length;
+  const formsWeek = formsOn(week.map((d) => d.date));
+  const formsPrev = formsOn(lastWeek.map((d) => d.date));
+  // Real contact only (see LEAD_EVENTS). Backup-form requests are already form submissions.
+  const leadsOn = (rows: Days, forms: number) =>
+    callsOf(rows) + ev(rows, "email") + ev(rows, "request_sent") + forms;
+  const leads = leadsOn(week, formsWeek);
+  const leadSpark = days.slice(-15).map((d) => leadsOn([d], formsOn([d.date])));
+  // The sales pipeline: every lead for follow-ups, website leads for revenue.
+  const pipelineAll = leadSummary(real);
+  const earned = leadSummary(real.filter(isWebsiteLead));
+  const waiting = pipelineAll.followUps;
 
   const unread = real.filter((s) => !s.read);
   const emergencies = unread.filter((s) => s.tags?.includes("emergency"));
@@ -127,7 +144,6 @@ export function DashboardScreen() {
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const leads = requestOpens + calls + formsWeek;
 
   return (
     <Screen>
@@ -159,7 +175,7 @@ export function DashboardScreen() {
             Post a job
           </QuickLink>
           <QuickLink to="/admin/requests" icon={<Inbox className="size-4" />} primary>
-            {unread.length ? `${unread.length} unread` : "Form submissions"}
+            {unread.length ? `${unread.length} unread` : "Leads"}
           </QuickLink>
         </div>
       </header>
@@ -173,34 +189,45 @@ export function DashboardScreen() {
           hint="Last 7 days vs prior 7"
           icon={<Users />}
           spark={spark((d) => d.visitorCount)}
+          to="/admin/analytics"
         />
         <Kpi
-          label="Request Service opens"
-          value={requestOpens.toLocaleString()}
-          current={requestOpens}
-          previous={ev(lastWeek, "request_service")}
-          hint={`${ev(week, "request_sent")} sent in Jobber`}
-          icon={<ClipboardCheck />}
-          spark={spark((d) => d.events["request_service"] ?? 0)}
-        />
-        <Kpi
-          label="Phone calls"
-          value={calls.toLocaleString()}
-          current={calls}
-          previous={callsOf(lastWeek)}
-          hint={`${ev(week, "call_emergency")} to the 24/7 line`}
-          icon={<Phone />}
-          spark={spark((d) => callsOf([d]))}
-        />
-        <Kpi
-          label="Form submissions"
-          value={formsWeek}
-          current={formsWeek}
-          previous={formsPrev}
-          hint={`${unread.length} unread`}
+          label="Leads"
+          value={leads.toLocaleString()}
+          current={leads}
+          previous={leadsOn(lastWeek, formsPrev)}
+          hint={
+            emergencies.length
+              ? `${emergencies.length} emergenc${emergencies.length === 1 ? "y" : "ies"} waiting for a reply`
+              : `${calls} call${calls === 1 ? "" : "s"} · ${formsWeek} form${formsWeek === 1 ? "" : "s"} · ${ev(week, "request_sent")} Jobber`
+          }
           icon={<Inbox />}
-          spark={formSpark}
+          spark={leadSpark}
           tone={emergencies.length ? "alert" : "default"}
+          to="/admin/requests"
+        />
+        <Kpi
+          label="Won from the website"
+          value={money(earned.wonValue)}
+          current={earned.wonValue}
+          previous={earned.wonValueLastYear}
+          hint={
+            earned.wonCount
+              ? `${earned.wonCount} job${earned.wonCount === 1 ? "" : "s"} in ${earned.year} · vs same date last year`
+              : `Mark leads Won to track ${earned.year} revenue`
+          }
+          icon={<Trophy />}
+          spark={earned.wonByMonth.map((month) => month.value)}
+          to="/admin/requests"
+          search={{ layout: "board" }}
+        />
+        <Kpi
+          label="Open quotes"
+          value={money(earned.quotedValue)}
+          hint={`${earned.quotedCount} quote${earned.quotedCount === 1 ? "" : "s"} waiting · ${waiting.length} need${waiting.length === 1 ? "s" : ""} a follow-up`}
+          icon={<FileText />}
+          to="/admin/requests"
+          search={{ layout: "board" }}
         />
       </KpiRow>
 
@@ -256,21 +283,25 @@ export function DashboardScreen() {
           </div>
           <ul className="divide-y divide-slate-100">
             <Task
-              done={!unread.length}
+              done={!unread.length && !waiting.length}
               urgent={emergencies.length > 0}
               to="/admin/requests"
               icon={<Inbox className="size-4" />}
               title={
                 unread.length
-                  ? `${unread.length} unread form submission${unread.length === 1 ? "" : "s"}`
-                  : "All form submissions read"
+                  ? `${unread.length} unread lead${unread.length === 1 ? "" : "s"}`
+                  : waiting.length
+                    ? `${waiting.length} lead${waiting.length === 1 ? "" : "s"} need${waiting.length === 1 ? "s" : ""} a follow-up`
+                    : "Every lead has heard back"
               }
               body={
                 emergencies.length
                   ? `${emergencies.length} marked emergency. Call them back first.`
                   : unread.length
                     ? "Potential customers are waiting for a reply."
-                    : "Nothing waiting."
+                    : waiting[0]
+                      ? `${leadName(waiting[0].item)}: ${waiting[0].followUp.reason.toLowerCase()} (${waitingText(waiting[0].followUp.waitingMs)}).`
+                      : "Nothing waiting."
               }
             />
             <Task
@@ -377,7 +408,7 @@ export function DashboardScreen() {
           liveJobs={liveJobs.length}
         />
 
-        <LeadMix week={week} formsWeek={formsWeek} visitors={visitors} className="lg:col-span-4" />
+        <EarningsPanel summary={earned} className="lg:col-span-4" />
       </Fill>
     </Screen>
   );
@@ -417,8 +448,7 @@ function RecentPanel({
                 value: "forms",
                 label: (
                   <>
-                    <span className="sm:hidden">Forms</span>
-                    <span className="hidden sm:inline">Form submissions</span>
+                    <span>Leads</span>
                   </>
                 ),
                 icon: <Inbox />,
@@ -479,13 +509,15 @@ function RecentPanel({
                             !item.read && "font-semibold",
                           )}
                         >
-                          {item.fields.firstName} {item.fields.lastName}
+                          {leadName(item)}
                         </span>
-                        {item.tags?.includes("emergency") ? (
+                        {item.tags?.includes("emergency") && leadStage(item) === "new" ? (
                           <Pill tone="red">Emergency</Pill>
-                        ) : !item.read ? (
-                          <Pill tone="blue">New</Pill>
-                        ) : null}
+                        ) : (
+                          <Pill tone={stageTone[leadStage(item)]}>
+                            {leadStageLabel(leadStage(item))}
+                          </Pill>
+                        )}
                       </span>
                       <span className="block truncate text-xs text-slate-500">
                         {item.fields.interest || "General inquiry"}
@@ -501,8 +533,8 @@ function RecentPanel({
             </ul>
           ) : (
             <div className="p-4">
-              <Empty title="No form submissions yet" icon={<Inbox className="size-5" />}>
-                Messages from the Contact page appear here the moment they're sent.
+              <Empty title="No leads yet" icon={<Inbox className="size-5" />}>
+                Messages from the Contact page appear here the moment they’re sent.
               </Empty>
             </div>
           )
@@ -661,52 +693,125 @@ function Task({
 }
 
 /**
- * How leads arrive (calls, Request Service, forms, email, directions) as one
- * whole, and the path from a visit to a sent request.
+ * What the website earns: jobs won from website leads this year, quotes still
+ * open, how leads move through the pipeline and who's waiting on a reply.
+ * Fed by the stages and job values set in Leads.
  */
-function LeadMix({
-  week,
-  formsWeek,
-  visitors,
-  className,
-}: {
-  week: Days;
-  formsWeek: number;
-  visitors: number;
-  className?: string;
-}) {
-  const calls = ev(week, "call_office") + ev(week, "call_emergency");
-  const parts = [
-    { label: "Request Service", value: ev(week, "request_service"), color: VIZ.brand },
-    { label: "Calls", value: calls, color: VIZ.teal },
-    { label: "Forms", value: formsWeek, color: VIZ.brass },
-    { label: "Email", value: ev(week, "email"), color: VIZ.violet },
-    { label: "Directions", value: ev(week, "directions"), color: VIZ.slate },
-  ];
-  const total = sumBy(parts, (part) => part.value);
-  const opens = ev(week, "request_service");
+function EarningsPanel({ summary, className }: { summary: LeadSummary; className?: string }) {
+  const pipelineLink = (
+    <Link
+      to="/admin/requests"
+      search={{ layout: "board" }}
+      className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand hover:underline"
+    >
+      Pipeline <ArrowRight className="size-3.5" />
+    </Link>
+  );
+  if (!summary.total)
+    return (
+      <Panel title="What the website earns" fill className={className} action={pipelineLink}>
+        <Empty title="No website leads yet" icon={<Trophy className="size-5" />}>
+          Contact form leads land in Leads on their own. Log calls and Jobber requests there too,
+          then mark jobs Won with their value to see revenue here.
+        </Empty>
+      </Panel>
+    );
+  const months = summary.wonByMonth.map((month) => month.value);
+  const reply = summary.medianReplyHours;
   return (
     <Panel
-      title="How leads come in"
-      subtitle={`Last 7 full days · ${total} lead action${total === 1 ? "" : "s"}`}
+      title="What the website earns"
+      subtitle={`Jobs won from website leads in ${summary.year}`}
       fill
       className={className}
-      action={<MoreLink to="/admin/service-requests">Requests</MoreLink>}
+      action={pipelineLink}
     >
-      <SegmentBar label="Lead actions by channel" parts={parts} />
-      <div className="mt-4 border-t border-slate-100 pt-3.5">
-        <p className="mb-2 text-[0.72rem] font-semibold text-slate-500">From visit to request</p>
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="lux-figure text-[2rem] font-semibold leading-none">
+            {moneyFull(summary.wonValue)}
+          </p>
+          <p className="mt-1.5 text-[0.76rem] text-slate-500">
+            {summary.wonCount} job{summary.wonCount === 1 ? "" : "s"} won
+            {summary.wonValueAllTime > summary.wonValue
+              ? ` · ${money(summary.wonValueAllTime)} all time`
+              : ""}
+          </p>
+        </div>
+        {months.some(Boolean) ? (
+          <span className="shrink-0" title="Won per month, last 12 months">
+            <Sparkline values={months} className="h-9 w-28" tone="brand" />
+          </span>
+        ) : null}
+      </div>
+      {summary.wonWithoutValue ? (
+        <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[0.74rem] text-amber-900 ring-1 ring-inset ring-amber-200">
+          {summary.wonWithoutValue} won job{summary.wonWithoutValue === 1 ? " has" : "s have"} no
+          amount yet, so {summary.wonWithoutValue === 1 ? "it isn’t" : "they aren’t"} in this total.
+        </p>
+      ) : null}
+
+      <dl className="mt-3.5 grid grid-cols-3 gap-2 border-y border-slate-100 py-3">
+        {(
+          [
+            ["Open quotes", money(summary.quotedValue)],
+            ["Win rate", summary.winRate === null ? "—" : `${Math.round(summary.winRate * 100)}%`],
+            [
+              "First reply",
+              reply === null
+                ? "—"
+                : reply < 1
+                  ? "< 1 hr"
+                  : reply < 48
+                    ? `${Math.round(reply)} hr`
+                    : `${Math.round(reply / 24)} days`,
+            ],
+          ] as const
+        ).map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="truncate text-[0.7rem] text-slate-500">{label}</dt>
+            <dd className="mt-0.5 truncate text-[0.95rem] font-semibold tabular-nums text-[var(--lux-ink)]">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-3.5">
+        <p className="mb-2 text-[0.72rem] font-semibold text-slate-500">From lead to booked job</p>
         <Funnel
           stages={[
-            { label: "Visitors", value: visitors },
-            { label: "Opened Request Service", value: opens },
-            { label: "Sent a request", value: ev(week, "request_sent") },
+            { label: "Leads", value: summary.reached[0] },
+            { label: "Contacted", value: summary.reached[1] },
+            { label: "Quoted", value: summary.reached[2] },
+            { label: "Won", value: summary.reached[3] },
           ]}
         />
       </div>
-      <p className="mt-3 text-[0.72rem] text-slate-500">
-        {ev(week, "call_emergency")} of {calls} call{calls === 1 ? "" : "s"} went to the 24/7 line.
-      </p>
+
+      {summary.followUps.length ? (
+        <div className="mt-4 border-t border-slate-100 pt-3">
+          <p className="mb-1.5 text-[0.72rem] font-semibold text-slate-500">Waiting on you</p>
+          <ul className="space-y-1">
+            {summary.followUps.slice(0, 3).map(({ item, followUp }) => (
+              <li key={item.id}>
+                <Link
+                  to="/admin/requests"
+                  className="-mx-2 flex items-center gap-2 rounded-lg px-2 py-1.5 text-[0.8rem] transition-colors hover:bg-slate-50"
+                >
+                  <Pill tone={stageTone[leadStage(item)]}>{leadStageLabel(leadStage(item))}</Pill>
+                  <span className="min-w-0 flex-1 truncate font-medium text-slate-800">
+                    {leadName(item)}
+                  </span>
+                  <span className="shrink-0 text-[0.72rem] font-medium text-amber-700">
+                    {waitingText(followUp.waitingMs)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </Panel>
   );
 }

@@ -524,19 +524,19 @@ function BadgeLogo({ badge }: { badge: PublicCredential }) {
 
 /**
  * Credential and membership logos, live from /admin › Credentials (the "Logo
- * strip" placement); renders nothing when none are placed. `band` is a slim
- * full-width strip (directly under a hero); `inline` is the same strip framed
- * for use inside a section; `card` is a captioned 2 × 2 block.
+ * strip" placement); renders nothing when none are placed. `band` is a slim,
+ * edge-to-edge scrolling row of logos (directly under a hero); `inline` is a
+ * still grid of the logos framed for use inside a section; `card` is a
+ * captioned 2 × 2 block.
  */
 export function TrustBadges({
   layout = "band",
   eyebrow = "Safety & compliance",
-  text = "Industry-recognized safety credentials and memberships that support the RAS safety program.",
   className,
 }: {
   layout?: "band" | "inline" | "card";
+  /** Heading for the `card` layout; the band and inline strips show logos only. */
   eyebrow?: string;
-  text?: string;
   className?: string;
 }) {
   const certifications = inPlacement(useCredentials().items, "logo_strip").filter(
@@ -569,48 +569,25 @@ export function TrustBadges({
     );
   }
 
+  // Inline: a 2 × 2 grid of tiles on phones, one centred, ruled row from tablets up.
   const strip = (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-8">
-      {/* Phones: a centred, ruled heading over a 2 × 2 grid of large logo tiles; tablets: one row. */}
-      <div className="lg:hidden">
-        <p className="flex items-center gap-3 font-display text-[0.86rem] font-semibold uppercase tracking-[0.22em] text-brand">
-          <span className="h-px flex-1 bg-border" aria-hidden="true" />
-          <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
-          <span className="shrink-0">{eyebrow}</span>
-          <span className="h-px flex-1 bg-border" aria-hidden="true" />
-        </p>
-        <p className="sr-only">{text}</p>
-      </div>
-      {/* Desktop: label on the left, logos in one row. */}
-      <div className="hidden items-center gap-3 lg:flex lg:w-[19rem] lg:shrink-0 lg:border-r lg:border-border lg:pr-7 xl:w-[24rem]">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white">
-          <ShieldCheck className="size-4" aria-hidden="true" />
-        </span>
-        <p className="min-w-0 text-[0.92rem] leading-snug text-muted-foreground">
-          <span className="block font-display text-[0.88rem] font-semibold uppercase tracking-[0.2em] text-brand">
-            {eyebrow}
-          </span>
-          <span className="trust-note">{text}</span>
-        </p>
-      </div>
-      <ul
-        className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5 lg:items-center lg:gap-0"
-        aria-label="Credentials and memberships"
-      >
-        {certifications.map((badge, index) => (
-          <li
-            key={badge.id}
-            className={cn(
-              "flex h-[3.75rem] items-center justify-center rounded-md border border-border bg-white px-3 shadow-[0_1px_2px_rgb(15_25_55/0.05)] sm:h-14",
-              "lg:h-14 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-5 lg:shadow-none",
-              index > 0 && "lg:border-l lg:border-border",
-            )}
-          >
-            <BadgeLogo badge={badge} />
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul
+      className="mx-auto grid max-w-5xl grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5 lg:items-center lg:gap-0"
+      aria-label="Credentials and memberships"
+    >
+      {certifications.map((badge, index) => (
+        <li
+          key={badge.id}
+          className={cn(
+            "flex h-[3.75rem] items-center justify-center rounded-md border border-border bg-white px-3 shadow-[0_1px_2px_rgb(15_25_55/0.05)] sm:h-14",
+            "lg:h-14 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-5 lg:shadow-none",
+            index > 0 && "lg:border-l lg:border-border",
+          )}
+        >
+          <BadgeLogo badge={badge} />
+        </li>
+      ))}
+    </ul>
   );
 
   if (layout === "inline") {
@@ -621,13 +598,20 @@ export function TrustBadges({
     );
   }
 
+  // The band under a hero: an endless, slow scroll of every logo.
   return (
-    <section
-      aria-label="Credentials and memberships"
-      className={cn("border-y border-border bg-tint", className)}
-    >
-      <div className="site-container py-4 lg:py-5">{strip}</div>
-    </section>
+    <LogoMarquee
+      logos={certifications.map((badge) => ({
+        name: badge.logoAlt || badge.name,
+        image: badge.logoUrl,
+      }))}
+      label="Credentials and memberships"
+      seconds={45}
+      className={cn("border-y border-border bg-tint py-4 lg:py-5", className)}
+      // Taller than the default so round seals read as clearly as wide wordmarks;
+      // the width cap keeps the wordmarks from growing with them.
+      logoClassName="h-12 max-w-[9.5rem] sm:h-14 sm:max-w-[11.5rem]"
+    />
   );
 }
 
@@ -975,12 +959,15 @@ export function LogoMarquee({
   label,
   seconds = 36,
   className,
+  logoClassName,
 }: {
   logos: { name: string; image: string; href?: string }[];
   label: string;
   /** Time for one full pass; longer is calmer. */
   seconds?: number;
   className?: string;
+  /** Size overrides for each logo image. */
+  logoClassName?: string;
 }) {
   // Short lists repeat so one copy is wider than the widest screen.
   const items = logos.length < 10 ? [...logos, ...logos] : logos;
@@ -997,7 +984,10 @@ export function LogoMarquee({
             alt={hidden ? "" : logo.name}
             loading="lazy"
             decoding="async"
-            className="h-9 w-auto max-w-[10rem] object-contain sm:h-11 sm:max-w-[12rem]"
+            className={cn(
+              "h-9 w-auto max-w-[10rem] object-contain sm:h-11 sm:max-w-[12rem]",
+              logoClassName,
+            )}
           />
         );
         return (

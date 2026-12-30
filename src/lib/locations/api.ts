@@ -50,11 +50,14 @@ const area = z.object({
   note: text(1000),
 });
 
-/** Turns a validation problem into { message, fields } the drawer can show. */
+/** Runs a save, announces it, and turns a validation problem into { message, fields } the drawer can show. */
 async function run<T>(work: () => Promise<T>) {
   const { LocationError } = await repo();
   try {
-    return { ok: true as const, set: await work() };
+    const set = await work();
+    // Clear cached pages and tell open pages (maps, contact, footer) to reload.
+    await (await import("../site-updates.server")).announceSiteChange("locations");
+    return { ok: true as const, set };
   } catch (error) {
     if (error instanceof LocationError)
       return { ok: false as const, message: error.message, fields: error.fields };

@@ -5,6 +5,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SiteScope } from "./live-updates";
 
 import { uid } from "@/data/admin";
 import {
@@ -19,6 +20,10 @@ import { allPosts, livePosts, mediaLibrary, summarize, type MediaItem } from "./
 import { visibleError } from "./form-security";
 import { kv } from "./store";
 import { scanUpload } from "./upload-security";
+
+/** Clears cached pages and tells open pages to reload (see lib/live-updates.ts). */
+const announce = async (...scopes: SiteScope[]) =>
+  (await import("./site-updates.server")).announceSiteChange(...scopes);
 
 /* ------------------------------------------------------------ Public -- */
 
@@ -166,6 +171,7 @@ export const savePost = createServerFn({ method: "POST" })
       updatedAt: now,
     };
     await store.set(`blog/posts/${post.id}`, post);
+    await announce("posts");
     return post;
   });
 
@@ -190,6 +196,7 @@ export const setPostStatus = createServerFn({ method: "POST" })
       updatedAt: now,
     };
     await store.set(`blog/posts/${post.id}`, next);
+    await announce("posts");
     return next;
   });
 
@@ -214,6 +221,7 @@ export const duplicatePost = createServerFn({ method: "POST" })
       updatedAt: now,
     };
     await store.set(`blog/posts/${copy.id}`, copy);
+    await announce("posts");
     return copy;
   });
 
@@ -221,6 +229,7 @@ export const deletePost = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data }) => {
     await (await kv()).remove(`blog/posts/${data.id}`);
+    await announce("posts");
     return { ok: true };
   });
 

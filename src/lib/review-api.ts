@@ -27,7 +27,7 @@ import {
   type ReviewFeedback,
   type ReviewInventory,
 } from "@/data/site-review";
-import { uid } from "@/data/admin";
+import { uid, unsafeKey } from "@/data/admin";
 import { cleanLine, cleanText, guardSubmission, visibleError } from "./form-security";
 import { scanUpload } from "./upload-security";
 import { all, kv, nextNumber } from "./store";
@@ -51,7 +51,8 @@ async function guard(limit: number) {
   const blocked = await guardSubmission({
     store,
     header: (name) => getRequestHeader(name) ?? undefined,
-    ip: getRequestIP({ xForwardedFor: true }) ?? "",
+    ip:
+      getRequestHeader("x-nf-client-connection-ip") ?? getRequestIP({ xForwardedFor: true }) ?? "",
     form: "site-review",
     limit,
   });
@@ -60,7 +61,11 @@ async function guard(limit: number) {
 }
 
 const reviewer = z.string().trim().min(1).max(LIMITS.name);
-const key = z.string().min(1).max(LIMITS.key);
+const key = z
+  .string()
+  .min(1)
+  .max(LIMITS.key)
+  .refine((value) => !unsafeKey(value.trim()), "Invalid key");
 
 /* ------------------------------------------------------- Page status -- */
 

@@ -26,6 +26,7 @@ import {
   pageLabel,
   sumBy,
   type Analytics,
+  EmptyNote,
 } from "./kit";
 
 const RED = "#c8102e";
@@ -374,10 +375,10 @@ export function CallsPanel({ current, previous }: { current: Rows; previous: Row
               </table>
             </div>
           ) : (
-            <p className="px-4 py-8 text-center text-sm text-slate-500">
+            <EmptyNote icon={<PhoneCall aria-hidden="true" />}>
               No phone clicks logged in this period yet. They appear here within seconds of a
               visitor tapping a number.
-            </p>
+            </EmptyNote>
           )}
         </Panel>
       </div>

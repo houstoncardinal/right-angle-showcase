@@ -87,6 +87,7 @@ import {
   useSetJobStatus,
   useUpdateApplication,
   type PillTone,
+  EmptyNote,
 } from "./kit";
 
 const route = getRouteApi("/admin/careers");
@@ -497,7 +498,9 @@ function JobList({
           })}
         </ul>
       ) : (
-        <p className="px-5 py-12 text-center text-sm text-slate-500">No jobs match.</p>
+        <EmptyNote icon={<Search aria-hidden="true" />} className="py-12">
+          No jobs match. Try another search or filter.
+        </EmptyNote>
       )}
     </Panel>
   );

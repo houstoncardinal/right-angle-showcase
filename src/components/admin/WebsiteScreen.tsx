@@ -11,6 +11,7 @@
  *   Speed           Google PageSpeed Insights (Lighthouse + real-visitor Core Web Vitals)
  *   Search traffic  the site's own analytics: search and AI referrals, landing
  *                   pages, what visitors searched for, missing pages they hit
+ *   Site banner     the announcement shown above the header on every page
  */
 import {
   AlertOctagon,
@@ -53,9 +54,8 @@ import {
   PAGESPEED_KEY,
   SpeedError,
   runPageSpeed,
-  saveSpeed,
-  savedSpeed,
   speedFor,
+  useSpeedResults,
   type Rating,
   type SpeedResult,
   type Strategy,
@@ -74,14 +74,16 @@ import {
   type PageAudit,
 } from "./seo-audit";
 
+import { AnnouncementPanel } from "./AnnouncementPanel";
 import { KeywordsTab, ScoreRing, SummaryTab } from "./SeoInsights";
 import { useSearchConsole } from "./search-console-data";
 
 export { keywordCoverage, seoIssues, sitePages } from "./seo-pages";
 
-type Tab = "summary" | "keywords" | "pages" | "links" | "speed" | "traffic";
+type Tab = "summary" | "keywords" | "pages" | "links" | "speed" | "traffic" | "banner";
 
 export function WebsiteScreen() {
+  const speed = useSpeedResults();
   const audit = useAudit();
   const traffic = useTraffic();
   const searchConsole = useSearchConsole();
@@ -153,9 +155,14 @@ export function WebsiteScreen() {
           { value: "links", label: "Links", ...(linkIssues ? { count: linkIssues } : {}) },
           { value: "speed", label: "Speed" },
           { value: "traffic", label: "Search traffic" },
+          { value: "banner", label: "Site banner" },
         ]}
       />
-      {tab === "speed" ? (
+      {tab === "banner" ? (
+        <Scroll>
+          <AnnouncementPanel />
+        </Scroll>
+      ) : tab === "speed" ? (
         <Scroll>
           <SpeedTab pages={result?.pages ?? []} path={speedPath} onPath={setSpeedPath} />
         </Scroll>
@@ -188,7 +195,7 @@ export function WebsiteScreen() {
             gsc={searchConsole.report}
             gscLoading={searchConsole.loading}
             homeSpeed={
-              speedFor(savedSpeed(), speedUrl("/", defaultBase()), "mobile")?.scores.performance ??
+              speedFor(speed.saved, speedUrl("/", defaultBase()), "mobile")?.scores.performance ??
               null
             }
             onIssue={openIssue}
@@ -344,7 +351,7 @@ const contactParts = (days: DaySummary[]) =>
 
 /** The last 30 days of the site's own analytics (real visits only), shaped for SEO. */
 function useTraffic() {
-  const analytics = useAnalytics(30, true);
+  const analytics = useAnalytics(30);
   return useMemo(() => {
     const days = analytics.data?.current ?? [];
     const before = analytics.data?.previous ?? [];
@@ -1213,7 +1220,7 @@ function SpeedTab({
   }, []);
   const [base, setBase] = useState(bases[0]!);
   const [strategy, setStrategy] = useState<Strategy>("mobile");
-  const [saved, setSaved] = useState(() => (typeof window === "undefined" ? {} : savedSpeed()));
+  const { saved, record } = useSpeedResults({ sync: true });
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<SpeedError | null>(null);
   const url = speedUrl(path, base);
@@ -1228,8 +1235,7 @@ function SpeedTab({
     setError(null);
     try {
       const next = await runPageSpeed(url, strategy);
-      saveSpeed(next, url);
-      setSaved(savedSpeed());
+      await record(next, url);
     } catch (cause) {
       setError(
         cause instanceof SpeedError ? cause : new SpeedError("The speed test failed.", "failed"),

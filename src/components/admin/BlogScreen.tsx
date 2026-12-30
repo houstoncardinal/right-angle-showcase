@@ -357,7 +357,7 @@ export function BlogScreen({ startNew = false }: { startNew?: boolean }) {
         <Kpi
           label="Article views"
           value={totals.views.toLocaleString()}
-          hint={`30 days · blog page ${indexViews.toLocaleString()}`}
+          hint={`30 days · plus ${indexViews.toLocaleString()} on the blog home page`}
           icon={<Eye className="size-4" />}
         />
         <Kpi

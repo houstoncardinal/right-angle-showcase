@@ -9,6 +9,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SiteScope } from "./live-updates";
 
 import { uid, type SubmissionContext } from "@/data/admin";
 import {
@@ -33,6 +34,10 @@ import { describeRequest, recordEvent } from "./admin-api";
 import { cleanLine, cleanText, cleanUrl, guardSubmission, visibleError } from "./form-security";
 import { all, kv, nextNumber, sha } from "./store";
 import { reputationCheck, scanUpload } from "./upload-security";
+
+/** Clears cached pages and tells open pages to reload (see lib/live-updates.ts). */
+const announce = async (...scopes: SiteScope[]) =>
+  (await import("./site-updates.server")).announceSiteChange(...scopes);
 
 const byNewest = <T extends { createdAt: string }>(a: T, b: T) =>
   b.createdAt.localeCompare(a.createdAt);
@@ -116,7 +121,14 @@ const jobInput = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional()
     .or(z.literal("")),
-  externalUrl: z.string().trim().url().max(500).optional().or(z.literal("")),
+  // Web addresses only: the apply button opens it, so nothing else may run as a link.
+  externalUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^https?:\/\/[^\s/]+\S*$/i, "Use a full https:// address.")
+    .optional()
+    .or(z.literal("")),
 });
 
 async function uniqueSlug(base: string, ignoreId?: string) {
@@ -155,6 +167,7 @@ export const saveJob = createServerFn({ method: "POST" })
         : {}),
     };
     await store.set(`jobs/${job.id}`, job);
+    await announce("jobs");
     return job;
   });
 
@@ -179,6 +192,7 @@ export const setJobStatus = createServerFn({ method: "POST" })
       ...(data.status === "open" && !job.postedAt ? { postedAt: now } : {}),
     };
     await store.set(`jobs/${job.id}`, next);
+    await announce("jobs");
     return next;
   });
 
@@ -201,6 +215,7 @@ export const duplicateJob = createServerFn({ method: "POST" })
       updatedAt: now,
     };
     await store.set(`jobs/${copy.id}`, copy);
+    await announce("jobs");
     return copy;
   });
 
@@ -209,6 +224,7 @@ export const deleteJob = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data }) => {
     await (await kv()).remove(`jobs/${data.id}`);
+    await announce("jobs");
     return { ok: true };
   });
 
@@ -237,7 +253,10 @@ export const submitApplication = createServerFn({ method: "POST" })
     const blocked = await guardSubmission({
       store,
       header,
-      ip: getRequestIP({ xForwardedFor: true }) ?? "",
+      ip:
+        getRequestHeader("x-nf-client-connection-ip") ??
+        getRequestIP({ xForwardedFor: true }) ??
+        "",
       form: "application",
       limit: 5,
     });
@@ -462,6 +481,7 @@ export const updateApplication = createServerFn({ method: "POST" })
     }
     next.history = history.slice(-100);
     await store.set(`applications/${data.id}`, next);
+    await announce("applications");
     return next;
   });
 
@@ -473,6 +493,7 @@ export const deleteApplication = createServerFn({ method: "POST" })
       store.remove(`applications/${data.id}`),
       store.remove(`resumes/${data.id}`),
     ]);
+    await announce("applications");
     return { ok: true };
   });
 

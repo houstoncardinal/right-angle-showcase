@@ -1,11 +1,13 @@
 /** Data hooks and UI primitives shared by every /admin screen. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowDownRight,
   ArrowUpRight,
+  BarChart3,
   Check,
   Copy,
-  Loader2,
+  Inbox,
   Maximize2,
   Minimize2,
   Minus,
@@ -21,7 +23,9 @@ import {
   type ReactNode,
 } from "react";
 
-import type { SiteSettings, Submission } from "@/data/admin";
+import type { SiteSettings } from "@/data/admin";
+import { saveFailed, trapTab } from "./admin-feedback";
+import { applyLeadPatch, type LeadPatch } from "@/data/leads";
 import type { Application, Interview, Job, JobInput } from "@/data/careers";
 import {
   deleteApplication,
@@ -37,8 +41,8 @@ import {
   getAdminData,
   getAnalytics,
   saveSettings,
-  setDemoMode,
   updateSubmission,
+  createLead,
 } from "@/lib/admin-api";
 import { cn } from "@/lib/utils";
 
@@ -52,11 +56,11 @@ export function useAdminData() {
   return useQuery({ queryKey: KEY, queryFn: () => getAdminData(), refetchInterval: 30_000 });
 }
 
-/** The site's own analytics. `real` leaves out sample traffic even in demo mode. */
-export function useAnalytics(days: number, real = false) {
+/** The site's own analytics: real visits only. */
+export function useAnalytics(days: number) {
   return useQuery({
-    queryKey: ["admin-analytics", days, real],
-    queryFn: () => getAnalytics({ data: real ? { days, real } : { days } }),
+    queryKey: ["admin-analytics", days],
+    queryFn: () => getAnalytics({ data: { days } }),
     refetchInterval: 60_000,
   });
 }
@@ -74,27 +78,46 @@ function useOptimistic<TVars>(
       if (previous) client.setQueryData<AdminData>(KEY, apply(previous, vars));
       return { previous };
     },
-    onError: (_error, _vars, context) => {
+    onError: (error, _vars, context) => {
       if (context?.previous) client.setQueryData(KEY, context.previous);
+      saveFailed(error);
     },
     onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });
 }
 
-type SubmissionPatch = Partial<Pick<Submission, "status" | "read" | "spam" | "notes">> & {
-  id: string;
-};
+type SubmissionPatch = LeadPatch & { id: string };
 
+/** Changes a lead (stage, value, notes…), shown at once and saved in the background. */
 export function useUpdateSubmission() {
   return useOptimistic(
     (patch: SubmissionPatch) => updateSubmission({ data: patch }),
-    (data, patch) => ({
-      ...data,
-      submissions: data.submissions.map((item) =>
-        item.id === patch.id ? { ...item, ...patch } : item,
-      ),
-    }),
+    (data, { id, ...patch }) => {
+      const at = new Date().toISOString();
+      return {
+        ...data,
+        submissions: data.submissions.map((item) =>
+          item.id === id ? applyLeadPatch(item, patch, at) : item,
+        ),
+      };
+    },
   );
+}
+
+export type NewLead = Parameters<typeof createLead>[0]["data"];
+
+/** Logs a lead by hand (a call, a Jobber request…); the list refreshes once it's saved. */
+export function useCreateLead() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (lead: NewLead) => createLead({ data: lead }),
+    onSuccess: (created) => {
+      client.setQueryData<AdminData>(KEY, (data) =>
+        data ? { ...data, submissions: [created, ...data.submissions] } : data,
+      );
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: KEY }),
+  });
 }
 
 export function useDeleteSubmission() {
@@ -137,8 +160,9 @@ function useCareersMutation<TVars, TResult>(
       if (previous && apply) client.setQueryData<CareersData>(CAREERS_KEY, apply(previous, vars));
       return { previous };
     },
-    onError: (_error, _vars, context) => {
+    onError: (error, _vars, context) => {
       if (context?.previous) client.setQueryData(CAREERS_KEY, context.previous);
+      if (apply) saveFailed(error);
     },
     onSettled: () => client.invalidateQueries({ queryKey: CAREERS_KEY }),
   });
@@ -203,17 +227,6 @@ export const useDeleteApplication = () =>
     }),
   );
 
-export function useSetDemoMode() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (enabled: boolean) => setDemoMode({ data: { enabled } }),
-    onSettled: async () => {
-      await client.invalidateQueries({ queryKey: KEY });
-      await client.invalidateQueries({ queryKey: ["admin-analytics"] });
-    },
-  });
-}
-
 /* ---------------------------------------------------------------- UI -- */
 
 /**
@@ -237,7 +250,7 @@ export function PageHeader({
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-3xl text-[0.88rem] leading-snug text-slate-500 lg:truncate">
+          <p className="mt-1.5 line-clamp-2 max-w-3xl text-pretty text-[0.88rem] leading-snug text-slate-500">
             {description}
           </p>
         ) : null}
@@ -372,9 +385,19 @@ export function Panel({
           </header>
         ) : null}
         <div
+          // Scrolling panels take keyboard focus so they can be scrolled with the arrow keys.
+          {...(fill || expanded
+            ? {
+                tabIndex: 0,
+                role: "region",
+                ...(typeof title === "string" ? { "aria-label": title } : {}),
+              }
+            : {})}
           className={cn(
             flush ? "" : "p-5",
             fill && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto",
+            (fill || expanded) &&
+              "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--lux-accent-bright)]",
             bodyClassName,
             expanded && "min-h-0 flex-1 overflow-y-auto",
           )}
@@ -396,7 +419,12 @@ export function Kpi({
   icon,
   tone = "default",
   spark,
+  to,
+  search,
 }: {
+  /** Makes the whole tile a link to where the number comes from. */
+  to?: string;
+  search?: Record<string, unknown>;
   label: string;
   value: ReactNode;
   current?: number;
@@ -415,10 +443,12 @@ export function Kpi({
           : null
         : Math.round(((current - previous) / previous) * 100)
       : undefined;
-  return (
+  const body = (
     <div
       className={cn(
-        "lux-card relative min-w-0 overflow-hidden px-4 py-3.5",
+        "lux-card relative h-full min-w-0 overflow-hidden px-4 py-3.5",
+        to &&
+          "transition-[box-shadow,transform] duration-200 group-hover/kpi:-translate-y-px group-hover/kpi:shadow-[0_0_0_1px_rgb(51_74_118/0.16),0_16px_32px_-20px_rgb(13_24_48/0.45)] motion-reduce:transform-none",
         tone === "alert" &&
           "bg-gradient-to-b from-[#fff6f5] to-[#fdeeec] shadow-[0_0_0_1px_rgb(220_38_38/0.18),0_12px_28px_-18px_rgb(185_28_28/0.4),inset_0_1px_0_white]",
       )}
@@ -440,7 +470,10 @@ export function Kpi({
           <span className="truncate">{label}</span>
         </p>
         {change === undefined ? null : change === null ? (
-          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-px text-[0.68rem] font-medium text-emerald-700">
+          <span
+            title="Nothing to compare with in the previous period yet"
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-px text-[0.68rem] font-medium text-emerald-700 max-sm:hidden"
+          >
             <ArrowUpRight className="size-3" /> New
           </span>
         ) : (
@@ -466,15 +499,8 @@ export function Kpi({
         )}
       </div>
       <div className="mt-1 flex items-end justify-between gap-3">
-        <p
-          className={cn(
-            "lux-figure mt-1 text-[1.85rem] font-semibold leading-none",
-            tone === "alert" && "!text-red-700",
-          )}
-        >
-          {value}
-        </p>
-        {spark && spark.length > 1 ? (
+        <p className="lux-figure mt-1 text-[1.85rem] font-semibold leading-none">{value}</p>
+        {spark && spark.length > 1 && spark.some(Boolean) ? (
           <Sparkline
             values={spark}
             className="h-7 w-20 shrink-0"
@@ -482,8 +508,28 @@ export function Kpi({
           />
         ) : null}
       </div>
-      {hint ? <p className="mt-1 truncate text-[0.72rem] text-slate-500">{hint}</p> : null}
+      {hint ? (
+        <p
+          className={cn(
+            "mt-1 line-clamp-2 text-[0.72rem] leading-snug sm:truncate",
+            tone === "alert" ? "font-semibold text-red-700" : "text-slate-500",
+          )}
+        >
+          {hint}
+        </p>
+      ) : null}
     </div>
+  );
+  if (!to) return body;
+  return (
+    <Link
+      to={to as never}
+      {...(search ? { search: search as never } : {})}
+      aria-label={`${label}: open details`}
+      className="group/kpi block min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lux-accent-bright)]"
+    >
+      {body}
+    </Link>
   );
 }
 
@@ -602,6 +648,7 @@ export function Drawer({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeRef.current();
+      trapTab(event, panel.current);
       if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && submitRef.current) {
         event.preventDefault();
         submitRef.current();
@@ -1214,10 +1261,98 @@ export function Empty({
   );
 }
 
-export function Loading({ label = "Loading…" }: { label?: string }) {
+/** A shimmering placeholder block. */
+export function Skeleton({ className }: { className?: string }) {
+  return <span className={cn("admin-skeleton block rounded-md", className)} aria-hidden="true" />;
+}
+
+/**
+ * First load of a screen: a skeleton shaped like a typical screen (title,
+ * KPI row, two panels), so the layout doesn't jump when the data arrives.
+ * `compact` draws a short list skeleton for use inside a panel.
+ */
+/**
+ * A quiet empty state for small panels and lists: says what will appear and
+ * when, centred in the space the content would fill.
+ */
+export function EmptyNote({
+  children,
+  icon,
+  className,
+}: {
+  children: ReactNode;
+  icon?: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="flex items-center gap-3 py-24 text-sm text-slate-500">
-      <Loader2 className="size-5 animate-spin" aria-hidden="true" /> {label}
+    <div
+      className={cn(
+        "flex min-h-28 flex-col items-center justify-center gap-2 px-4 py-6 text-center text-[0.82rem] leading-snug text-slate-500",
+        className,
+      )}
+    >
+      <span className="grid size-8 place-items-center rounded-full bg-[var(--lux-accent-wash)] text-[var(--lux-accent)] ring-1 ring-[var(--lux-accent)]/10 [&_svg]:size-4">
+        {icon ?? <Inbox aria-hidden="true" />}
+      </span>
+      <p className="max-w-xs text-pretty">{children}</p>
+    </div>
+  );
+}
+
+export function Loading({
+  label = "Loading…",
+  compact = false,
+}: {
+  label?: string;
+  compact?: boolean;
+}) {
+  if (compact)
+    return (
+      <div role="status" aria-live="polite" className="space-y-3 py-2">
+        <span className="sr-only">{label}</span>
+        {["w-4/5", "w-2/3", "w-11/12", "w-1/2"].map((width) => (
+          <div key={width} className="flex items-center gap-3">
+            <Skeleton className="size-8 shrink-0 rounded-lg" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Skeleton className={cn("h-3", width)} />
+              <Skeleton className="h-2.5 w-1/3" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-5 lg:h-full">
+      <span className="sr-only">{label}</span>
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-3.5 w-full max-w-md" />
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:gap-4">
+        {[0, 1, 2, 3].map((index) => (
+          <div key={index} className="lux-card space-y-3 px-4 py-3.5">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-7 w-20" />
+            <Skeleton className="h-2.5 w-28" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {[0, 1].map((panel) => (
+          <div key={panel} className="lux-card space-y-4 p-5">
+            <Skeleton className="h-4 w-36" />
+            {[0, 1, 2, 3, 4].map((row) => (
+              <div key={row} className="flex items-center gap-3">
+                <Skeleton className="size-8 shrink-0 rounded-lg" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className={cn("h-3", row % 2 ? "w-2/3" : "w-4/5")} />
+                  <Skeleton className="h-2.5 w-1/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -1340,7 +1475,7 @@ export function RankList({
 }) {
   const top = rows.slice(0, max);
   const peak = Math.max(1, ...top.map((row) => row.value));
-  if (!top.length) return <p className="py-6 text-center text-sm text-slate-500">{empty}</p>;
+  if (!top.length) return <EmptyNote icon={<BarChart3 aria-hidden="true" />}>{empty}</EmptyNote>;
   return (
     <ul className="space-y-1">
       {top.map((row) => (

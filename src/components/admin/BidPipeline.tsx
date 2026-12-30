@@ -54,6 +54,7 @@ import {
   inputClass,
   timeAgo,
 } from "./kit";
+import { saveFailed } from "./admin-feedback";
 
 /* -------------------------------------------------------------- Data -- */
 
@@ -82,8 +83,9 @@ function usePipelineMutation<TVars, TResult>(
       if (previous) client.setQueryData<PipelineData>(PIPELINE_KEY, apply(previous, vars));
       return { previous };
     },
-    onError: (_error, _vars, context) => {
+    onError: (error, _vars, context) => {
       if (context?.previous) client.setQueryData(PIPELINE_KEY, context.previous);
+      saveFailed(error);
     },
     onSettled: () => client.invalidateQueries({ queryKey: PIPELINE_KEY }),
   });

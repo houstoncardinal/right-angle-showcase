@@ -19,8 +19,8 @@ export const Route = createFileRoute("/blog/rss.xml")({
           .map(
             (post) => `    <item>
       <title>${escape(post.title)}</title>
-      <link>${SITE_URL}${postPath(post)}</link>
-      <guid isPermaLink="true">${SITE_URL}${postPath(post)}</guid>
+      <link>${escape(`${SITE_URL}${postPath(post)}`)}</link>
+      <guid isPermaLink="true">${escape(`${SITE_URL}${postPath(post)}`)}</guid>
       <pubDate>${new Date(post.publishAt).toUTCString()}</pubDate>
       <category>${escape(categoryLabel(post.category))}</category>
       <description>${escape(post.excerpt || post.dek)}</description>

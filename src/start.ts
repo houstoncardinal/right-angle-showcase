@@ -1,5 +1,6 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
+import { contentSecurityPolicy, createNonce, FRAME_ANCESTORS } from "./lib/csp";
 import { renderErrorPage } from "./lib/error-page";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -23,23 +24,40 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
  * not to responses from the server function, so pages get them here (keep the
  * two lists in step). HSTS and nosniff are already added by Netlify.
  *
+ * Content-Security-Policy (src/lib/csp.ts): on the built site, only this
+ * site's own scripts run; each response gets a fresh nonce that the router
+ * puts on its inline scripts (src/router.tsx reads it from this context).
+ * The dev server injects its own unmarked scripts (hot reload, the Lovable
+ * editor), so there only the framing rule applies. Setting CSP_REPORT_ONLY=1
+ * in the hosting environment switches the script rules to report-only
+ * (logged in the browser console, not enforced) without a code change.
+ *
  * Framing: only this site and the Lovable editor (which previews the site in
  * an iframe) may embed pages; every other site is blocked (clickjacking).
  * Browsers that support CSP use frame-ancestors and ignore X-Frame-Options;
  * older ones fall back to SAMEORIGIN.
  */
 const SECURITY_HEADERS: Record<string, string> = {
-  "Content-Security-Policy":
-    "frame-ancestors 'self' https://lovable.dev https://*.lovable.dev https://*.lovable.app https://*.lovableproject.com",
   "X-Frame-Options": "SAMEORIGIN",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy":
     "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
 };
 
+function policyHeaders(nonce: string): Record<string, string> {
+  const framing = `frame-ancestors ${FRAME_ANCESTORS}`;
+  if (!import.meta.env.PROD) return { "Content-Security-Policy": framing };
+  const policy = contentSecurityPolicy(nonce);
+  if (process.env["CSP_REPORT_ONLY"] === "1")
+    return { "Content-Security-Policy": framing, "Content-Security-Policy-Report-Only": policy };
+  return { "Content-Security-Policy": policy };
+}
+
 const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => {
-  const result = await next();
-  const missing = Object.entries(SECURITY_HEADERS).filter(
+  const cspNonce = createNonce();
+  const result = await next({ context: { cspNonce } });
+  // A route that sets its own policy (uploaded files are sandboxed) keeps it.
+  const missing = Object.entries({ ...SECURITY_HEADERS, ...policyHeaders(cspNonce) }).filter(
     ([name]) => !result.response.headers.has(name),
   );
   if (!missing.length) return result;

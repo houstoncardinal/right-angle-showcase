@@ -195,7 +195,7 @@ export function ServiceRequestsScreen() {
     <Screen>
       <PageHeader
         title="Service requests"
-        description="Every “Request Service” open on the website: where it was clicked and whether a request was sent. Jobber requests arrive in Jobber; backup-form requests arrive in Form submissions."
+        description="Every “Request Service” open on the website: where it was clicked and whether a request was sent. Jobber requests arrive in Jobber; backup-form requests arrive in Leads. Log Jobber requests in Leads to track them to a won job."
         actions={
           <>
             <Segmented
@@ -290,7 +290,7 @@ export function ServiceRequestsScreen() {
           <p className="mt-3 text-xs leading-relaxed text-slate-500">
             “Sent” is counted when Jobber’s form confirms a submission inside the pop-up, or when
             the built-in backup form is sent (shown when Jobber is slow or blocked; those requests
-            land in Form submissions).
+            land in Leads).
           </p>
         </Panel>
 

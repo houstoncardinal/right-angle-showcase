@@ -16,7 +16,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   CATEGORIES,
@@ -37,6 +37,7 @@ import {
   NUMBER_LABEL,
   TYPE_LABELS,
   errorText,
+  isFinalError,
   summarizeLive,
   type LiveStatus,
   type useCredentialActions,
@@ -151,23 +152,13 @@ export function CredentialEditor({
   const [classesText, setClassesText] = useState(start.classifications.join("\n"));
   const [slugEdited, setSlugEdited] = useState(Boolean(item));
   const [problem, setProblem] = useState("");
+  // A failed save that retrying won't fix (an edit conflict, a taken slug).
+  const [stuck, setStuck] = useState(false);
+  // Failed saves in a row that will be retried on their own (network or database blips).
+  const [failures, setFailures] = useState(0);
   const [saving, setSaving] = useState(false);
   const isNew = !item;
   const show = SHOW[form.category];
-  const dirty = useMemo(
-    () =>
-      JSON.stringify(form) !== JSON.stringify(start) ||
-      classesText !== start.classifications.join("\n"),
-    [form, start, classesText],
-  );
-
-  // Warn before leaving the page with unsaved changes.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
 
   const set = <K extends keyof CredentialInput>(key: K, value: CredentialInput[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
@@ -186,6 +177,121 @@ export function CredentialEditor({
   const others = all.filter((other) => other.id !== item?.id && !other.deletedAt);
   const check = validate(input, others);
   const highlights = others.filter((other) => other.isFeatured).length;
+
+  /* -------------------------------------------------------- Saving -- */
+  // What gets sent to the database for the current form.
+  const payload: CredentialInput = {
+    ...input,
+    slug: input.slug || slugify(input.name),
+    icon: input.icon || TYPE_ICON[input.category],
+  };
+  const payloadJson = JSON.stringify(payload);
+  // The last version the database confirmed, and its timestamp (so two
+  // people editing at once can't overwrite each other unknowingly).
+  const [savedJson, setSavedJson] = useState(() =>
+    JSON.stringify({
+      ...start,
+      slug: start.slug || slugify(start.name),
+      icon: start.icon || TYPE_ICON[start.category],
+    }),
+  );
+  const version = useRef(item?.updatedAt);
+  const [live, setLive] = useState<LiveStatus | null>(null);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const unsaved = payloadJson !== savedJson;
+  const inFlight = useRef<Promise<LiveStatus | null> | null>(null);
+  // Mirrors of the saved state for code that runs after an await.
+  const savedRef = useRef(savedJson);
+  const liveRef = useRef<LiveStatus | null>(null);
+
+  /** Sends the form to the database. Returns the website check once it's stored, null on failure. */
+  const persist = useCallback(async (): Promise<LiveStatus | null> => {
+    if (inFlight.current) await inFlight.current;
+    // A save that just finished may already have stored exactly this.
+    if (item && savedRef.current === payloadJson && liveRef.current) return liveRef.current;
+    const body = JSON.parse(payloadJson) as CredentialInput;
+    const run = (async () => {
+      setSaving(true);
+      setProblem("");
+      try {
+        const result = await actions.save.mutateAsync({
+          ...(item ? { id: item.id } : {}),
+          ...(item && version.current ? { expectedUpdatedAt: version.current } : {}),
+          input: body,
+        });
+        version.current = result.item.updatedAt;
+        const status = summarizeLive(result.live);
+        savedRef.current = payloadJson;
+        liveRef.current = status;
+        setSavedJson(payloadJson);
+        setSavedAt(Date.now());
+        setLive(status);
+        setFailures(0);
+        setStuck(false);
+        return status;
+      } catch (cause) {
+        const message = errorText(cause);
+        setProblem(message);
+        if (isFinalError(message)) setStuck(true);
+        else setFailures((count) => count + 1);
+        return null;
+      } finally {
+        setSaving(false);
+      }
+    })();
+    inFlight.current = run;
+    const status = await run;
+    inFlight.current = null;
+    return status;
+  }, [actions.save, item, payloadJson]);
+
+  // Existing credentials save themselves about a second after you stop
+  // typing (only when the details are valid), so nothing is ever lost and
+  // the website updates without pressing Save. A save that fails because the
+  // connection or database blipped is retried on its own, waiting a little
+  // longer each time (2 s, 4 s, 8 s … up to 30 s).
+  const canAutosave = !isNew && unsaved && !check.errors.length && !stuck;
+  useEffect(() => {
+    if (!canAutosave || saving) return;
+    const delay = failures ? Math.min(30_000, 2000 * 2 ** (failures - 1)) : 1000;
+    const timer = window.setTimeout(() => void persist(), delay);
+    return () => window.clearTimeout(timer);
+  }, [canAutosave, saving, failures, persist]);
+
+  // Save straight away when the connection comes back, or when the tab is
+  // hidden (switching apps, locking the phone) so the last edit isn't left waiting.
+  useEffect(() => {
+    if (!canAutosave) return;
+    const flush = () => {
+      if (navigator.onLine !== false) void persist();
+    };
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("online", flush);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("online", flush);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [canAutosave, persist]);
+
+  // A new edit clears the last problem, so autosave starts fresh.
+  useEffect(() => {
+    setProblem("");
+    setStuck(false);
+    setFailures(0);
+  }, [payloadJson]);
+
+  // Warn before leaving the page while a change hasn't reached the database.
+  useEffect(() => {
+    if (!unsaved && !saving) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved, saving]);
 
   const changeType = (category: Category) =>
     setForm((current) => ({
@@ -209,33 +315,41 @@ export function CredentialEditor({
       ...(slugEdited ? {} : { slug: slugify(name) }),
     }));
 
-  const close = () => {
-    if (dirty && !window.confirm("Close without saving your changes?")) return;
+  /** Closing saves the latest change first; it only asks when that isn't possible. */
+  const close = async () => {
+    if (!isNew && (unsaved || saving) && !check.errors.length && !stuck) {
+      const status = await persist();
+      if (!status) return; // stays open, showing what went wrong; it keeps retrying
+      onSaved(status, input.name);
+      onClose();
+      return;
+    }
+    if (unsaved) {
+      const why = isNew
+        ? "This credential hasn’t been added yet. Close and discard it?"
+        : `Your latest change can’t be saved${check.errors[0] ? ` (${check.errors[0]})` : ""}. Close and discard it?`;
+      if (!window.confirm(why)) return;
+    }
+    if (live) onSaved(live, input.name);
     onClose();
   };
 
+  /** Save now (button, Ctrl/⌘ + Enter) and close once it's stored. */
   const save = async () => {
     setProblem("");
     if (check.errors.length) {
       setProblem(check.errors[0] ?? "Check the highlighted details.");
       return;
     }
-    setSaving(true);
-    try {
-      const result = await actions.save.mutateAsync({
-        ...(item ? { id: item.id, expectedUpdatedAt: item.updatedAt } : {}),
-        input: {
-          ...input,
-          slug: input.slug || slugify(input.name),
-          icon: input.icon || TYPE_ICON[input.category],
-        },
-      });
-      onSaved(summarizeLive(result.live), input.name);
+    if (!unsaved && !isNew) {
+      if (live) onSaved(live, input.name);
       onClose();
-    } catch (cause) {
-      setProblem(errorText(cause));
-    } finally {
-      setSaving(false);
+      return;
+    }
+    const status = await persist();
+    if (status) {
+      onSaved(status, input.name);
+      onClose();
     }
   };
 
@@ -269,7 +383,7 @@ export function CredentialEditor({
           ? "It shows on the website as soon as you save."
           : `${TYPE_LABELS[form.category]}${form.number ? ` · ${form.number}` : ""}`
       }
-      onClose={close}
+      onClose={() => void close()}
       width="max-w-2xl"
       onSubmit={() => void save()}
       sections={[
@@ -293,33 +407,48 @@ export function CredentialEditor({
       ]}
       footer={
         <DrawerFooter
-          shortcut
+          shortcut={isNew}
           error={Boolean(problem)}
           message={
             problem ? (
               <>
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {problem}
+                {failures && !stuck && unsaved ? " Retrying automatically…" : ""}
               </>
-            ) : undefined
-          }
-          start={
-            item ? (
-              <Button variant="ghost" onClick={remove} className="text-rose-700 hover:bg-rose-50">
-                <Trash2 className="size-4" /> Remove
-              </Button>
-            ) : undefined
+            ) : isNew ? undefined : (
+              <SaveState
+                saving={saving}
+                unsaved={unsaved}
+                waitingOn={check.errors[0]}
+                live={live}
+                savedAt={savedAt}
+                shown={form.isPublished}
+              />
+            )
           }
         >
-          <Button variant="secondary" onClick={close} className="max-sm:hidden">
-            Cancel
-          </Button>
+          {isNew ? (
+            <Button variant="secondary" onClick={() => void close()} className="max-sm:hidden">
+              Cancel
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={remove} className="text-rose-700 hover:bg-rose-50">
+              <Trash2 className="size-4" /> Remove
+            </Button>
+          )}
           <Button onClick={save} disabled={saving || !form.name.trim()}>
             {saving ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
               <CheckCircle2 className="size-4" />
             )}
-            {saving ? "Saving…" : isNew ? "Add credential" : "Save changes"}
+            {isNew
+              ? saving
+                ? "Adding…"
+                : "Add credential"
+              : unsaved || saving
+                ? "Save now"
+                : "Done"}
           </Button>
         </DrawerFooter>
       }
@@ -832,7 +961,54 @@ function DocumentField({ path, onPath }: { path: string; onPath: (value: string)
   );
 }
 
-/** "Live on website · 3:42 PM", or the problem with a Retry button. */
+/** Footer status while editing: where the latest change stands. */
+function SaveState({
+  saving,
+  unsaved,
+  waitingOn,
+  live,
+  savedAt,
+  shown,
+}: {
+  saving: boolean;
+  unsaved: boolean;
+  /** Why the change can't be saved yet (first validation message). */
+  waitingOn: string | undefined;
+  live: LiveStatus | null;
+  savedAt: number | null;
+  /** "Show on website" is on. */
+  shown: boolean;
+}) {
+  if (saving)
+    return (
+      <span className="flex items-center gap-2 text-slate-600">
+        <Loader2 className="size-4 animate-spin" /> Saving to the database…
+      </span>
+    );
+  if (unsaved && waitingOn)
+    return (
+      <span className="flex items-start gap-2 text-amber-700">
+        <AlertTriangle className="mt-0.5 size-4 shrink-0" /> Not saved yet: {waitingOn}
+      </span>
+    );
+  if (unsaved)
+    return (
+      <span className="flex items-center gap-2 text-slate-500">
+        <Loader2 className="size-4 animate-spin" /> Saving in a moment…
+      </span>
+    );
+  if (live?.state === "error") return <LiveLine status={live} />;
+  if (live && savedAt)
+    return (
+      <span className="flex items-center gap-2 font-medium text-emerald-700">
+        <CheckCircle2 className="size-4" /> Saved ·{" "}
+        {shown ? "live on the website" : "hidden from the website"} ·{" "}
+        {new Date(savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+      </span>
+    );
+  return <span className="text-slate-500">Changes save automatically as you edit.</span>;
+}
+
 export function LiveLine({
   status,
   onRetry,

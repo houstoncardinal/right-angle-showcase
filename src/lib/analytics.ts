@@ -22,7 +22,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
-import type { EventName, InteractionName } from "@/data/admin";
+import { INTERNAL_VISITS_KEY, type EventName, type InteractionName } from "@/data/admin";
 import { PHONES } from "@/data/contact";
 import { REVIEW_PATH } from "@/data/site-review";
 import { track } from "./admin-api";
@@ -33,6 +33,15 @@ const disabled = () =>
   typeof navigator !== "undefined" &&
   (navigator.doNotTrack === "1" ||
     (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true);
+
+/** The team's own browsers (see INTERNAL_VISITS_KEY). */
+const internal = () => {
+  try {
+    return window.localStorage.getItem(INTERNAL_VISITS_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 /** Not counted: the dashboard, the client website review, and pages previewed inside it. */
 const onAdmin = () => {
@@ -47,7 +56,7 @@ const onAdmin = () => {
 };
 
 const send = (payload: Payload) => {
-  if (disabled() || onAdmin()) return;
+  if (disabled() || onAdmin() || internal()) return;
   track({ data: payload }).catch(() => {
     /* analytics must never affect the visitor */
   });

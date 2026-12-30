@@ -4,7 +4,13 @@ import { postPath } from "@/data/blog";
 import { SITE_URL } from "@/data/site";
 
 const absolute = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path}`);
-const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const escape = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 
 /**
  * /blog/sitemap.xml — every live article, generated on request so new posts
@@ -20,8 +26,8 @@ export const Route = createFileRoute("/blog/sitemap.xml")({
         const urls = posts
           .map(
             (post) => `  <url>
-    <loc>${SITE_URL}${postPath(post)}</loc>
-    <lastmod>${post.updatedAt.slice(0, 10)}</lastmod>
+    <loc>${escape(`${SITE_URL}${postPath(post)}`)}</loc>
+    <lastmod>${escape(post.updatedAt.slice(0, 10))}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image><image:loc>${escape(absolute(post.cover.src))}</image:loc></image:image>

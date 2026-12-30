@@ -11,6 +11,11 @@
  * restrict it to this site's addresses and the PageSpeed Insights API in
  * Google Cloud, since it ships to the browser.
  */
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+
+import { getSpeedResults, saveSpeedResults } from "@/lib/admin-api";
+
 export const PAGESPEED_KEY = (import.meta.env.VITE_PAGESPEED_API_KEY ?? "").trim();
 
 export type Strategy = "mobile" | "desktop";
@@ -237,7 +242,8 @@ export async function runPageSpeed(url: string, strategy: Strategy): Promise<Spe
   };
 }
 
-/* The last result per page and device, kept in this browser. */
+/* The last result per page and device. Stored in the database (useSpeedResults);
+   this browser keeps a copy too, used when the database can't be reached. */
 const STORE = "ras-pagespeed-v1";
 type Saved = Record<string, SpeedResult>;
 const keyOf = (url: string, strategy: Strategy) => `${strategy}:${url}`;
@@ -264,3 +270,47 @@ export function saveSpeed(result: SpeedResult, requested: string) {
 
 export const speedFor = (saved: Saved, url: string, strategy: Strategy) =>
   saved[keyOf(url, strategy)];
+
+export const SPEED_QUERY = ["admin-pagespeed"] as const;
+
+/**
+ * Saved speed results from the database, so every device and admin sees the
+ * same history. With `sync`, results that only this browser has (from before
+ * they were stored centrally) are uploaded once.
+ */
+export function useSpeedResults({ sync = false }: { sync?: boolean } = {}) {
+  const client = useQueryClient();
+  const { data: stored } = useQuery({
+    queryKey: SPEED_QUERY,
+    queryFn: () => getSpeedResults(),
+    staleTime: 60_000,
+  });
+  const local: Saved = typeof window === "undefined" ? {} : savedSpeed();
+  const saved: Saved = { ...local, ...stored };
+
+  useEffect(() => {
+    if (!sync || !stored) return;
+    const missing = Object.entries(savedSpeed())
+      .filter(([key, entry]) => !stored[key] || stored[key].at < entry.at)
+      .slice(0, 60);
+    if (!missing.length) return;
+    void saveSpeedResults({
+      data: { results: missing.map(([key, result]) => ({ key, result })) },
+    })
+      .then((next) => client.setQueryData(SPEED_QUERY, next))
+      .catch(() => {
+        /* stays in this browser; tried again next visit */
+      });
+  }, [sync, stored, client]);
+
+  /** Keeps a new run: in the database, and in this browser as a fallback. */
+  const record = async (result: SpeedResult, requested: string) => {
+    saveSpeed(result, requested);
+    const next = await saveSpeedResults({
+      data: { results: [{ key: keyOf(requested, result.strategy), result }] },
+    });
+    client.setQueryData(SPEED_QUERY, next);
+  };
+
+  return { saved, record };
+}

@@ -10,6 +10,9 @@ import { CATEGORIES, type AdminCredential, type CredentialInput } from "./model"
 import { visibleError } from "../form-security";
 
 const repo = () => import("./repo.server");
+/** Clears cached pages and tells open pages to reload credentials. */
+const announce = async () =>
+  (await import("../site-updates.server")).announceSiteChange("credentials");
 
 /* ---------------------------------------------------------------- Public -- */
 
@@ -108,6 +111,7 @@ export const saveCredential = createServerFn({ method: "POST" })
       data.actor,
       data.expectedUpdatedAt,
     );
+    await announce();
     return { item, live: await store.checkLive([item]) };
   });
 
@@ -136,6 +140,7 @@ export const patchCredentials = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const store = await repo();
     const items = await store.patchMany(data.ids, data.patch as never, data.actor);
+    await announce();
     return { items, live: await store.checkLive(items) };
   });
 
@@ -154,6 +159,7 @@ export const reorderCredentials = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const store = await repo();
     await store.reorder(data.ids, data.placement, data.actor);
+    await announce();
     const { items } = await store.readAdmin();
     const moved = items.filter((item) => data.ids.includes(item.id));
     return { live: await store.checkLive(moved.slice(0, 40)) };
@@ -163,6 +169,7 @@ export const deleteCredentialsForever = createServerFn({ method: "POST" })
   .validator(z.object({ ids: z.array(id).min(1).max(200), actor }))
   .handler(async ({ data }) => {
     await (await repo()).deleteForever(data.ids, data.actor);
+    await announce();
     return { ok: true };
   });
 
@@ -197,6 +204,7 @@ export const restoreCredentialVersion = createServerFn({ method: "POST" })
       { ...fields, private: current.private, placements: placements.map((p) => p.key) },
       data.actor,
     );
+    await announce();
     return { item, live: await store.checkLive([item]) };
   });
 

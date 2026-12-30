@@ -15,6 +15,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   AlarmClock,
+  AlertTriangle,
   ArrowUpRight,
   Building2,
   CalendarClock,
@@ -298,10 +299,20 @@ export function ContractsScreen() {
             />
             <Kpi
               label="Open bids"
-              value={opps.data?.connected ? openBids.length : opps.data ? "Connect" : "…"}
+              value={
+                opps.data?.connected
+                  ? opps.data.notLoaded.length === codes.length && opps.data.throttledUntil
+                    ? "Paused"
+                    : openBids.length
+                  : opps.data
+                    ? "Connect"
+                    : "…"
+              }
               hint={
                 opps.data?.connected
-                  ? `${openBids.filter((opp) => fitFor(opp, market).score >= 75).length} strong fits · last 60 days`
+                  ? opps.data.notLoaded.length === codes.length && opps.data.throttledUntil
+                    ? `SAM.gov limit · back ${resumeTime(opps.data.throttledUntil)}`
+                    : `${openBids.filter((opp) => fitFor(opp, market).score >= 75).length} strong fits · last 60 days`
                   : "SAM.gov solicitations"
               }
               icon={<AlarmClock className="size-4" />}
@@ -520,6 +531,7 @@ function BidsTab({
           ]}
         />
       </div>
+      <SamNotice report={report} />
       {ranked.length ? (
         <ul className="divide-y divide-slate-100">
           {ranked.map(({ opp, fit }) => (
@@ -536,10 +548,20 @@ function BidsTab({
         </ul>
       ) : (
         <div className="p-4">
-          <Empty title={only === "tracked" ? "Nothing tracked yet" : "No open notices match"}>
+          <Empty
+            title={
+              only === "tracked"
+                ? "Nothing tracked yet"
+                : report.notLoaded.length && !report.opportunities.length
+                  ? "No SAM.gov results yet"
+                  : "No open notices match"
+            }
+          >
             {only === "tracked"
               ? "Choose Track on any notice to add it to the team's pipeline."
-              : "Try Nationwide, include more NAICS codes, or clear the search."}
+              : report.notLoaded.length && !report.opportunities.length
+                ? "Open bids appear here as soon as SAM.gov answers (see the note above)."
+                : "Try Nationwide, include more NAICS codes, or clear the search."}
           </Empty>
         </div>
       )}
@@ -739,6 +761,69 @@ function FitDial({ score, color }: { score: number; color: string }) {
   );
 }
 
+/** "Mon 4:00 PM": when SAM.gov searches can resume, in the viewer's time. */
+function resumeTime(iso: string) {
+  return new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+}
+
+/** Explains why some or all bids are missing: SAM.gov's quota, a refused key or a failed search. */
+function SamNotice({
+  report,
+}: {
+  report: Extract<Awaited<ReturnType<typeof getOpportunities>>, { connected: true }>;
+}) {
+  const { throttledUntil, notLoaded, errors, rejected, fetchedAt } = report;
+  if (!throttledUntil && !notLoaded.length && !errors.length && !rejected) return null;
+  const saved = new Date(fetchedAt).toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const missing = notLoaded.length
+    ? `${notLoaded.length} of your NAICS codes ${notLoaded.length === 1 ? "hasn’t" : "haven’t"} been searched yet (${notLoaded.join(", ")}).`
+    : "";
+  return (
+    <div
+      role="status"
+      className="mx-4 mt-3 flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-[0.84rem] leading-relaxed text-amber-900"
+    >
+      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden="true" />
+      <div className="space-y-1">
+        {throttledUntil ? (
+          <p>
+            <strong className="font-semibold">
+              SAM.gov’s daily search limit for this key is used up.
+            </strong>{" "}
+            Searching resumes {resumeTime(throttledUntil)}.{" "}
+            {report.loaded ? `Results saved ${saved} still show. ` : ""}
+            {missing}
+          </p>
+        ) : rejected ? (
+          <p>
+            <strong className="font-semibold">SAM.gov refused the API key just now.</strong> Results
+            saved {saved} still show. Keys expire every 90 days: create a new one and replace the
+            SAM_GOV_API_KEY secret. {missing}
+          </p>
+        ) : (
+          <p>
+            {missing}
+            {errors.length
+              ? ` SAM.gov didn’t answer for ${errors.join(", ")}; press Refresh in a minute.`
+              : " They load over the next visits; press Refresh to continue."}
+          </p>
+        )}
+        {throttledUntil ? (
+          <p className="text-amber-800">
+            A personal SAM.gov key allows only a few searches a day. An API key created from a
+            SAM.gov account that has a role on the company’s entity registration allows 1,000.
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function ConnectSam({ rejected }: { rejected: boolean }) {
   return (
     <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:p-6">
@@ -919,7 +1004,7 @@ function AwardList({ awards, mode }: { awards: Award[]; mode: "largest" | "endin
                 href={award.url}
                 target="_blank"
                 rel="noreferrer"
-                className="block truncate text-[0.88rem] font-semibold text-[var(--lux-ink)] hover:text-brand"
+                className="-my-0.5 block truncate py-0.5 text-[0.88rem] font-semibold text-[var(--lux-ink)] hover:text-brand"
                 title={award.description}
               >
                 {calm(award.description) || "Contract award"}
@@ -932,7 +1017,7 @@ function AwardList({ awards, mode }: { awards: Award[]; mode: "largest" | "endin
                       href={award.recipientUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-brand hover:underline"
+                      className="-my-1.5 inline-block py-1.5 hover:text-brand hover:underline"
                     >
                       {award.recipient}
                     </a>

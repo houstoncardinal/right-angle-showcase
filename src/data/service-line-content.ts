@@ -45,7 +45,7 @@ export const SERVICE_LINE_CONTENT: Record<string, ServiceLineContent> = {
       "The spaces involved (type, depth, access points) and any existing permit-space inventory",
       "Known or suspected atmospheric hazards and the energy sources that need isolation",
       "The work planned inside the space and how long entries will last",
-      "Your site's entry permit process and who signs permits",
+      "Your site’s entry permit process and who signs permits",
       "Operating constraints: shifts, shutdown windows and access restrictions",
     ],
     faqs: [

@@ -85,7 +85,7 @@ export const communityPartners = [
   {
     name: "Disney VoluntEARS",
     image: "/images/logos/community-disney-voluntears.png",
-    href: "https://disneyconnect.com/disneyland/our-impact/disney-voluntears/",
+    href: "https://disneyexperiences.com/disneyland/our-impact/",
   },
   {
     name: "Feeding America",

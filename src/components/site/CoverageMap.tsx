@@ -169,7 +169,7 @@ function MapCanvas({
             onClick={() => onPick({ kind: "region", id: region.id })}
             aria-label={`${region.name}: contact details`}
             className={cn(
-              "absolute inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-[0.35em] whitespace-nowrap rounded-full bg-navy-deep/85 px-[0.6em] py-[0.3em] font-display text-[clamp(0.62rem,1.6cqw,0.86rem)] font-semibold uppercase leading-none tracking-[0.08em] text-white ring-1 ring-white/15 transition-[opacity,background-color] duration-300 hover:bg-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+              "absolute inline-flex min-h-6 -translate-x-1/2 -translate-y-1/2 items-center gap-[0.35em] whitespace-nowrap rounded-full bg-navy-deep/85 px-[0.6em] py-[0.3em] font-display text-[clamp(0.62rem,1.6cqw,0.86rem)] font-semibold uppercase leading-none tracking-[0.08em] text-white ring-1 ring-white/15 transition-[opacity,background-color] duration-300 hover:bg-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
               focus !== null && focus !== region.id && "opacity-30",
             )}
             style={{ left: `${x}%`, top: `${y}%` }}

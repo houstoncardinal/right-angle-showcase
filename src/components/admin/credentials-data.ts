@@ -6,6 +6,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 
+import { FORMULA } from "@/data/admin";
+
 import {
   checkCredentialsLive,
   deleteCredentialsForever,
@@ -311,7 +313,9 @@ export const EXPIRY_TONE: Record<ReturnType<typeof expiryLevel>, string> = {
 export const placementLabel = (key: string) =>
   PLACEMENTS.find((placement) => placement.key === key)?.label ?? key;
 
-const csvCell = (value: string) => `"${value.replaceAll('"', '""')}"`;
+// Text a spreadsheet would run as a formula gets an apostrophe first (see csvEscape).
+const csvCell = (value: string) =>
+  `"${(FORMULA.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
 
 /** A spreadsheet of the given credentials (opens in Excel / Google Sheets). */
 export function toCsv(items: AdminCredential[]) {
@@ -374,10 +378,21 @@ export function downloadCsv(items: AdminCredential[], name = "ras-credentials") 
 }
 
 /** Server errors meant for people start with "RAS: "; show those, not stack traces. */
+/** Save errors that retrying won't fix; anything else (network or database blips) is retried. */
+export function isFinalError(message: string) {
+  return /someone else changed|no longer exists|already uses this slug|isn’t configured|too large|not allowed|invalid/i.test(
+    message,
+  );
+}
+
 export function errorText(error: unknown) {
   const message = error instanceof Error ? error.message : String(error ?? "");
   const visible = message.match(/RAS: (.*)$/s)?.[1];
-  return visible ?? (message ? message.slice(0, 200) : "Something went wrong. Please try again.");
+  if (visible) return visible;
+  // The browser's own wording when the request never reached the server.
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(message))
+    return "Couldn’t reach the server. Check the internet connection.";
+  return message ? message.slice(0, 200) : "Something went wrong. Please try again.";
 }
 
 /* ------------------------------------------------------- Simple manager -- */

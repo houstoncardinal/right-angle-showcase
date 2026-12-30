@@ -48,6 +48,7 @@ import {
   credentialAlerts,
   downloadCsv,
   errorText,
+  isFinalError,
   summarizeLive,
   toInput,
   useAdminCredentials,
@@ -62,7 +63,13 @@ import { Button, Empty, Loading, PageHeader, Screen, Segmented } from "./kit";
 type View = { kind: "group"; index: number } | { kind: "all" | "attention" | "removed" };
 type Show = "all" | "showing" | "hidden";
 type Sort = "order" | "expiry" | "name";
-type Status = { text: string; live?: LiveStatus; undo?: () => void };
+type Status = {
+  text: string;
+  live?: LiveStatus;
+  undo?: () => void;
+  /** The change didn't save even after retrying: offer to try again. */
+  retry?: () => void;
+};
 type Change = Partial<ReturnType<typeof toInput>>;
 
 /** Types shown as compact tiles (no number or dates to edit in the row). */
@@ -167,7 +174,8 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
   const say = (next: Status) => {
     window.clearTimeout(statusTimer.current);
     setStatus(next);
-    if (next.live?.state !== "error" && next.live?.state !== "checking")
+    // Problems stay on screen until dismissed or fixed; good news fades.
+    if (!next.retry && next.live?.state !== "error" && next.live?.state !== "checking")
       statusTimer.current = window.setTimeout(() => setStatus(null), next.undo ? 9000 : 5000);
   };
 
@@ -179,11 +187,24 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
     undo?: () => void,
   ) => {
     say({ text: label, live: { state: "checking", ids } });
-    try {
-      const result = await task();
-      say({ text: label, live: summarizeLive(result.live), ...(undo ? { undo } : {}) });
-    } catch (cause) {
-      say({ text: `Couldn’t save: ${errorText(cause)}` });
+    // A network or database blip is retried twice on its own (after 1 s, then 3 s).
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const result = await task();
+        say({ text: label, live: summarizeLive(result.live), ...(undo ? { undo } : {}) });
+        return;
+      } catch (cause) {
+        const message = errorText(cause);
+        if (attempt < 2 && !isFinalError(message)) {
+          await new Promise((done) => window.setTimeout(done, attempt ? 3000 : 1000));
+          continue;
+        }
+        say({
+          text: `Couldn’t save: ${message}`,
+          ...(isFinalError(message) ? {} : { retry: () => void run(label, ids, task, undo) }),
+        });
+        return;
+      }
     }
   };
 
@@ -422,7 +443,7 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 lg:border-b lg:border-slate-200 lg:px-4 lg:py-2.5">
             <h2 className="text-[0.95rem] font-semibold text-slate-900">
               {title}{" "}
-              <span className="font-normal text-slate-400">
+              <span className="font-normal text-slate-500">
                 ({current.kind === "removed" ? removed.length : shown.length})
               </span>
             </h2>
@@ -515,7 +536,7 @@ export function CredentialsScreen({ startNew = false }: { startNew?: boolean }) 
                   ) : !group ? (
                     <h3 className="sticky top-0 z-[1] bg-[#f6f7f9] py-1.5 text-[0.78rem] font-semibold text-slate-600 lg:border-b lg:border-slate-100 lg:bg-slate-50/95 lg:px-4 lg:backdrop-blur">
                       {section.title}{" "}
-                      <span className="font-normal text-slate-400">({section.rows.length})</span>
+                      <span className="font-normal text-slate-500">({section.rows.length})</span>
                     </h3>
                   ) : null}
                   {collapsible && !opened.has(section.title) ? null : section.categories.some(
@@ -1013,6 +1034,11 @@ function StatusToast({
         ) : (
           <LiveLine status={status.live} onRetry={onRetry} />
         )
+      ) : null}
+      {status.retry ? (
+        <Button size="sm" variant="secondary" onClick={status.retry}>
+          <RotateCcw className="size-3.5" /> Try again
+        </Button>
       ) : null}
       {status.undo ? (
         <button

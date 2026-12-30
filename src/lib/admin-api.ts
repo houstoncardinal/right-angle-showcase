@@ -8,6 +8,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SpeedResult } from "@/components/admin/pagespeed";
+import type { SiteScope } from "./live-updates";
 
 import {
   SUBMISSION_TAGS,
@@ -21,48 +23,40 @@ import {
   emptyDay,
   pacificDate,
   pacificHour,
+  trackedPath,
   uid,
   type ContactClick,
   type DayStats,
   type SiteSettings,
   type StorageMode,
+  type ContactFields,
   type Submission,
   type SubmissionContext,
 } from "@/data/admin";
-import { demoDay, demoSubmissions, isDemoId } from "@/data/demo";
+import {
+  LEAD_CHANNEL_IDS,
+  LEAD_STAGE_IDS,
+  MAX_LEAD_VALUE,
+  applyLeadPatch,
+  type LeadPatch,
+} from "@/data/leads";
 import { cleanLine, cleanText, guardSubmission, visibleError } from "./form-security";
 import { ipinfoEnabled, lookupIp } from "./ipinfo";
 import { all, blobsKV, getMany, kv, resetStorage, sha, storageStatus } from "./store";
+
+/** Clears cached pages and tells open pages to reload (see lib/live-updates.ts). */
+const announce = async (...scopes: SiteScope[]) =>
+  (await import("./site-updates.server")).announceSiteChange(...scopes);
 
 /* ------------------------------------------------------------ Storage -- */
 
 export async function readSettings(): Promise<SiteSettings> {
   const stored = await (await kv()).get<Partial<SiteSettings>>("settings");
   return {
-    demo: stored?.demo ?? defaultSettings.demo,
     reviewMode: stored?.reviewMode ?? defaultSettings.reviewMode,
     ...(stored?.supportEmail ? { supportEmail: stored.supportEmail } : {}),
     announcement: { ...defaultSettings.announcement, ...stored?.announcement },
   };
-}
-
-/** Writes the sample requests once (ids start with "demo-"). */
-async function seedDemo() {
-  const store = await kv();
-  if (await store.get<boolean>("demo-seeded")) return;
-  const now = Date.now();
-  await Promise.all([
-    ...demoSubmissions(now).map((item) => store.set(`submissions/${item.id}`, item)),
-  ]);
-  await store.set("demo-seeded", true);
-}
-
-async function removeDemo() {
-  const store = await kv();
-  const keys = await store.keys("submissions/");
-  await Promise.all(
-    keys.filter((key) => isDemoId(key.split("/").pop() ?? "")).map((key) => store.remove(key)),
-  );
 }
 
 const text = (max = 5000) => z.string().max(max).default("");
@@ -71,7 +65,6 @@ const text = (max = 5000) => z.string().max(max).default("");
 
 export const getAdminData = createServerFn({ method: "GET" }).handler(async () => {
   const store = await kv();
-  if ((await readSettings()).demo) await seedDemo();
   const [submissions, settings] = await Promise.all([
     all<Submission>("submissions/"),
     readSettings(),
@@ -87,33 +80,143 @@ export const getAdminData = createServerFn({ method: "GET" }).handler(async () =
 
 /* -------------------------------------------------------- Submissions -- */
 
+/** Contact details on a lead, with no defaults: an edit only changes what it sends. */
+const leadFieldEdits = z
+  .object({
+    firstName: z.string().max(80),
+    lastName: z.string().max(80),
+    business: z.string().max(160),
+    email: z.union([z.literal(""), z.string().trim().email().max(200)]),
+    phone: z.string().max(40),
+    location: z.string().max(120),
+    interest: z.string().max(120),
+    timeline: z.string().max(60),
+    message: z.string().max(5000),
+  })
+  .partial();
+const leadFields = {
+  firstName: text(80),
+  lastName: text(80),
+  business: text(160),
+  email: z.union([z.literal(""), z.string().trim().email().max(200)]).default(""),
+  phone: text(40),
+  location: text(120),
+  interest: text(120),
+  timeline: text(60),
+  message: text(5000),
+};
+const leadValue = z.number().finite().min(0).max(MAX_LEAD_VALUE);
+
 export const updateSubmission = createServerFn({ method: "POST" })
   .validator(
     z.object({
       id: z.string().min(1).max(64),
-      status: z.enum(["new", "in_progress", "closed"]).optional(),
       read: z.boolean().optional(),
       spam: z.boolean().optional(),
       notes: z.string().max(5000).optional(),
+      stage: z.enum(LEAD_STAGE_IDS).optional(),
+      value: leadValue.nullable().optional(),
+      lostReason: z.string().max(120).optional(),
+      channel: z.enum(LEAD_CHANNEL_IDS).optional(),
+      fields: leadFieldEdits.optional(),
     }),
   )
   .handler(async ({ data }) => {
     const store = await kv();
     const current = await store.get<Submission>(`submissions/${data.id}`);
-    if (!current) throw new Error("Submission not found");
+    if (!current) throw new Error("This lead no longer exists. Reload the page.");
     const { id: _id, ...patch } = data;
-    const next = {
-      ...current,
-      ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)),
-    } as Submission;
+    const next = applyLeadPatch(
+      current,
+      Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as LeadPatch,
+      new Date().toISOString(),
+    );
     await store.set(`submissions/${data.id}`, next);
+    await announce("requests");
     return next;
+  });
+
+/**
+ * A lead the team logs by hand: a call, a Jobber request or an email from the
+ * website (or a referral), so every job shows up in the pipeline and revenue.
+ */
+export const createLead = createServerFn({ method: "POST" })
+  .validator(
+    z
+      .object({
+        ...leadFields,
+        channel: z.enum(LEAD_CHANNEL_IDS).exclude(["form"]),
+        stage: z.enum(LEAD_STAGE_IDS).default("new"),
+        value: leadValue.nullable().default(null),
+        lostReason: text(120),
+        /** "YYYY-MM-DD" the lead came in; today when left out. */
+        receivedOn: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional(),
+      })
+      .refine((lead) => lead.firstName.trim() || lead.lastName.trim() || lead.business.trim(), {
+        message: "Add a name or a company.",
+      }),
+  )
+  .handler(async ({ data }) => {
+    const store = await kv();
+    const now = new Date();
+    const today = pacificDate(now);
+    if (data.receivedOn && data.receivedOn > today)
+      throw new Error("The date received can’t be in the future.");
+    // Noon Pacific on the day given, so it lands on that day in every report.
+    const createdAt =
+      data.receivedOn && data.receivedOn !== today
+        ? new Date(`${data.receivedOn}T20:00:00Z`).toISOString()
+        : now.toISOString();
+    const number = ((await store.get<number>("submissions-counter")) ?? 1000) + 1;
+    await store.set("submissions-counter", number);
+    const fields: ContactFields = {
+      firstName: data.firstName.trim(),
+      lastName: data.lastName.trim(),
+      business: data.business.trim(),
+      email: data.email,
+      phone: data.phone.trim(),
+      location: data.location.trim(),
+      interest: data.interest.trim(),
+      timeline: data.timeline.trim(),
+      message: data.message.trim(),
+    };
+    const base: Submission = {
+      id: uid(),
+      number,
+      createdAt,
+      form: "manual",
+      channel: data.channel,
+      fields,
+      status: "new",
+      stage: "new",
+      stageLog: [{ stage: "new", at: createdAt }],
+      read: true,
+      spam: false,
+      notes: "",
+      tags: tagsFor(fields, false),
+    };
+    const submission = applyLeadPatch(
+      base,
+      {
+        stage: data.stage,
+        ...(data.value !== null ? { value: data.value } : {}),
+        ...(data.stage === "lost" && data.lostReason ? { lostReason: data.lostReason } : {}),
+      },
+      now.toISOString(),
+    );
+    await store.set(`submissions/${submission.id}`, submission);
+    await announce("requests");
+    return submission;
   });
 
 export const deleteSubmission = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().min(1).max(64) }))
   .handler(async ({ data }) => {
     await (await kv()).remove(`submissions/${data.id}`);
+    await announce("requests");
     return { ok: true };
   });
 
@@ -122,26 +225,28 @@ export const deleteSubmission = createServerFn({ method: "POST" })
 export const saveSettings = createServerFn({ method: "POST" })
   .validator(
     z.object({
-      demo: z.boolean().optional(),
       announcement: z.object({
         enabled: z.boolean(),
         text: text(240),
         linkLabel: text(60),
-        linkUrl: text(300),
+        // A page on this site ("/contact") or a web address; nothing else can run as a link.
+        linkUrl: text(300).refine((url) => url === "" || /^(\/(?!\/)|https?:\/\/)/i.test(url), {
+          message: "Use a page path like /contact or a full https:// address.",
+        }),
         tone: z.enum(["info", "alert"]),
       }),
     }),
   )
   .handler(async ({ data }) => {
-    // The sample-data and review-mode flags have their own switches.
+    // Review mode has its own switch.
     const current = await readSettings();
     const next: SiteSettings = {
       ...data,
-      demo: current.demo,
       reviewMode: current.reviewMode,
       ...(current.supportEmail ? { supportEmail: current.supportEmail } : {}),
     };
     await (await kv()).set("settings", next);
+    await announce("settings");
     return next;
   });
 
@@ -162,7 +267,54 @@ export const setReviewMode = createServerFn({ method: "POST" })
     const store = await kv();
     const settings = await readSettings();
     await store.set("settings", { ...settings, reviewMode: data.enabled });
+    await announce("settings");
     return { reviewMode: data.enabled };
+  });
+
+/* ---------------------------------------------------------- PageSpeed -- */
+
+const SPEED_KEY = "pagespeed/results";
+const SPEED_KEEP = 60;
+type StoredSpeed = Record<string, SpeedResult>;
+
+/** Every saved PageSpeed result (last run per page and device), from the database. */
+export const getSpeedResults = createServerFn({ method: "GET" }).handler(
+  async () => (await (await kv()).get<StoredSpeed>(SPEED_KEY)) ?? {},
+);
+
+/** Stores a PageSpeed run so every device and admin sees it. */
+export const saveSpeedResults = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      results: z
+        .array(
+          z.object({ key: z.string().min(1).max(600), result: z.record(z.string(), z.unknown()) }),
+        )
+        .min(1)
+        .max(SPEED_KEEP),
+    }),
+  )
+  .handler(async ({ data }) => {
+    if (JSON.stringify(data.results).length > 600_000)
+      throw visibleError("Those speed results are too large to store.");
+    const at = (entry: { at?: unknown } | undefined) => String(entry?.at ?? "");
+    return (await kv()).update<StoredSpeed>(SPEED_KEY, (current) => {
+      const all: StoredSpeed = { ...(current ?? {}) };
+      for (const { key, result } of data.results)
+        if (!all[key] || at(result) >= at(all[key])) all[key] = result as unknown as SpeedResult;
+      // Keep the newest runs, and a screenshot only on the newest of each device.
+      const newest = Object.entries(all)
+        .sort((a, b) => at(b[1]).localeCompare(at(a[1])))
+        .slice(0, SPEED_KEEP);
+      const seen = new Set<unknown>();
+      return Object.fromEntries(
+        newest.map(([key, entry]) => {
+          const first = !seen.has(entry.strategy);
+          seen.add(entry.strategy);
+          return [key, first ? entry : { ...entry, screenshot: "" }];
+        }),
+      );
+    });
   });
 
 /* ----------------------------------------------------------- Database -- */
@@ -224,25 +376,18 @@ export const copyBlobsToDatabase = createServerFn({ method: "POST" }).handler(as
       failed.push(key);
     }
   }
+  await announce(
+    "credentials",
+    "locations",
+    "settings",
+    "posts",
+    "jobs",
+    "requests",
+    "applications",
+    "pipeline",
+  );
   return { records, files, failed };
 });
-
-/** Turns the sample data on (re-seeding it) or off (deleting every sample record). */
-export const setDemoMode = createServerFn({ method: "POST" })
-  .validator(z.object({ enabled: z.boolean() }))
-  .handler(async ({ data }) => {
-    const store = await kv();
-    const settings = await readSettings();
-    if (data.enabled) {
-      await store.remove("demo-seeded");
-      await store.set("settings", { ...settings, demo: true });
-      await seedDemo();
-    } else {
-      await removeDemo();
-      await store.set("settings", { ...settings, demo: false });
-    }
-    return { demo: data.enabled };
-  });
 
 /* ---------------------------------------------------- Website contact -- */
 
@@ -319,7 +464,10 @@ export const submitContactForm = createServerFn({ method: "POST" })
     const blocked = await guardSubmission({
       store,
       header: (name) => getRequestHeader(name) ?? undefined,
-      ip: getRequestIP({ xForwardedFor: true }) ?? "",
+      ip:
+        getRequestHeader("x-nf-client-connection-ip") ??
+        getRequestIP({ xForwardedFor: true }) ??
+        "",
       form: "contact",
       limit: 8,
     });
@@ -573,8 +721,8 @@ export const track = createServerFn({ method: "POST" })
       const { getRequestHeader, getRequestIP } = await import("@tanstack/react-start/server");
       const ua = getRequestHeader("user-agent") ?? "";
       if (!ua || BOT.test(ua)) return { ok: true };
-      const path = (data.path.split(/[?#]/)[0] || "/").slice(0, 200);
-      if (path.startsWith("/admin")) return { ok: true };
+      const path = trackedPath(data.path);
+      if (!path) return { ok: true };
 
       const ip =
         getRequestHeader("x-nf-client-connection-ip") ??
@@ -589,7 +737,9 @@ export const track = createServerFn({ method: "POST" })
         const scroll = data.scroll ?? 0;
         await updateDay((day) => {
           const engagement = (day.engagement ??= {});
-          const row = (engagement[path] ??= { n: 0, seconds: 0, scroll: 0 });
+          const row = Object.hasOwn(engagement, path)
+            ? engagement[path]!
+            : (engagement[path] = { n: 0, seconds: 0, scroll: 0 });
           row.n += 1;
           row.seconds += seconds;
           row.scroll += scroll;
@@ -722,28 +872,10 @@ export const track = createServerFn({ method: "POST" })
 
 export type DaySummary = Omit<DayStats, "visitors"> & { visitorCount: number };
 
-function mergeEngagement(
-  a: NonNullable<DayStats["engagement"]>,
-  b: NonNullable<DayStats["engagement"]>,
-) {
-  const out = { ...a };
-  for (const [path, row] of Object.entries(b)) {
-    const current = out[path] ?? { n: 0, seconds: 0, scroll: 0 };
-    out[path] = {
-      n: current.n + row.n,
-      seconds: current.seconds + row.seconds,
-      scroll: current.scroll + row.scroll,
-    };
-  }
-  return out;
-}
-
 export const getAnalytics = createServerFn({ method: "GET" })
   .validator(
     z.object({
       days: z.number().int().min(1).max(365),
-      /** Real traffic only, even while demo mode is on (the SEO dashboard). */
-      real: z.boolean().optional(),
     }),
   )
   .handler(async ({ data }) => {
@@ -753,51 +885,9 @@ export const getAnalytics = createServerFn({ method: "GET" })
     ).reverse();
     const found = await getMany<DayStats>(dates.map((date) => `analytics/days/${date}`));
     const rows = dates.map((date) => found.get(`analytics/days/${date}`) ?? emptyDay(date));
-    const demo = !data.real && (await readSettings()).demo;
-    const add = (a: Record<string, number>, b: Record<string, number>) => {
-      const out = { ...a };
-      for (const [key, value] of Object.entries(b)) out[key] = (out[key] ?? 0) + value;
-      return out;
-    };
     const summarize = (day: DayStats): DaySummary => {
       const { visitors, ...rest } = day;
-      if (!demo) return { ...rest, visitorCount: visitors.length };
-      // Sample traffic is layered on top of real traffic while demo mode is on.
-      const sample = demoDay(day.date);
-      return {
-        ...rest,
-        views: rest.views + sample.day.views,
-        pages: add(rest.pages, sample.day.pages),
-        referrers: add(rest.referrers, sample.day.referrers),
-        devices: add(rest.devices, sample.day.devices),
-        browsers: add(rest.browsers, sample.day.browsers),
-        countries: add(rest.countries, sample.day.countries),
-        events: add(rest.events, sample.day.events),
-        contacts: [...(rest.contacts ?? []), ...(sample.day.contacts ?? [])].sort((a, b) =>
-          b.t.localeCompare(a.t),
-        ),
-        requests: [...(rest.requests ?? []), ...(sample.day.requests ?? [])].sort((a, b) =>
-          b.t.localeCompare(a.t),
-        ),
-        sessions: (rest.sessions ?? 0) + (sample.day.sessions ?? 0),
-        entries: add(rest.entries ?? {}, sample.day.entries ?? {}),
-        exits: add(rest.exits ?? {}, sample.day.exits ?? {}),
-        regions: add(rest.regions ?? {}, sample.day.regions ?? {}),
-        cities: add(rest.cities ?? {}, sample.day.cities ?? {}),
-        orgs: add(rest.orgs ?? {}, sample.day.orgs ?? {}),
-        campaigns: add(rest.campaigns ?? {}, sample.day.campaigns ?? {}),
-        searches: add(rest.searches ?? {}, sample.day.searches ?? {}),
-        downloads: add(rest.downloads ?? {}, sample.day.downloads ?? {}),
-        outbound: add(rest.outbound ?? {}, sample.day.outbound ?? {}),
-        missing: rest.missing ?? {},
-        engagement: mergeEngagement(rest.engagement ?? {}, sample.day.engagement ?? {}),
-        depth: [0, 1, 2, 3].map((i) => (rest.depth?.[i] ?? 0) + (sample.day.depth?.[i] ?? 0)),
-        hours: rest.hours.map((value, hour) => value + (sample.day.hours[hour] ?? 0)),
-        recent: [...rest.recent, ...sample.day.recent]
-          .sort((a, b) => b.t.localeCompare(a.t))
-          .slice(0, 60),
-        visitorCount: visitors.length + sample.visitorCount,
-      };
+      return { ...rest, visitorCount: visitors.length };
     };
     return {
       current: rows.slice(data.days).map(summarize),

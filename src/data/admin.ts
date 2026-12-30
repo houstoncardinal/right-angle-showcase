@@ -4,6 +4,8 @@
  * (src/lib/admin-api.ts) and the dashboard UI (src/components/admin).
  */
 
+import type { LeadChannel, LeadStage, StageChange } from "./leads";
+
 /* --------------------------------------------------------- Submissions -- */
 
 export type ContactFields = {
@@ -80,9 +82,20 @@ export type Submission = {
   /** Sequential number shown to the visitor as their reference (W-1001…). */
   number?: number;
   createdAt: string;
-  form: "contact";
+  /** "contact": sent from the website's form. "manual": logged by the team (a call, a Jobber request…). */
+  form: "contact" | "manual";
   fields: ContactFields;
+  /** Inbox status, kept in step with `stage` (see statusForStage in ./leads). */
   status: SubmissionStatus;
+  /** Where the lead stands in the sales pipeline (missing on older records: see leadStage). */
+  stage?: LeadStage;
+  /** When it moved into each stage, oldest first. */
+  stageLog?: StageChange[];
+  /** The job's value in dollars: the quote, then the contract amount once won. */
+  value?: number;
+  lostReason?: string;
+  /** How it came in (hand-logged leads; form submissions are "form"). */
+  channel?: LeadChannel;
   read: boolean;
   spam: boolean;
   /** Why the spam filter caught it (shown in the portal). */
@@ -189,8 +202,6 @@ export const ticketRef = (number: number) => `RAS-${number}`;
 /* ------------------------------------------------------------ Settings -- */
 
 export type SiteSettings = {
-  /** Show sample requests, tickets and traffic in the portal (for demos). */
-  demo: boolean;
   /**
    * Pre-launch: show the "Suggest edits" button in the site header so anyone
    * can mark edits on the live pages. Turn off before launch.
@@ -208,13 +219,12 @@ export type SiteSettings = {
 };
 
 export const defaultSettings: SiteSettings = {
-  demo: false,
   reviewMode: true,
   announcement: {
     enabled: false,
-    text: "Now accepting bids for 2027 facility maintenance programs.",
-    linkLabel: "Talk to our team",
-    linkUrl: "/contact",
+    text: "",
+    linkLabel: "",
+    linkUrl: "",
     tone: "info",
   },
 };
@@ -223,7 +233,14 @@ export type StorageMode = "supabase" | "netlify-blobs" | "memory";
 
 /* ----------------------------------------------------------- Analytics -- */
 
-/** Conversion events tracked on the public site (summed as "conversions"). */
+/**
+ * Browsers that have opened the dashboard aren't counted in the site's
+ * analytics, so the team's own visits don't inflate the numbers. "1" = not
+ * counted (set on the first dashboard visit), "0" = counted on purpose.
+ */
+export const INTERNAL_VISITS_KEY = "ras-internal";
+
+/** Conversion events tracked on the public site. */
 export const EVENTS = {
   call_emergency: "Emergency line calls",
   call_office: "Office calls",
@@ -235,6 +252,21 @@ export const EVENTS = {
   careers: "Indeed clicks",
 } as const;
 export type EventName = keyof typeof EVENTS;
+
+/**
+ * What counts as a lead: someone actually reached RAS. A call or email tap, a
+ * contact form, or a service request sent through Jobber or its backup form.
+ * Opening the Request Service form, map clicks and hiring actions are tracked
+ * too, but they show interest, not a lead.
+ */
+export const LEAD_EVENTS = [
+  "call_emergency",
+  "call_office",
+  "email",
+  "form_submit",
+  "request_sent",
+  "request_backup",
+] as const;
 
 /** Other things visitors do — tracked, but not counted as conversions. */
 export const INTERACTIONS = {
@@ -363,9 +395,30 @@ export type ContactClick = {
 export const MAX_CONTACTS_PER_DAY = 400;
 export const MAX_REQUESTS_PER_DAY = 400;
 
+/**
+ * Keys that reach JavaScript's built-in object machinery instead of a plain
+ * entry ("__proto__" rewires an object's prototype). Visitors control many
+ * tally keys (paths, search terms, referrer hosts), so these are never used.
+ */
+export const unsafeKey = (key: string) =>
+  key === "__proto__" || key === "constructor" || key === "prototype";
+
+/**
+ * The page a visit is counted under: one of this site's own paths, without
+ * query or hash. Anything else (a full web address, "__proto__") would show
+ * up as a link in the dashboard or reach the built-in object machinery when
+ * used as a tally key, so it isn't counted (null). Admin pages aren't either.
+ */
+export function trackedPath(raw: string) {
+  const path = (raw.split(/[?#]/)[0] || "/").slice(0, 200);
+  if (!/^\/(?!\/)\S*$/.test(path) || path === "/admin" || path.startsWith("/admin/")) return null;
+  return path;
+}
+
 /** Tally helpers for the optional maps above. */
 export const bump = (map: Record<string, number>, key: string, by = 1) => {
-  map[key] = (map[key] ?? 0) + by;
+  if (unsafeKey(key)) return;
+  map[key] = (Object.hasOwn(map, key) ? (map[key] ?? 0) : 0) + by;
 };
 
 export const emptyDay = (date: string): DayStats => ({
@@ -391,9 +444,12 @@ export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36)
  * tab, return) is prefixed with an apostrophe, so a malicious form entry can't
  * execute when the export is opened in Excel or Google Sheets.
  */
+/** Starts like a spreadsheet formula (leading spaces are skipped by Excel). */
+export const FORMULA = /^\s*[=+\-@]|^[\t\r]/;
+
 export const csvEscape = (value: unknown) => {
   let text = String(value ?? "");
-  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  if (typeof value === "string" && FORMULA.test(text)) text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 

@@ -16,6 +16,7 @@ import {
 } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { markets } from "@/data/markets";
+import { serviceLineDescription, serviceLineKeywords, serviceLines } from "@/data/service-lines";
 import { coreCapabilities } from "@/data/company";
 import { pillars } from "./pillars";
 import { AccessibilityButton } from "./AccessibilityButton";
@@ -544,6 +545,42 @@ export function Header() {
 type MobileGroup = "about" | "divisions" | "markets" | "capabilities";
 
 /**
+ * Keeps Tab and Shift+Tab inside a modal (menu, search) so keyboard users
+ * can't land on the page hidden behind it, and returns focus to whatever
+ * opened it when it closes.
+ */
+function useFocusTrap(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const root = ref.current;
+      if (event.key !== "Tab" || !root) return;
+      const focusable = [
+        ...root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (event.shiftKey ? active === first || !root.contains(active) : active === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (!root.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [ref]);
+}
+
+/**
  * Full-screen mobile navigation that always fits the viewport (no scrolling):
  * a primary panel of large rows, drill-down panels for Divisions, Markets and
  * Capabilities, and the two key actions pinned to the bottom.
@@ -551,6 +588,8 @@ type MobileGroup = "about" | "divisions" | "markets" | "capabilities";
 function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => void }) {
   const [group, setGroup] = useState<MobileGroup | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(rootRef);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -644,6 +683,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
 
   return (
     <div
+      ref={rootRef}
       id="mobile-nav"
       role="dialog"
       aria-modal="true"
@@ -1106,19 +1146,48 @@ function MegaMenu({
   );
 }
 
+/**
+ * Everything the site search covers: the core pages plus every service-line
+ * page (/divisions/…/…), so a search for a specific service lands on its own
+ * page rather than only its division.
+ */
+const SEARCH_INDEX = [
+  ...searchItems,
+  ...serviceLines.map((line) => ({
+    title: line.capability.title,
+    description: `${line.division.title} division. ${serviceLineDescription(line)}`,
+    path: line.path as SitePath,
+    keywords: serviceLineKeywords(line).join(" "),
+  })),
+];
+
+/** Best matches first: every term in the title, then terms that start a title word. */
+function rankSearch(query: string) {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return searchItems.slice(0, 8);
+  return SEARCH_INDEX.map((item, order) => {
+    const title = item.title.toLowerCase();
+    const haystack = `${title} ${item.description} ${item.keywords ?? ""}`.toLowerCase();
+    if (!terms.every((term) => haystack.includes(term))) return null;
+    const score =
+      (terms.every((term) => title.includes(term)) ? 4 : 0) +
+      terms.filter((term) => new RegExp(`(^|[^a-z])${term.replace(/[^a-z0-9]/g, "")}`).test(title))
+        .length;
+    return { item, score, order };
+  })
+    .filter((hit) => hit !== null)
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .map((hit) => hit.item);
+}
+
 function SearchDialog({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const navigate = useNavigate();
 
-  const results = useMemo(() => {
-    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) return searchItems.slice(0, 8);
-    return searchItems.filter((item) => {
-      const haystack = `${item.title} ${item.description} ${item.keywords ?? ""}`.toLowerCase();
-      return terms.every((term) => haystack.includes(term));
-    });
-  }, [query]);
+  const results = useMemo(() => rankSearch(query), [query]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef);
 
   useEffect(() => setActiveIndex(0), [query]);
 
@@ -1142,6 +1211,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-[70] overflow-y-auto bg-navy-deep/85 p-4 backdrop-blur-sm animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
@@ -1259,7 +1329,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * Site-wide announcement, managed in /admin › Website. Dismissal is remembered
+ * Site-wide announcement, managed in /admin › Website & SEO › Site banner. Dismissal is remembered
  * per message for the browser session.
  */
 function AnnouncementBar() {
@@ -1293,7 +1363,7 @@ function AnnouncementBar() {
     >
       <div className="site-container flex min-h-10 items-center justify-center gap-3 py-2 pr-8 text-center">
         <span className="font-semibold">{announcement.text}</span>
-        {announcement.linkLabel && announcement.linkUrl ? (
+        {announcement.linkLabel && /^(\/(?!\/)|https?:\/\/)/i.test(announcement.linkUrl) ? (
           <a
             href={announcement.linkUrl}
             {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
