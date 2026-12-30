@@ -280,8 +280,8 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
                 title: "One accountable team",
                 text:
                   fill(
-                    "Headquartered in {{hq_city}}, with field offices in {{office_places}}—and crews nationwide.",
-                  ) || "Field offices across the country—and crews nationwide.",
+                    "Corporate offices in {{corporate_places}}, satellite offices in {{satellite_places}}—and crews nationwide.",
+                  ) || "Corporate and satellite offices across the country—and crews nationwide.",
               },
             ].map((item, index) => (
               <Reveal as="li" key={item.title} delay={index * 60} className="h-full">

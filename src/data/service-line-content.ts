@@ -186,7 +186,7 @@ export const SERVICE_LINE_CONTENT: Record<string, ServiceLineContent> = {
       {
         question: "Can RAS support facilities in more than one state?",
         answer:
-          "Yes. RAS runs multi-site facility programs and has nationwide deployment capability, with a corporate headquarters and field offices across the country. See Office addresses & contacts on the Contact page for current locations.",
+          "Yes. RAS runs multi-site facility programs and has nationwide deployment capability, with corporate and satellite offices across the country. See Office addresses & contacts on the Contact page for current locations.",
       },
       {
         question: "Is facility support a long-term contract or per job?",
@@ -573,7 +573,7 @@ export const SERVICE_LINE_CONTENT: Record<string, ServiceLineContent> = {
       },
       {
         title: "How RAS approaches it",
-        text: "RAS mobilizes from its headquarters and field offices across the country, with teams built for rapid deployment nationwide. Because one company coordinates labor, equipment and resources, work starts sooner and stays on track.",
+        text: "RAS mobilizes from its corporate and satellite offices across the country, with teams built for rapid deployment nationwide. Because one company coordinates labor, equipment and resources, work starts sooner and stays on track.",
       },
     ],
     prepare: [

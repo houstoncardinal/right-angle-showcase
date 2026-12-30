@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { STATE_CODES } from "./model";
+import { OFFICE_KINDS, STATE_CODES } from "./model";
 
 const repo = () => import("./repo.server");
 
@@ -18,7 +18,7 @@ const stateCode = z.string().refine((code) => STATE_CODES.includes(code), "Pick 
 
 const office = z.object({
   id: id.default(""),
-  kind: z.enum(["headquarters", "office"]),
+  kind: z.enum(OFFICE_KINDS),
   label: text(80),
   city: text(80),
   state: z.string().max(2),

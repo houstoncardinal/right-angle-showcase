@@ -25,10 +25,10 @@ import { useCredentials } from "./credentials/context";
 import { CredentialText } from "./credentials/parts";
 import { AddressText, Email } from "./Shared";
 
-/** Footer link; styles live in styles.css (.footer-link). */
+/** Footer link; styles live in styles.css (.footer-link, recoloured by .site-footer). */
 const linkClass = "footer-link";
 const headingClass =
-  "font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-brand-ink";
+  "font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-mist";
 
 const company: { label: string; to?: SitePath; href?: string }[] = [
   { label: "About", to: "/about-us" },
@@ -71,7 +71,7 @@ function LinkGroup({
         >
           {title}
           <ChevronDown
-            className={cn("size-4 text-brand transition-transform lg:hidden", open && "rotate-180")}
+            className={cn("size-4 text-mist transition-transform lg:hidden", open && "rotate-180")}
             aria-hidden="true"
           />
         </button>
@@ -101,8 +101,10 @@ export function Footer() {
     return value ? [{ id: item.id, label: label(item), value, name: item.name }] : [];
   });
 
+  // Dark band in the logo's own colours: its deep navy, a glow of its blue,
+  // and the droplet's light blue for headings and icons (styles.css).
   return (
-    <footer className="border-t border-border bg-card text-foreground">
+    <footer className="site-footer surface-dark text-white">
       <div className="site-container py-7 lg:py-8">
         {/* Brand and the two numbers people need, on one line from lg (the
             description drops out between lg and xl to make room). */}
@@ -110,7 +112,7 @@ export function Footer() {
           <div className="flex items-center gap-5 sm:gap-6">
             <Link to="/" aria-label="Right Angle Solutions home" className="shrink-0">
               <img
-                src="/brand/ras-logo.svg"
+                src="/brand/ras-logo-white.svg"
                 alt="RAS — Right Angle Solutions"
                 width={176}
                 height={87}
@@ -118,13 +120,13 @@ export function Footer() {
                 loading="lazy"
               />
             </Link>
-            <div className="border-l border-border pl-5 text-[0.92rem] leading-snug text-muted-foreground sm:pl-6 lg:hidden xl:block">
+            <div className="border-l border-border pl-5 text-[0.92rem] leading-snug text-white/80 sm:pl-6 lg:hidden xl:block">
               <p className="max-w-[24rem]">
                 Integrated construction, technical services and workforce solutions for government,
                 industrial and commercial clients.
               </p>
               <CredentialText
-                className="mt-1 hidden font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-brand-ink sm:block"
+                className="mt-1 hidden font-display text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-mist sm:block"
                 text="{{mbe}} · Anaheim, California"
               />
             </div>
@@ -147,14 +149,14 @@ export function Footer() {
             </a>
             <a
               href={OFFICE_TEL}
-              className="group flex min-h-12 items-center gap-2.5 rounded-sm border border-border px-3 text-brand-ink transition-colors hover:border-brand sm:px-4"
+              className="group flex min-h-12 items-center gap-2.5 rounded-sm border border-white/25 px-3 text-white transition-colors hover:border-white/60 hover:bg-white/5 sm:px-4"
             >
-              <Phone className="size-4 shrink-0 text-brand" aria-hidden="true" />
+              <Phone className="size-4 shrink-0 text-mist" aria-hidden="true" />
               <span className="leading-none">
-                <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="block font-display text-[0.78rem] font-semibold uppercase tracking-[0.16em] text-mist">
                   Office
                 </span>
-                <span className="mt-1 block whitespace-nowrap font-display text-[1.06rem] font-semibold tracking-[0.02em] group-hover:text-brand">
+                <span className="mt-1 block whitespace-nowrap font-display text-[1.06rem] font-semibold tracking-[0.02em]">
                   {OFFICE_PHONE}
                 </span>
               </span>
@@ -163,7 +165,7 @@ export function Footer() {
               href={SERVICE_REQUEST_URL}
               target="_blank"
               rel="noreferrer"
-              className="group col-span-2 inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-sm bg-brand px-5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary-hover"
+              className="group col-span-2 inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-sm bg-brand px-5 font-display text-[0.88rem] font-semibold uppercase tracking-[0.14em] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)] transition-colors hover:bg-primary-hover"
             >
               Request service
               <ArrowUpRight
@@ -177,7 +179,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Right Angle Solutions on LinkedIn"
-                className="grid size-12 shrink-0 place-items-center rounded-sm border border-border text-brand transition-colors hover:border-brand hover:bg-brand hover:text-primary-foreground"
+                className="grid size-12 shrink-0 place-items-center rounded-sm border border-white/25 text-mist transition-colors hover:border-white/60 hover:bg-brand hover:text-white"
               >
                 <Linkedin
                   className="size-5"
@@ -214,7 +216,7 @@ export function Footer() {
               <li key={division.path} className="break-inside-avoid">
                 <Link to={division.path} className={cn(linkClass, "gap-2")}>
                   <img
-                    src={division.icon.dark}
+                    src={division.icon.light}
                     alt=""
                     width={36}
                     height={50}
@@ -244,9 +246,9 @@ export function Footer() {
                   href={MAP_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-start gap-2.5 leading-snug text-muted-foreground transition-colors hover:text-brand"
+                  className="flex items-start gap-2.5 leading-snug text-white/80 transition-colors hover:text-white"
                 >
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-mist" aria-hidden="true" />
                   <AddressText lines={HEADQUARTERS_LINES} />
                 </a>
               </li>
@@ -256,7 +258,7 @@ export function Footer() {
                     href={`mailto:${address}`}
                     className={cn(linkClass, "min-h-7 gap-2.5 text-[0.92rem]")}
                   >
-                    <Mail className="size-4 shrink-0 text-brand" aria-hidden="true" />
+                    <Mail className="size-4 shrink-0 text-mist" aria-hidden="true" />
                     <Email address={address} />
                   </a>
                 </li>
@@ -267,8 +269,8 @@ export function Footer() {
       </div>
 
       {/* Legal bar: copyright, live license and registration numbers, policies. */}
-      <div className="border-t border-border bg-tint/60">
-        <div className="site-container flex flex-col gap-2.5 py-4 text-[0.88rem] text-muted-foreground lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+      <div className="site-footer__legal border-t border-border">
+        <div className="site-container flex flex-col gap-2.5 py-4 text-[0.88rem] text-white/75 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <div className="flex flex-col gap-1.5 xl:flex-row xl:items-center xl:gap-6">
             <p className="whitespace-nowrap">©{year} Right Angle Solutions, Inc.</p>
             {ids.length ? (
@@ -278,7 +280,7 @@ export function Footer() {
               >
                 {ids.map((id) => (
                   <li key={id.id} className="whitespace-nowrap" title={id.name}>
-                    {id.label} <span className="text-brand-ink">{id.value}</span>
+                    {id.label} <span className="text-white">{id.value}</span>
                   </li>
                 ))}
               </ul>
@@ -287,30 +289,30 @@ export function Footer() {
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
             <Link
               to="/privacy-policy"
-              className="inline-flex min-h-8 items-center hover:text-brand"
+              className="inline-flex min-h-8 items-center hover:text-white"
             >
               Privacy
             </Link>
             <Link
               to="/terms-conditions"
-              className="inline-flex min-h-8 items-center hover:text-brand"
+              className="inline-flex min-h-8 items-center hover:text-white"
             >
               Terms
             </Link>
-            <Link to="/accessibility" className="inline-flex min-h-8 items-center hover:text-brand">
+            <Link to="/accessibility" className="inline-flex min-h-8 items-center hover:text-white">
               Accessibility
             </Link>
-            <Link to="/site-map" className="inline-flex min-h-8 items-center hover:text-brand">
+            <Link to="/site-map" className="inline-flex min-h-8 items-center hover:text-white">
               Site map
             </Link>
             <a
               href={REVIEW_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-8 items-center gap-1.5 hover:text-brand"
+              className="inline-flex min-h-8 items-center gap-1.5 hover:text-white"
             >
               <Star
-                className="size-3.5 fill-current text-brand"
+                className="size-3.5 fill-current text-mist"
                 strokeWidth={0}
                 aria-hidden="true"
               />

@@ -1,7 +1,7 @@
 /**
  * The Mapbox version of the coverage map (used when VITE_MAPBOX_TOKEN is set).
- * Same behaviour as the SVG map it replaces: tap a pin, a state or an area
- * chip to open its contact card; plus zoom, pan, full screen and a popup on
+ * Same behaviour as the SVG map it replaces: tap a pin or a state to open its
+ * contact card (service areas are shading only, with no name chips); plus zoom, pan, full screen and a popup on
  * the chosen pin. Until Mapbox is ready (or if it can't load) the SVG map in
  * `fallback` is shown, so there is never an empty box.
  */
@@ -14,6 +14,7 @@ import {
   addressLines,
   contactOf,
   directionsUrl,
+  isCorporate,
   officeLngLat,
   stateName,
   type ServiceArea,
@@ -21,8 +22,6 @@ import {
 } from "@/lib/locations/model";
 import { cn } from "@/lib/utils";
 import {
-  areaLngLat,
-  chipElement,
   onMarker,
   paintAreas,
   pinElement,
@@ -88,24 +87,17 @@ export function MapboxCoverage({
     paintAreas(mapbox.map, areas, focus, region?.states ?? []);
   }, [mapbox, areas, focus, pick]);
 
-  // Pins and area chips.
+  // Office pins (corporate offices get the highlighted square).
   useEffect(() => {
     if (mapbox.status !== "ready") return;
-    const { map, gl, states } = mapbox;
+    const { map, gl } = mapbox;
     const markers = [
-      ...areas.map((area) => {
-        const element = chipElement(area, `${area.name}: contact details`);
-        element.addEventListener("click", () =>
-          latest.current.onPick({ kind: "region", id: area.id }),
-        );
-        return new gl.Marker({ element }).setLngLat(areaLngLat(area, states)).addTo(map);
-      }),
       ...offices.map((office) => {
-        const hq = office.kind === "headquarters";
         const element = pinElement({
           label: `${office.city}, ${stateName(office.state)} (${office.label}): contact details`,
           city: office.city,
-          hq,
+          hq: isCorporate(office),
+          badge: office.kind === "headquarters" ? "HQ" : null,
           side: office.labelSide,
         });
         element.dataset["office"] = office.id;
@@ -121,7 +113,7 @@ export function MapboxCoverage({
       }),
     ];
     return () => markers.forEach((marker) => marker.remove());
-  }, [mapbox, offices, areas, latest]);
+  }, [mapbox, offices, latest]);
 
   // Camera + popup follow what's picked.
   const lastPick = useRef<Pick>(null);
@@ -219,7 +211,7 @@ export function MapboxCoverage({
         <p className="pointer-events-none absolute bottom-2.5 left-2.5 z-[2] hidden rounded-md bg-white px-2.5 py-1.5 font-display text-[0.82rem] font-semibold uppercase tracking-[0.1em] text-navy-deep shadow-card [@media(hover:hover)]:block">
           {hover.name}
           <span className="ml-1.5 text-brand">
-            {hoverTeam ? `· ${hoverTeam.short} regional team` : "· Nationwide deployment"}
+            {hoverTeam ? "· Service area" : "· Nationwide deployment"}
           </span>
         </p>
       ) : null}

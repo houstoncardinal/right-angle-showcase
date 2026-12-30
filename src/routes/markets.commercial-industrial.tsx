@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { MarketPage } from "@/components/site/MarketPage";
-import { marketFaqs } from "@/data/faqs";
 import { getMarket } from "@/data/markets";
 import { divisions } from "@/data/site";
-import { faqPage, marketService, webPage } from "@/lib/schema";
+import { marketService, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 
 const market = getMarket("commercial-industrial");
@@ -33,7 +32,6 @@ export const Route = createFileRoute("/markets/commercial-industrial")({
           ],
         }),
         marketService(market, divisionTitles),
-        faqPage(market.path, marketFaqs(market, divisionTitles)),
       ],
     }),
   component: () => <MarketPage market={market} />,

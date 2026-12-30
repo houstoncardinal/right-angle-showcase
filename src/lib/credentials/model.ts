@@ -109,7 +109,9 @@ export const PLACEMENTS = [
     page: "/why-choose-us",
     hash: "credentials",
   },
-  { key: "summary_home", label: "Home › Credentials summary", page: "/", hash: "credentials" },
+  // Kept as "summary_home" (stored in the database); the home page no longer
+  // has a credentials section, so it now drives the blog articles' line.
+  { key: "summary_home", label: "Blog articles › Credentials line", page: "/blog" },
   {
     key: "summary_capabilities",
     label: "Capabilities › Credentials summary",

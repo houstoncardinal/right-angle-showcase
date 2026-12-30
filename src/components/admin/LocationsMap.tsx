@@ -41,6 +41,7 @@ import { LIGHT_MAP, MAPBOX_TOKEN, labelInkFor } from "@/lib/mapbox";
 import {
   areaLabelAt,
   clampPoint,
+  isCorporate,
   joinAnd,
   officeLngLat,
   pointForLngLat,
@@ -632,7 +633,7 @@ function SvgEngine({
         })}
         {offices.map((item) => {
           const at = drag?.id === item.office.id ? drag.at : item.pin;
-          const hq = item.office.kind === "headquarters";
+          const hq = isCorporate(item.office);
           return (
             <g
               key={item.office.id}
@@ -677,7 +678,7 @@ function SvgEngine({
                 className="pointer-events-none fill-[var(--lux-ink)] font-display text-[16px] font-bold uppercase tracking-[0.06em] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] [stroke:#ffffff]"
               >
                 {item.office.city}
-                {hq ? (
+                {item.office.kind === "headquarters" ? (
                   <tspan dx={6} className="fill-safety-red text-[12px]">
                     HQ
                   </tspan>
@@ -771,7 +772,8 @@ function MapboxEngine(props: EngineProps) {
       const element = pinElement({
         label: `${office.city}, ${stateName(office.state)}: ${tool === "select" ? "drag to move, click to edit" : office.label}`,
         city: office.city,
-        hq: office.kind === "headquarters",
+        hq: isCorporate(office),
+        badge: office.kind === "headquarters" ? "HQ" : null,
         side: office.labelSide,
       });
       // The name is drawn by the map (syncOfficeLabels); the pin is just the dot.
@@ -880,7 +882,8 @@ export function OfficePinPicker({
     const element = pinElement({
       label: "Office pin: drag to move",
       city: latest.current.office.city || "New office",
-      hq: latest.current.office.kind === "headquarters",
+      hq: isCorporate(latest.current.office),
+      badge: latest.current.office.kind === "headquarters" ? "HQ" : null,
       side: "right",
     });
     element.classList.add("map-pin--draggable");

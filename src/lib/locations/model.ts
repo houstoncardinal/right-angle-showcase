@@ -18,7 +18,13 @@ import { usStates } from "@/data/us-map";
 
 /* --------------------------------------------------------------- Types -- */
 
-export type OfficeKind = "headquarters" | "office";
+/**
+ * "headquarters": the one main office (Anaheim). "corporate": another corporate
+ * office, highlighted on the maps like the headquarters. "office": a
+ * satellite office.
+ */
+export type OfficeKind = "headquarters" | "corporate" | "office";
+export const OFFICE_KINDS = ["headquarters", "corporate", "office"] as const;
 export type LabelSide = "right" | "left" | "below" | "above";
 /** A point on the site map, in its 960 × 600 drawing units. */
 export type MapPoint = [number, number];
@@ -29,7 +35,7 @@ export type SiteOffice = {
   /** Stable id, e.g. "dallas". */
   id: string;
   kind: OfficeKind;
-  /** How the office is described: "Southern field office". */
+  /** How the office is described: "Satellite office". */
   label: string;
   city: string;
   /** Two-letter state code. */
@@ -268,8 +274,19 @@ export const officesIn = (offices: SiteOffice[], area: ServiceArea) =>
   offices.filter((office) => office.areaId === area.id);
 export const headquartersOf = (offices: SiteOffice[]) =>
   offices.find((office) => office.kind === "headquarters");
+/** Headquarters and the other corporate offices: highlighted on every map. */
+export const isCorporate = (office: Pick<SiteOffice, "kind">) =>
+  office.kind === "headquarters" || office.kind === "corporate";
+/** Every office except the headquarters. */
 export const branchOffices = (offices: SiteOffice[]) =>
+  offices.filter((office) => office.kind !== "headquarters");
+export const corporateOffices = (offices: SiteOffice[]) => offices.filter(isCorporate);
+export const satelliteOffices = (offices: SiteOffice[]) =>
   offices.filter((office) => office.kind === "office");
+const KIND_ORDER: Record<OfficeKind, number> = { headquarters: 0, corporate: 1, office: 2 };
+/** Headquarters first, then corporate offices, then satellites (stable otherwise). */
+export const byKind = (offices: SiteOffice[]) =>
+  [...offices].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
 
 /** Every state in a published area, sorted. */
 export const servedStates = (areas: ServiceArea[]) =>
@@ -282,22 +299,27 @@ export function joinAnd(items: string[]) {
 }
 
 /**
- * The offices grouped by description, as one phrase: "Southeast field
- * offices in Gainesville, GA and Winter Haven, FL; the Southern field office
- * in Dallas, TX; and the Northwest field office in Twin Falls, ID".
+ * The other offices as one phrase: "a second corporate office in
+ * Gainesville, GA and satellite offices in Twin Falls, ID, Dallas, TX and
+ * Winter Haven, FL".
  */
 export function officeSummary(offices: SiteOffice[]) {
-  const groups = new Map<string, SiteOffice[]>();
-  for (const office of branchOffices(offices)) {
-    const key = office.label.trim() || "field office";
-    groups.set(key, [...(groups.get(key) ?? []), office]);
-  }
-  const parts = [...groups].map(([label, list]) => {
-    const where = joinAnd(list.map((office) => `${office.city}, ${office.state}`));
-    return list.length > 1 ? `${plural(label)} in ${where}` : `the ${label} in ${where}`;
-  });
-  if (parts.length < 2) return parts[0] ?? "";
-  return `${parts.slice(0, -1).join("; ")}; and ${parts.at(-1)}`;
+  const where = (list: SiteOffice[]) =>
+    joinAnd(list.map((office) => `${office.city}, ${office.state}`));
+  const corporate = offices.filter((office) => office.kind === "corporate");
+  const satellites = satelliteOffices(offices);
+  const hasHq = offices.some((office) => office.kind === "headquarters");
+  const parts = [
+    corporate.length
+      ? corporate.length > 1
+        ? `corporate offices in ${where(corporate)}`
+        : `${hasHq ? "a second" : "a"} corporate office in ${where(corporate)}`
+      : "",
+    satellites.length
+      ? `${satellites.length > 1 ? "satellite offices" : "a satellite office"} in ${where(satellites)}`
+      : "",
+  ].filter(Boolean);
+  return parts.join(" and ");
 }
 
 /** "A; B; and C" (items that contain commas). */
@@ -306,17 +328,20 @@ export function joinSemi(items: string[]) {
   return `${items.slice(0, -1).join("; ")}; and ${items.at(-1)}`;
 }
 
-const plural = (label: string) => (/s$/i.test(label) ? label : `${label}s`);
-
 /**
  * Values for {{tokens}} in site copy, merged with the credential tokens.
  * {{office_summary}}, {{hq_city}}, {{office_count}}, {{area_count}},
- * {{area_names}}, {{served_state_count}}, {{served_states}}, {{office_places}}.
+ * {{area_names}}, {{served_state_count}}, {{served_states}}, {{office_places}},
+ * {{corporate_places}}, {{satellite_places}}.
  */
 export function locationPhrases(set: Pick<PublicLocations, "offices" | "areas">) {
   const hq = headquartersOf(set.offices);
   const branches = branchOffices(set.offices);
   const states = servedStates(set.areas);
+  const places = (list: SiteOffice[]) => {
+    const names = list.map((office) => `${office.city}, ${stateName(office.state)}`);
+    return names.length > 2 ? joinSemi(names) : joinAnd(names);
+  };
   return {
     office_summary: officeSummary(set.offices),
     hq_city: hq ? `${hq.city}, ${stateName(hq.state)}` : "",
@@ -325,8 +350,12 @@ export function locationPhrases(set: Pick<PublicLocations, "offices" | "areas">)
     area_names: joinAnd(set.areas.map((area) => area.short)),
     served_state_count: states.length ? String(states.length) : "",
     served_states: states.join(", "),
+    /** Every office but the headquarters: "Gainesville, Georgia; Twin Falls, Idaho; …". */
+    office_places: places(branches),
+    /** "Anaheim, California and Gainesville, Georgia". */
+    corporate_places: places(corporateOffices(set.offices)),
     /** "Twin Falls, Idaho; Dallas, Texas; and Winter Haven, Florida". */
-    office_places: joinSemi(branches.map((office) => `${office.city}, ${stateName(office.state)}`)),
+    satellite_places: places(satelliteOffices(set.offices)),
   };
 }
 
@@ -334,7 +363,7 @@ export function locationPhrases(set: Pick<PublicLocations, "offices" | "areas">)
 export function toPublic(set: LocationSet): PublicLocations {
   const areas = set.areas.filter((area) => area.published);
   const areaIds = new Set(areas.map((area) => area.id));
-  const offices = set.offices
+  const offices = byKind(set.offices)
     .filter((office) => office.published)
     .map((office) => ({
       ...office,
@@ -359,8 +388,7 @@ export function officeProblems(office: SiteOffice, all: SiteOffice[]): Record<st
   const problems: Record<string, string> = {};
   if (!office.city.trim()) problems["city"] = "Add the city.";
   if (!STATE_CODES.includes(office.state)) problems["state"] = "Pick the state.";
-  if (!office.label.trim())
-    problems["label"] = "Describe the location, e.g. “Southern field office”.";
+  if (!office.label.trim()) problems["label"] = "Describe the location, e.g. “Satellite office”.";
   if (office.email.trim() && !EMAIL.test(office.email.trim()))
     problems["email"] = "That email address doesn’t look right.";
   if (office.phone.trim() && office.phone.replace(/\D/g, "").replace(/^1/, "").length !== 10)
@@ -439,11 +467,10 @@ export const blankArea = (taken: string[]): ServiceArea => ({
 /* ---------------------------------------------------------------- Seed -- */
 
 /**
- * The locations published before /admin › Locations existed, per the client:
- * the Anaheim corporate office; Southeast field offices in Gainesville, GA
- * and Winter Haven, FL; the Southern field office in Dallas, TX; the
- * Northwest field office in Twin Falls, ID; and the five regional teams.
- * The first save in /admin writes this set to the database.
+ * The client's locations (12/30/2026): corporate offices in Anaheim, CA (the
+ * headquarters) and Gainesville, GA; satellite offices in Twin Falls, ID,
+ * Dallas, TX and Winter Haven, FL; and the West, Southwest and Southeast
+ * service areas. The first save in /admin writes this set to the database.
  */
 export const SEED_LOCATIONS: LocationSet = {
   offices: [
@@ -463,36 +490,31 @@ export const SEED_LOCATIONS: LocationSet = {
       published: true,
       note: "",
     },
+    {
+      ...seedOffice(
+        "gainesville",
+        "Corporate office",
+        "Gainesville",
+        "GA",
+        "southeast",
+        [733.9, 375.8],
+        "right",
+      ),
+      kind: "corporate",
+    },
     seedOffice(
       "twin-falls",
-      "Northwest field office",
+      "Satellite office",
       "Twin Falls",
       "ID",
       "west",
       [242.5, 186.4],
       "right",
     ),
-    seedOffice(
-      "dallas",
-      "Southern field office",
-      "Dallas",
-      "TX",
-      "southwest",
-      [510.8, 421.3],
-      "right",
-    ),
-    seedOffice(
-      "gainesville",
-      "Southeast field office",
-      "Gainesville",
-      "GA",
-      "southeast",
-      [733.9, 375.8],
-      "left",
-    ),
+    seedOffice("dallas", "Satellite office", "Dallas", "TX", "southwest", [510.8, 421.3], "right"),
     seedOffice(
       "winter-haven",
-      "Southeast field office",
+      "Satellite office",
       "Winter Haven",
       "FL",
       "southeast",
@@ -517,7 +539,6 @@ export const SEED_LOCATIONS: LocationSet = {
       "#48b5c4",
       [430, 482],
     ),
-    seedArea("midwest", "Midwest Regional Office", "Midwest", ["NE"], "#a594f5", [462, 192]),
     seedArea(
       "southeast",
       "Southeast Regional Office",
@@ -525,14 +546,6 @@ export const SEED_LOCATIONS: LocationSet = {
       ["GA", "FL", "SC", "TN", "KY", "VA", "AR", "LA"],
       "#5a7fe0",
       [688, 316],
-    ),
-    seedArea(
-      "northeast",
-      "Northeast Regional Office",
-      "Northeast",
-      ["MD", "PA"],
-      "#b9d3f7",
-      [800, 184],
     ),
   ],
   version: 0,

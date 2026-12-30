@@ -7,7 +7,7 @@ import { pageHead } from "@/lib/seo";
 
 const title = "Contact RAS | 24/7 Emergency Service (855) 218-0440";
 const description =
-  "Contact Right Angle Solutions—Anaheim, CA corporate office, field offices in ID, GA, FL and TX, and 24-hour emergency service at (855) 218-0440.";
+  "Contact Right Angle Solutions—corporate offices in Anaheim, CA and Gainesville, GA, satellite offices in ID, TX and FL, and 24-hour emergency service at (855) 218-0440.";
 
 export const Route = createFileRoute("/contact")({
   head: () =>

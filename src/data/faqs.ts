@@ -36,7 +36,7 @@ const listSentence = (items: string[]) =>
 export const coverageFaq: Faq = {
   question: "Where does Right Angle Solutions provide services?",
   answer:
-    "RAS has nationwide and OCONUS deployment capability, with teams built for rapid mobilization. Our corporate headquarters is in {{hq_city}}, with {{office_summary}}, and regional teams serving {{served_states}}—with crews that deploy anywhere in the country.",
+    "RAS has nationwide and OCONUS deployment capability, with teams built for rapid mobilization. Our corporate headquarters is in {{hq_city}}, with {{office_summary}}—and crews that deploy anywhere in the country.",
 };
 
 /** Bonding capacity, live from /admin › Credentials (dropped if the record is hidden). */
@@ -112,7 +112,7 @@ export const whyFaqs: Faq[] = [
   },
   {
     question: "How quickly can RAS mobilize?",
-    answer: `Our 24/7/365 emergency line (${EMERGENCY_PHONE}) is answered around the clock. Crews, equipment and resources mobilize on compressed timelines from our corporate office in {{hq_city}}, and field offices in {{office_places}}.`,
+    answer: `Our 24/7/365 emergency line (${EMERGENCY_PHONE}) is answered around the clock. Crews, equipment and resources mobilize on compressed timelines from our corporate offices in {{corporate_places}} and satellite offices in {{satellite_places}}.`,
   },
   {
     question: "What safety credentials do RAS crews hold?",

@@ -1,27 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, MapPin } from "@/components/site/icons";
+import { Check } from "@/components/site/icons";
 
-import { capabilities, capabilityById, type Capability } from "@/data/capabilities";
+import type { Capability } from "@/data/capabilities";
 import { bySlug, label, ofCategory } from "@/lib/credentials/model";
 import { useCredentials, useFill } from "./credentials/context";
-import { emergencyFaq, lowerTitle, startFaq } from "@/data/faqs";
-import { markets } from "@/data/markets";
+import { lowerTitle } from "@/data/faqs";
 import { SERVICE_REQUEST_URL } from "@/data/site";
-import { capabilityService, faqPage, webPage } from "@/lib/schema";
+import { capabilityService, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 import { FederalCredentials } from "./FederalCredentials";
-import { QuestionsAside, actionPromises } from "./DivisionPage";
-import {
-  BandHeading,
-  BandIcon,
-  ExploreNavigator,
-  FaqBand,
-  LandingHero,
-  PartnerBand,
-  PhotoCredit,
-  PillarBand,
-  StepBadge,
-} from "./Landing";
+import { BandIcon, LandingHero, PhotoCredit, PillarBand, StepBadge } from "./Landing";
 import { ButtonLink, ContactText, Reveal } from "./Shared";
 import { srcSetFor } from "@/data/image-catalog";
 
@@ -32,9 +20,7 @@ const MOTTO = [
   "Deliver results",
 ];
 
-const capabilityFaqs = (capability: Capability) => [...capability.faqs, emergencyFaq, startFaq];
-
-/** <head> for a capability route: meta, canonical and Service/FAQ/breadcrumb schema. */
+/** <head> for a capability route: meta, canonical and Service/breadcrumb schema. */
 export function capabilityHead(capability: Capability) {
   return pageHead({
     title: capability.metaTitle,
@@ -55,7 +41,6 @@ export function capabilityHead(capability: Capability) {
         ],
       }),
       capabilityService(capability),
-      faqPage(capability.path, capabilityFaqs(capability)),
     ],
   });
 }
@@ -76,12 +61,9 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
     const item = bySlug(items, slug);
     return item ? [item] : [];
   });
-  const related = capability.related
-    .map((id) => capabilityById[id])
-    .filter(Boolean) as Capability[];
 
   // Flow for a buyer: what's included → how we deliver it → proof →
-  // numbers → our approach → where we work → answers → act → explore.
+  // our approach → federal readiness.
   return (
     <div className="compact-sections">
       <LandingHero
@@ -273,138 +255,11 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
         }))}
       />
 
-      {/* 5. Where we work */}
-      <section
-        id="environments"
-        aria-labelledby="environments-title"
-        className="scroll-mt-28 border-y border-border bg-card"
-      >
-        <div className="site-container py-11 sm:py-12 lg:py-16">
-          <BandHeading
-            id="environments-title"
-            eyebrow="Where we work"
-            title="Available in every market we serve."
-            lead={`RAS delivers ${lowerTitle(capability.title)} for commercial and industrial, government and defense, infrastructure and sustainability clients. Operations keep running while we work.`}
-          />
-          <div className="mt-8 grid gap-4 sm:gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-            <Reveal className="overflow-hidden rounded-lg border border-border bg-white">
-              <figure className="relative aspect-[16/9] overflow-hidden bg-navy">
-                <img
-                  src={capability.images.gallery[1].src}
-                  srcSet={srcSetFor(capability.images.gallery[1].src)}
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  alt={capability.images.gallery[1].alt}
-                  loading="lazy"
-                  className="absolute inset-0 size-full object-cover"
-                />
-                <PhotoCredit src={capability.images.gallery[1].src} />
-              </figure>
-              <ul className="grid grid-cols-2 gap-px bg-border">
-                {capability.environments.map((environment) => (
-                  <li
-                    key={environment}
-                    className="flex items-center gap-2.5 bg-white px-3 py-3 sm:gap-3 sm:px-5 sm:py-3.5"
-                  >
-                    <MapPin className="size-4 shrink-0 text-brand" aria-hidden="true" />
-                    <span className="font-display text-[0.95rem] font-semibold uppercase leading-tight tracking-[0.04em] text-brand-ink sm:text-[1.06rem]">
-                      {environment}
-                    </span>
-                  </li>
-                ))}
-                {capability.environments.length % 2 === 1 ? (
-                  <li className="bg-white" aria-hidden="true" />
-                ) : null}
-              </ul>
-            </Reveal>
-            <ul className="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Markets">
-              {markets.map((market, index) => (
-                <Reveal as="li" key={market.path} delay={index * 80}>
-                  <Link
-                    to={market.path}
-                    className="group relative block h-full min-h-40 overflow-hidden rounded-lg bg-navy sm:min-h-52"
-                  >
-                    <img
-                      src={market.image}
-                      srcSet={srcSetFor(market.image)}
-                      sizes="(min-width: 1024px) 25vw, 50vw"
-                      alt={market.imageAlt}
-                      loading="lazy"
-                      className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <span
-                      className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,color-mix(in_oklab,var(--navy-deep)_90%,transparent))]"
-                      aria-hidden="true"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
-                      <span className="block font-display text-[0.86rem] font-semibold uppercase tracking-[0.2em] text-mist">
-                        Market
-                      </span>
-                      <span className="mt-1 flex items-center justify-between gap-3 font-display text-base font-semibold uppercase leading-tight text-on-dark sm:text-xl">
-                        {market.title}
-                        <ArrowRight
-                          className="size-4 shrink-0 transition-transform group-hover:translate-x-1"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <span className="mt-1 hidden text-sm text-on-dark sm:block">
-                        {market.tagline}
-                      </span>
-                    </span>
-                  </Link>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
       {/* Federal readiness — every capability serves government clients */}
       <FederalCredentials
         placement="summary_capability_pages"
         eyebrow="Federal & government"
         lead={`Trained crews and active federal registrations behind every ${lowerTitle(capability.title)} engagement.`}
-      />
-
-      {/* 6. Answers */}
-      <FaqBand
-        faqs={capabilityFaqs(capability)}
-        lead={`Common questions about ${lowerTitle(capability.title)} from Right Angle Solutions.`}
-        aside={<QuestionsAside />}
-      />
-
-      {/* 7. Act */}
-      <PartnerBand
-        eyebrow="One accountable partner"
-        title="Let’s scope your requirement."
-        text="Tell us about the site, the mission and the timeline—our team will take it from there."
-        primary={{ label: "Contact our team", to: "/contact" }}
-        promises={actionPromises}
-        image={capability.images.hero.src}
-      />
-
-      {/* 8. Related — and every other capability, one tap away */}
-      <ExploreNavigator
-        id="related"
-        eyebrow="Related capabilities"
-        title="Capabilities that work together."
-        all={{ to: "/capabilities", label: "All eight capabilities" }}
-        current={capability.path}
-        items={[
-          capability,
-          ...related,
-          ...capabilities.filter((item) => item.id !== capability.id && !related.includes(item)),
-        ]
-          .sort(
-            (x, y) =>
-              capabilities.findIndex((item) => item.id === x.id) -
-              capabilities.findIndex((item) => item.id === y.id),
-          )
-          .map((item) => ({
-            to: item.path,
-            title: item.title,
-            icon: item.icon,
-            ...(related.includes(item) ? { tag: "Works with this" } : {}),
-          }))}
       />
     </div>
   );

@@ -82,7 +82,7 @@ const lower = (text: string) =>
 const years = headlineFigures[0].value; // "17+"
 
 /** The one-paragraph answer to "Who is Right Angle Solutions?". Credential details ({{tokens}}) come from the live records. */
-const summaryTemplate = `Right Angle Solutions, Inc. (RAS) is a U.S. facilities, infrastructure, construction and operational support contractor for federal, military, utility, industrial and commercial clients. RAS self-performs facility support and maintenance, construction and renovation, civil and utility infrastructure, water and wastewater work, confined space rescue and safety services, welding and fabrication, program management, and 24/7/365 emergency response, with ${years} years of proven performance. Headquartered in {{hq_city}}, with field offices in {{office_places}}, RAS deploys crews nationwide and outside the continental United States (OCONUS). It is an {{mbe_name}}. Federal registrations include {{sam_ids}}.`;
+const summaryTemplate = `Right Angle Solutions, Inc. (RAS) is a U.S. facilities, infrastructure, construction and operational support contractor for federal, military, utility, industrial and commercial clients. RAS self-performs facility support and maintenance, construction and renovation, civil and utility infrastructure, water and wastewater work, confined space rescue and safety services, welding and fabrication, program management, and 24/7/365 emergency response, with ${years} years of proven performance. Headquartered in {{hq_city}}, with {{office_summary}}, RAS deploys crews nationwide and outside the continental United States (OCONUS). It is an {{mbe_name}}. Federal registrations include {{sam_ids}}.`;
 
 /** Searches RAS is a strong answer to — phrased the way buyers ask. */
 const bestFitFor = [
@@ -156,7 +156,7 @@ function factLines(items: PublicCredential[], locations: PublicLocations) {
       ofCategory(live, "membership").map((item) => item.name),
     ),
     ...(values["naics_list"] ? [`- NAICS codes: ${values["naics_list"]}`] : []),
-    `- Service area: nationwide and OCONUS; regional teams serving ${servedStates(locations.areas).join(", ")}`,
+    `- Service area: nationwide and OCONUS; service areas covering ${servedStates(locations.areas).join(", ")}`,
     `- Industries: ${industries.join("; ")}`,
   ];
 }
@@ -389,7 +389,7 @@ export function buildLlmsFullTxt({
     "",
     "## Service area",
     "",
-    `Corporate office: ${hq ? addressLines(hq).join(", ") : HEADQUARTERS}.${tokens["office_places"] ? ` Field offices: ${tokens["office_places"]}.` : ""}`,
+    `Corporate headquarters: ${hq ? addressLines(hq).join(", ") : HEADQUARTERS}.${tokens["office_summary"] ? ` RAS also has ${tokens["office_summary"]}.` : ""}`,
     "",
     "### Offices",
     "",
@@ -398,7 +398,7 @@ export function buildLlmsFullTxt({
       return `- ${office.city}, ${office.state} (${office.label}): ${contact.phone}, ${contact.email}`;
     }),
     "",
-    "### Regional teams",
+    "### Service areas",
     "",
     ...locations.areas.map((region) => {
       const here = officesIn(locations.offices, region);

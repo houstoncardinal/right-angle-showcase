@@ -13,6 +13,7 @@ import { capabilityById, type Capability } from "@/data/capabilities";
 import type { Faq } from "@/data/faqs";
 import type { ServiceLine } from "@/data/service-lines";
 import { markets, type Market } from "@/data/markets";
+import { OFFICE_TEL } from "@/data/contact";
 import {
   INDEED_URL,
   CONTACT_EMAIL,
@@ -97,6 +98,9 @@ const serviceArea = (): Node[] => [
   { "@type": "Country", name: "United States" },
   ...servedStates(locationSnapshot().areas).map(state),
 ];
+
+/** The office line as schema.org writes it: "+1-833-495-2622". */
+const OFFICE_TELEPHONE = OFFICE_TEL.replace(/^tel:\+1(\d{3})(\d{3})(\d{4})$/, "+1-$1-$2-$3");
 
 const allWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -213,7 +217,7 @@ export function siteGraph(credentials: PublicCredential[] = []): Node[] {
       description: `${capabilityStatement.introduction[0]} RAS delivers through six divisions: Safety, Services, Specialty, Strategic, Support, and Sustainables.`,
       slogan: "Understand the mission. Remove obstacles. Execute with precision. Deliver results.",
       email: CONTACT_EMAIL,
-      telephone: "+1-951-934-3081",
+      telephone: OFFICE_TELEPHONE,
       address,
       hasMap: MAP_URL,
       areaServed: [{ "@type": "Country", name: "United States" }, ...allStates.map(state)],
@@ -229,7 +233,7 @@ export function siteGraph(credentials: PublicCredential[] = []): Node[] {
           "@type": "ContactPoint",
           contactType: "government contracting",
           name: `${companyInfo.pointOfContact.title} — ${companyInfo.pointOfContact.label}`,
-          telephone: "+1-951-934-3081",
+          telephone: OFFICE_TELEPHONE,
           email: companyInfo.pointOfContact.email,
           areaServed: "US",
           availableLanguage: "English",
@@ -237,7 +241,7 @@ export function siteGraph(credentials: PublicCredential[] = []): Node[] {
         {
           "@type": "ContactPoint",
           contactType: "customer service",
-          telephone: "+1-951-934-3081",
+          telephone: OFFICE_TELEPHONE,
           email: CONTACT_EMAIL,
           areaServed: "US",
           availableLanguage: "English",
@@ -245,7 +249,7 @@ export function siteGraph(credentials: PublicCredential[] = []): Node[] {
         {
           "@type": "ContactPoint",
           contactType: "general inquiries",
-          telephone: "+1-951-934-3081",
+          telephone: OFFICE_TELEPHONE,
           email: INFO_EMAIL,
           areaServed: "US",
           availableLanguage: "English",
@@ -254,7 +258,7 @@ export function siteGraph(credentials: PublicCredential[] = []): Node[] {
           "@type": "ContactPoint",
           contactType: "sales",
           name: "Become a Service Partner",
-          telephone: "+1-951-934-3081",
+          telephone: OFFICE_TELEPHONE,
           email: CONTACT_EMAIL,
           url: canonicalUrl("/contact"),
         },
@@ -586,7 +590,7 @@ export function itemList(
   };
 }
 
-/** Field offices as sub-organizations, each with its city and state. */
+/** Corporate and satellite offices (all but the headquarters) as sub-organizations. */
 export function regionalOffices(): Node[] {
   return branchOffices(locationSnapshot().offices).map((office) => ({
     "@type": "Organization",

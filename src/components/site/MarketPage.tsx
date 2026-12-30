@@ -19,20 +19,11 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "@/components/site/icons";
 
 import { industries } from "@/data/content";
-import { marketFaqs } from "@/data/faqs";
 import { markets, type Market } from "@/data/markets";
 import { SERVICE_REQUEST_URL, divisions } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
-import { QuestionsAside, actionPromises } from "./DivisionPage";
-import {
-  BandIcon,
-  ExploreNavigator,
-  FaqBand,
-  LandingHero,
-  PartnerBand,
-  PillarBand,
-} from "./Landing";
+import { BandIcon, ExploreNavigator, LandingHero, PillarBand } from "./Landing";
 import { pillarIcons } from "./pillars";
 import { ButtonLink, Reveal, TrustBadges } from "./Shared";
 import { useFill } from "./credentials/context";
@@ -50,10 +41,6 @@ export function MarketPage({ market }: { market: Market }) {
   // Every market is served by all six divisions — no division is paired with
   // a market unless the owner explicitly asks for it.
   const marketDivisions = divisions;
-  const faqs = marketFaqs(
-    market,
-    marketDivisions.map((division) => division.title),
-  );
   const number = markets.findIndex((item) => item.path === market.path) + 1;
 
   // Flow for a buyer: what this market needs → who delivers it → proof →
@@ -150,23 +137,6 @@ export function MarketPage({ market }: { market: Market }) {
           </Reveal>
         </section>
       ) : null}
-
-      {/* 6. Answers */}
-      <FaqBand
-        faqs={faqs}
-        lead={`Common questions about RAS in the ${market.title.toLowerCase()} market.`}
-        aside={<QuestionsAside />}
-      />
-
-      {/* 7. Act */}
-      <PartnerBand
-        eyebrow="One accountable partner"
-        title="Let’s talk about your operation."
-        text={`From planning to emergency response, RAS brings all six divisions to every ${market.title.toLowerCase()} engagement.`}
-        primary={{ label: "Contact our team", to: "/contact" }}
-        promises={actionPromises}
-        image={market.image}
-      />
 
       {/* 8. Explore the other markets */}
       <ExploreNavigator

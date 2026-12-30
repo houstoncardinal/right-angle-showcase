@@ -559,10 +559,6 @@ export function EmergencyBanner() {
             <span className="sm:hidden">24/7 Emergency</span>
             <span className="hidden sm:inline">24/7 Emergency Service</span>
           </span>
-          <span className="hidden h-3.5 w-px bg-white/25 lg:block" aria-hidden="true" />
-          <span className="hidden truncate text-[0.88rem] text-white/70 lg:block">
-            Rapid response, nationwide—every day of the year
-          </span>
         </span>
         <span className="flex shrink-0 items-center gap-3 font-display">
           <span className="hidden text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-white/70 sm:inline">

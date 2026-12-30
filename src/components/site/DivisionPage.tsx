@@ -6,7 +6,6 @@ import { ArrowRight, Phone } from "@/components/site/icons";
 import { capabilityStatement, naicsDivision } from "@/data/company";
 import { ofCategory } from "@/lib/credentials/model";
 import { useCredentials, useFill } from "./credentials/context";
-import { divisionFaqs } from "@/data/faqs";
 import { serviceLines } from "@/data/service-lines";
 import { markets } from "@/data/markets";
 import {
@@ -18,7 +17,7 @@ import {
 } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { FederalCredentials } from "./FederalCredentials";
-import { BandHeading, FaqBand, LandingHero, PhotoCredit, PartnerBand } from "./Landing";
+import { BandHeading, LandingHero, PhotoCredit } from "./Landing";
 import { ButtonLink, CheckList, Paragraphs, Reveal, TrustBadges } from "./Shared";
 import { altFor, srcSetFor } from "@/data/image-catalog";
 
@@ -541,7 +540,6 @@ export function DivisionPage({ division }: { division: Division }) {
   const naics = ofCategory(useCredentials().items, "naics").filter(
     (item) => naicsDivision[item.number] === division.path,
   );
-  const faqs = divisionFaqs(division);
   const { list } = useFill();
   const introParagraphs = list(division.intro.paragraphs);
   const number = divisions.findIndex((item) => item.path === division.path) + 1;
@@ -766,26 +764,6 @@ export function DivisionPage({ division }: { division: Division }) {
       {FEDERAL_DIVISIONS.includes(division.slug) ? (
         <FederalCredentials placement="summary_government" eyebrow="Federal & government" />
       ) : null}
-
-      {/* 5. Answers */}
-      <FaqBand
-        faqs={faqs}
-        lead={`Answers to common questions about the RAS ${division.title} division.`}
-        aside={<QuestionsAside />}
-        asideClassName="hidden lg:block"
-        limit={4}
-      />
-
-      {/* 6. Act */}
-      <PartnerBand
-        eyebrow="One accountable partner"
-        title={division.cta.title}
-        text={division.cta.text}
-        primary={{ label: division.cta.label, to: "/contact", hash: `interest-${division.slug}` }}
-        promises={actionPromises}
-        panelLabel="Three ways to reach us"
-        image={division.images.hero}
-      />
 
       {/* 7. Explore the other divisions */}
       <DivisionNavigator current={division.path} />

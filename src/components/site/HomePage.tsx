@@ -1,16 +1,9 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "@/components/site/icons";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-import { capabilities } from "@/data/capabilities";
 import { altFor, srcSetFor } from "@/data/image-catalog";
-import { markets } from "@/data/markets";
-import { marketDetails } from "@/data/panels";
-import { cn } from "@/lib/utils";
-import { FederalCredentials } from "./FederalCredentials";
-import { PanelStrip, PartnerBand, PillarBand } from "./Landing";
+import { PillarBand } from "./Landing";
 import { pillars } from "./pillars";
-import { ButtonLink, Reveal, TrustBadges } from "./Shared";
+import { TrustBadges } from "./Shared";
 
 export function HomePage() {
   return (
@@ -39,143 +32,7 @@ export function HomePage() {
           };
         })}
       />
-      <PanelStrip
-        id="markets"
-        eyebrow="Our markets"
-        title="Solutions for a more resilient tomorrow."
-        lead="From mission-critical government and defense facilities to complex commercial and industrial environments, we deliver the people, expertise, and execution to keep our customers moving forward."
-        label="Markets we serve"
-        panels={markets.map((market) => ({
-          key: market.path,
-          title: market.title,
-          tagline: market.card.summary,
-          image: market.card.photos[0].src,
-          imageAlt: market.card.photos[0].alt,
-          secondImage: market.card.photos[1].src,
-          secondImageAlt: market.card.photos[1].alt,
-          to: market.path,
-          tag: "Market",
-          details: marketDetails(market),
-        }))}
-        action={{ label: "View all markets", to: "/markets" }}
-      />
-      <CapabilityIndex />
-      <FederalCredentials
-        placement="summary_home"
-        id="credentials"
-        className="border-t border-border bg-white"
-        eyebrow="Credentials & compliance"
-        title="Contract-ready."
-        lead="From government and defense installations to industrial sites—trained crews and active federal registrations, ready to engage."
-      />
-      <PartnerBand />
     </div>
-  );
-}
-
-/**
- * Every core capability, one tap away — water, the flagship, first.
- * Phones: a 2-column grid of compact tiles. Tablets/laptops: 4 columns of
- * stacked tiles. Wide screens: 4 columns of single-row tiles.
- */
-function CapabilityIndex() {
-  const ordered = [
-    ...capabilities.filter((item) => item.id === "stormwater-water-systems"),
-    ...capabilities.filter((item) => item.id !== "stormwater-water-systems"),
-  ];
-  const viewAll = (
-    <Link
-      to="/capabilities"
-      className="group inline-flex min-h-11 items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand underline-offset-4 hover:underline focus-visible:underline"
-    >
-      View all capabilities
-      <ArrowRight
-        className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-        aria-hidden="true"
-      />
-    </Link>
-  );
-  return (
-    <section
-      id="all-capabilities"
-      aria-labelledby="all-capabilities-title"
-      className="scroll-mt-28 border-b border-border bg-tint"
-    >
-      <Reveal className="site-container py-9 sm:py-10 lg:py-12">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <div>
-            <p className="eyebrow tracking-[0.24em]">All eight core capabilities</p>
-            <h2
-              id="all-capabilities-title"
-              className="mt-1 font-display text-[1.55rem] font-semibold uppercase leading-tight text-brand-ink sm:text-[1.75rem]"
-            >
-              Every capability, one accountable partner.
-            </h2>
-          </div>
-          <div className="hidden sm:block">{viewAll}</div>
-        </div>
-
-        <ul className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:mt-6 md:grid-cols-4">
-          {ordered.map((capability, index) => {
-            const Icon = capability.icon;
-            const featured = index === 0;
-            return (
-              <li key={capability.id} className="min-w-0">
-                <Link
-                  to={capability.path}
-                  className={cn(
-                    "group flex h-full min-h-[6.5rem] flex-col gap-3 p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset sm:p-5 xl:min-h-[4.75rem] xl:flex-row xl:items-center xl:gap-4 xl:py-4",
-                    featured
-                      ? "bg-brand text-white hover:bg-primary-hover focus-visible:ring-white"
-                      : "bg-white hover:bg-mist-soft/50 focus-visible:ring-brand",
-                  )}
-                >
-                  <span className="flex items-center justify-between xl:contents">
-                    <span
-                      className={cn(
-                        "grid size-9 shrink-0 place-items-center rounded-full xl:size-10",
-                        featured ? "bg-white/15 text-white" : "bg-mist-soft text-brand",
-                      )}
-                    >
-                      <Icon className="size-[1.15rem] xl:size-5" aria-hidden="true" />
-                    </span>
-                    <ArrowRight
-                      className={cn(
-                        "size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none xl:hidden",
-                        featured ? "text-white" : "text-brand",
-                      )}
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span
-                    className={cn(
-                      "min-w-0 flex-1 text-balance font-display text-[1.15rem] font-bold uppercase leading-[1.1] tracking-[0.02em] sm:text-[1.25rem]",
-                      featured ? "text-white" : "text-brand-ink group-hover:text-brand",
-                    )}
-                  >
-                    {featured ? (
-                      <span className="mb-1 hidden text-[0.86rem] tracking-[0.2em] text-mist xl:block">
-                        Highlighted above
-                      </span>
-                    ) : null}
-                    {capability.title}
-                  </span>
-                  <ArrowRight
-                    className={cn(
-                      "hidden size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none xl:block",
-                      featured ? "text-white" : "text-brand",
-                    )}
-                    aria-hidden="true"
-                  />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="mt-3 flex justify-center sm:hidden">{viewAll}</div>
-      </Reveal>
-    </section>
   );
 }
 
@@ -438,19 +295,6 @@ function Hero() {
             workforce solutions to the most demanding commercial, industrial, and government
             organizations.
           </p>
-          <div className="hero-cta home-hero__cta animate-in fade-in slide-in-from-bottom-3 delay-500 duration-700 fill-mode-both">
-            <ButtonLink to="/capabilities" className="home-hero__button">
-              Our capabilities
-            </ButtonLink>
-            <ButtonLink
-              to="/contact"
-              hash="partner"
-              variant="outline"
-              className="home-hero__button backdrop-blur-[2px]"
-            >
-              Partner with RAS
-            </ButtonLink>
-          </div>
         </div>
       </div>
     </section>

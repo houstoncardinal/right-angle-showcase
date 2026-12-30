@@ -47,6 +47,7 @@ import {
   blankOffice,
   clampPoint,
   directionsUrl,
+  isCorporate,
   officeProblems,
   parseLatLng,
   pointForLngLat,
@@ -337,6 +338,7 @@ export function LocationsScreen({ startNew }: { startNew?: "office" | "area" | u
               {data.offices.map((office, index) => {
                 const area = data.areas.find((item) => item.id === office.areaId);
                 const isHq = office.kind === "headquarters";
+                const corporate = isCorporate(office);
                 return (
                   <ListRow
                     key={office.id}
@@ -345,16 +347,23 @@ export function LocationsScreen({ startNew }: { startNew?: "office" | "area" | u
                       <span
                         className={cn(
                           "grid size-9 place-items-center rounded-lg",
-                          isHq ? "bg-safety-red/10 text-safety-red" : "bg-slate-100 text-slate-500",
+                          corporate
+                            ? "bg-safety-red/10 text-safety-red"
+                            : "bg-slate-100 text-slate-500",
                         )}
                       >
-                        {isHq ? <Building2 className="size-4" /> : <MapPin className="size-4" />}
+                        {corporate ? (
+                          <Building2 className="size-4" />
+                        ) : (
+                          <MapPin className="size-4" />
+                        )}
                       </span>
                     }
                     title={`${office.city}, ${office.state}`}
                     badges={
                       <>
                         {isHq ? <Pill tone="red">HQ</Pill> : null}
+                        {office.kind === "corporate" ? <Pill tone="red">Corporate</Pill> : null}
                         {!office.published ? <Pill tone="amber">Hidden</Pill> : null}
                       </>
                     }
@@ -1041,7 +1050,7 @@ function OfficeEditor({
       item ?? {
         ...blankOffice(),
         kind: hasHq ? "office" : "headquarters",
-        label: hasHq ? "Field office" : "Corporate headquarters",
+        label: hasHq ? "Satellite office" : "Corporate headquarters",
         ...(draft
           ? {
               pin: draft.pin,
@@ -1104,7 +1113,9 @@ function OfficeEditor({
         ? current.label
         : kind === "headquarters"
           ? "Corporate headquarters"
-          : "Field office",
+          : kind === "corporate"
+            ? "Corporate office"
+            : "Satellite office",
     }));
 
   /** From the SVG map: the exact spot is the drawing point converted back. */
@@ -1347,11 +1358,12 @@ function OfficeEditor({
         >
           <fieldset className="sm:col-span-2">
             <legend className="mb-1.5 text-[0.82rem] font-medium text-slate-700">Type</legend>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Type">
+            <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Type">
               {(
                 [
-                  ["office", "Field office", "A pin with its city", MapPin],
-                  ["headquarters", "Headquarters", "Red square, HQ badge", Building2],
+                  ["office", "Satellite office", "A round pin with its city", MapPin],
+                  ["corporate", "Corporate office", "Highlighted square pin", Building2],
+                  ["headquarters", "Headquarters", "Highlighted square, HQ badge", Building2],
                 ] as const
               ).map(([kind, label, hint, Icon]) => {
                 const locked = kind === "headquarters" ? Boolean(otherHq) : wasHq;

@@ -1002,7 +1002,7 @@ export function ContactPage() {
             description={
               <ContactText
                 text={fill(
-                  `Our corporate headquarters is in {{hq_city}}, with {{office_summary}}. {{area_names}} regional teams cover their states, and crews deploy nationwide—and OCONUS. Every location is reached at ${OFFICE_PHONE}.`,
+                  `Our corporate headquarters is in {{hq_city}}, with {{office_summary}}. Crews deploy nationwide—and OCONUS. Every location is reached at ${OFFICE_PHONE}.`,
                 )}
               />
             }

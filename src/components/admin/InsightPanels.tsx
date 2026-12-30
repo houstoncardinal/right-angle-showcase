@@ -9,7 +9,7 @@ import { capabilities } from "@/data/capabilities";
 import { markets } from "@/data/markets";
 import { divisions } from "@/data/site";
 import { usStates, US_MAP_VIEWBOX } from "@/data/us-map";
-import { servedStates } from "@/lib/locations/model";
+import { isCorporate, servedStates } from "@/lib/locations/model";
 import { useLocations } from "@/components/site/locations/context";
 import { cn } from "@/lib/utils";
 import { Panel, Segmented, Sparkline, mergeCounts, type Analytics } from "./kit";
@@ -76,7 +76,7 @@ export function CoverageMap({ days, fill = false }: { days: Days; fill?: boolean
             ))}
             {offices.map((office) => {
               const pin = office.pin;
-              const hq = office.kind === "headquarters";
+              const hq = isCorporate(office);
               return (
                 <g key={office.id} transform={`translate(${pin[0]},${pin[1]})`}>
                   <circle r={hq ? 13 : 10} fill="#c8102e" opacity={0.18} />

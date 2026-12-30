@@ -108,7 +108,8 @@ const PAGES = {
   },
   "/contact": {
     eyebrow: "Contact",
-    subtitle: "Anaheim, CA headquarters · Field offices in ID, GA, FL & TX",
+    subtitle:
+      "Corporate offices in Anaheim, CA & Gainesville, GA · Satellite offices in ID, TX & FL",
   },
   "/careers": {
     eyebrow: "Careers",

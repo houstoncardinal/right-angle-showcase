@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { DivisionPage } from "@/components/site/DivisionPage";
-import { divisionFaqs } from "@/data/faqs";
 import { getDivision } from "@/data/site";
-import { divisionService, faqPage, webPage } from "@/lib/schema";
+import { divisionService, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 
 const division = getDivision("strategic");
@@ -30,7 +29,6 @@ export const Route = createFileRoute("/divisions/strategic")({
           ],
         }),
         divisionService(division),
-        faqPage(division.path, divisionFaqs(division)),
       ],
     }),
   component: () => <DivisionPage division={division} />,

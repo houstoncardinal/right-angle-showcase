@@ -126,7 +126,7 @@ export const why = {
   label: "Partner with RAS",
   coast: {
     title: "Nationwide reach. Rapid response.",
-    text: "A skilled, agile team with field offices across the country—known for rapid response and unwavering reliability wherever our partners need us.",
+    text: "A skilled, agile team with corporate and satellite offices across the country—known for rapid response and unwavering reliability wherever our partners need us.",
   },
   industries: {
     title: "Industries we serve",

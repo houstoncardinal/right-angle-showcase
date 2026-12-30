@@ -1093,7 +1093,7 @@ export const searchItems: {
     })),
     {
       title: "Contact",
-      description: "Corporate office, field offices, 24-hour emergency service, and careers.",
+      description: "Corporate and satellite offices, 24-hour emergency service, and careers.",
       path: "/contact",
     },
     {

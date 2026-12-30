@@ -104,7 +104,7 @@ const PAGE_NOTES: Record<string, string[]> = {
   "/contact": [
     "Every phone number, email address and office address is correct and monitored.",
     "The form sends messages to the right inbox. Send one test message.",
-    "Field offices listed (Twin Falls, Gainesville, Winter Haven, Dallas) are current.",
+    "Corporate offices (Anaheim, Gainesville) and satellite offices (Twin Falls, Dallas, Winter Haven) are current.",
     "The CSLB license number and classifications are correct.",
   ],
   "/capabilities": [
@@ -189,7 +189,7 @@ export const REVIEW_CHECKLIST: {
     items: [
       {
         id: "phones",
-        text: "24/7 emergency line (855) 218-0440 and office line (951) 934-3081 are correct and answered.",
+        text: "24/7 emergency line (855) 218-0440 and office line (833) 495-2622 are correct and answered.",
       },
       { id: "emails", text: "Every email address shown goes to a monitored inbox." },
       {
@@ -198,7 +198,7 @@ export const REVIEW_CHECKLIST: {
       },
       {
         id: "offices",
-        text: "Field offices: Twin Falls ID, Gainesville GA, Winter Haven FL, Dallas TX.",
+        text: "Corporate offices: Anaheim CA, Gainesville GA. Satellite offices: Twin Falls ID, Dallas TX, Winter Haven FL.",
       },
     ],
   },

@@ -708,16 +708,22 @@ export function areaLngLat(area: ServiceArea, states: StateCollection): LngLat {
 
 /* -------------------------------------------------------------- Pins -- */
 
-/** A pin button (styled by .map-pin in styles.css). */
+/**
+ * A pin button (styled by .map-pin in styles.css). `hq` gives it the
+ * highlighted corporate-office square; `badge` adds a tag after the city
+ * (defaults to "HQ" for highlighted pins).
+ */
 export function pinElement({
   label,
   city,
   hq,
+  badge,
   side,
 }: {
   label: string;
   city: string;
   hq: boolean;
+  badge?: string | null;
   side: string;
 }): HTMLButtonElement {
   const button = document.createElement("button");
@@ -732,26 +738,13 @@ export function pinElement({
   text.className = "map-pin__label";
   text.setAttribute("aria-hidden", "true");
   text.textContent = city;
-  if (hq) {
-    const badge = document.createElement("b");
-    badge.textContent = "HQ";
-    text.append(" ", badge);
+  const tag = badge === undefined ? (hq ? "HQ" : null) : badge;
+  if (tag) {
+    const element = document.createElement("b");
+    element.textContent = tag;
+    text.append(" ", element);
   }
   button.append(dot, text);
-  return button;
-}
-
-/** A service-area name chip (styled by .map-chip in styles.css). */
-export function chipElement(area: ServiceArea, label: string): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.dataset["mapMarker"] = "";
-  button.className = "map-chip";
-  button.setAttribute("aria-label", label);
-  const swatch = document.createElement("span");
-  swatch.style.background = area.color;
-  swatch.setAttribute("aria-hidden", "true");
-  button.append(swatch, document.createTextNode(area.short));
   return button;
 }
 

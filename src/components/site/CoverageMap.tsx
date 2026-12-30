@@ -1,11 +1,12 @@
 /**
- * Interactive coverage map: the headquarters, offices and service areas from
- * /admin › Locations, with every other state in the nationwide-deployment
- * shade. Saves in the admin show here on the next refresh (see
+ * Interactive coverage map: the corporate and satellite offices and service
+ * areas from /admin › Locations, with every other state in the
+ * nationwide-deployment shade. Corporate offices (the headquarters included)
+ * get the highlighted square pin; service areas are shading only, unlabelled. Saves in the admin show here on the next refresh (see
  * ./locations/context).
  *
  * Every location is reachable three ways, on any device: tap its pin, tap a
- * state or area label, or pick it from the location list beside (or under)
+ * state, or pick it from the location list beside (or under)
  * the map. Each opens a contact card with the location's phone, email and the
  * 24/7 emergency line; only a location with a real street address (the
  * headquarters) offers directions. Nothing depends on hover.
@@ -25,12 +26,13 @@ import {
   MAP_WIDTH,
   addressLines,
   areaForState,
-  areaLabelAt,
-  branchOffices,
   contactOf,
+  corporateOffices,
   directionsUrl,
   joinAnd,
+  isCorporate,
   officesIn,
+  satelliteOffices,
   servedStates,
   stateName,
   type MapPoint,
@@ -98,12 +100,14 @@ function useMapData() {
 /* ------------------------------------------------------------ The map -- */
 
 function mapLabel(offices: SiteOffice[], areas: ServiceArea[], served: string[]) {
-  const hq = offices.find((office) => office.kind === "headquarters");
-  const branches = branchOffices(offices);
-  return `Map of RAS locations: ${hq ? `headquarters in ${hq.city}, ${stateName(hq.state)}; ` : ""}${branches.length ? `offices in ${joinAnd(branches.map((item) => `${item.city}, ${item.state}`))}; ` : ""}${areas.length} service areas covering ${served.length} states; and crews that deploy to all 50 states and OCONUS.`;
+  const where = (list: SiteOffice[]) =>
+    joinAnd(list.map((item) => `${item.city}, ${stateName(item.state)}`));
+  const corporate = corporateOffices(offices);
+  const satellites = satelliteOffices(offices);
+  return `Map of RAS locations: ${corporate.length ? `corporate offices in ${where(corporate)}; ` : ""}${satellites.length ? `satellite offices in ${where(satellites)}; ` : ""}${areas.length ? `service areas covering ${served.length} states; ` : ""}and crews that deploy to all 50 states and OCONUS.`;
 }
 
-/** What the visitor has opened: an office, a regional team, or nothing. */
+/** What the visitor has opened: an office, a service area, or nothing. */
 type Pick = { kind: "office"; id: string } | { kind: "region"; id: string } | null;
 
 function MapCanvas({
@@ -111,7 +115,7 @@ function MapCanvas({
   pick,
   onPick,
 }: {
-  /** The highlighted regional team, if any. */
+  /** The highlighted service area, if any. */
   focus: string | null;
   pick: Pick;
   onPick: (pick: Pick) => void;
@@ -159,31 +163,10 @@ function MapCanvas({
         })}
       </svg>
 
-      {/* Region names (tap to open the regional team) */}
-      {areas.map((region) => {
-        const { x, y } = pct(areaLabelAt(region));
-        return (
-          <button
-            key={region.id}
-            type="button"
-            onClick={() => onPick({ kind: "region", id: region.id })}
-            aria-label={`${region.name}: contact details`}
-            className={cn(
-              "absolute inline-flex min-h-6 -translate-x-1/2 -translate-y-1/2 items-center gap-[0.35em] whitespace-nowrap rounded-full bg-navy-deep/85 px-[0.6em] py-[0.3em] font-display text-[clamp(0.62rem,1.6cqw,0.86rem)] font-semibold uppercase leading-none tracking-[0.08em] text-white ring-1 ring-white/15 transition-[opacity,background-color] duration-300 hover:bg-navy-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
-              focus !== null && focus !== region.id && "opacity-30",
-            )}
-            style={{ left: `${x}%`, top: `${y}%` }}
-          >
-            <span className="size-[0.7em] rounded-full" style={{ background: region.color }} />
-            {region.short}
-          </button>
-        );
-      })}
-
       {/* Offices: each pin is a button with a finger-sized hit area */}
       {offices.map((item) => {
         const { x, y } = pct(item.pin);
-        const hq = item.kind === "headquarters";
+        const hq = isCorporate(item);
         const on = pickedOffice === item.id;
         const side = item.labelSide;
         return (
@@ -232,7 +215,7 @@ function MapCanvas({
               }
             >
               {item.city}
-              {hq ? (
+              {item.kind === "headquarters" ? (
                 <span className="ml-[0.35em] rounded-[3px] bg-safety-red px-[0.35em] py-[0.15em] [text-shadow:none]">
                   HQ
                 </span>
@@ -260,7 +243,7 @@ function MapCanvas({
         >
           {hovered.name}
           <span className="ml-1.5 text-brand">
-            {hoveredTeam ? `· ${hoveredTeam.short} regional team` : "· Nationwide deployment"}
+            {hoveredTeam ? "· Service area" : "· Nationwide deployment"}
           </span>
         </span>
       ) : null}
@@ -355,7 +338,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
 function OfficeCard({ office, onPick }: { office: SiteOffice; onPick: (pick: Pick) => void }) {
   const { areas } = useMapData();
   const team = areas.find((region) => region.id === office.areaId);
-  const hq = office.kind === "headquarters";
+  const hq = isCorporate(office);
   const contact = contactOf(office);
   return (
     <div>
@@ -383,9 +366,7 @@ function OfficeCard({ office, onPick }: { office: SiteOffice; onPick: (pick: Pic
           className="mt-2 flex items-start gap-2 text-left text-[0.92rem] leading-snug text-on-dark/80 hover:text-white"
         >
           <Swatch color={team.color} className="mt-0.5" />
-          <span>
-            {team.name}: {team.states.map(stateName).join(", ")}
-          </span>
+          <span>Serves {team.states.map(stateName).join(", ")}</span>
         </button>
       ) : null}
       <ContactActions
@@ -473,7 +454,7 @@ function LocationList({
                 aria-hidden="true"
                 className={cn(
                   "shrink-0 bg-safety-red ring-2 ring-white",
-                  office.kind === "headquarters" ? "size-2.5 rounded-[2px]" : "size-2 rounded-full",
+                  isCorporate(office) ? "size-2.5 rounded-[2px]" : "size-2 rounded-full",
                 )}
               />
               <span className="min-w-0 flex-1">
@@ -575,7 +556,8 @@ export function CoveragePanel({
   const fromMap = useRef(false);
   const side = layout === "side" || fit;
   const { offices, areas, served } = useMapData();
-  const branchCount = branchOffices(offices).length;
+  const corporateCount = corporateOffices(offices).length;
+  const satelliteCount = satelliteOffices(offices).length;
 
   const pickedRegion =
     pick?.kind === "region"
@@ -619,8 +601,9 @@ export function CoveragePanel({
       {/* Summary + pin legend */}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-white/10 px-4 py-3 sm:px-5">
         <p className="font-display text-[0.86rem] font-semibold uppercase tracking-[0.16em] text-on-dark">
-          HQ + {branchCount} field office{branchCount === 1 ? "" : "s"} · {areas.length} regional
-          team{areas.length === 1 ? "" : "s"} · <span className="text-mist">Nationwide</span>
+          {corporateCount} corporate office{corporateCount === 1 ? "" : "s"} · {satelliteCount}{" "}
+          satellite office{satelliteCount === 1 ? "" : "s"} ·{" "}
+          <span className="text-mist">Nationwide</span>
         </p>
         <ul className="flex items-center gap-4 font-display text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-on-dark/85">
           <li className="flex items-center gap-1.5">
@@ -628,14 +611,14 @@ export function CoveragePanel({
               className="size-2.5 rounded-[2px] bg-safety-red ring-2 ring-white"
               aria-hidden="true"
             />
-            Headquarters
+            Corporate office
           </li>
           <li className="flex items-center gap-1.5">
             <span
               className="size-2 rounded-full bg-safety-red ring-2 ring-white"
               aria-hidden="true"
             />
-            Field office
+            Satellite office
           </li>
         </ul>
       </div>
@@ -680,7 +663,7 @@ export function CoveragePanel({
               fit && "lg:hidden",
             )}
           >
-            Select a pin, region or state for contact details.
+            Select a pin or state for contact details.
           </p>
         </div>
         <div
@@ -705,7 +688,7 @@ export function CoveragePanel({
 /**
  * Every RAS location as a plain card with its POC phone and email visible at a
  * glance—no interaction needed, readable by search engines and AI assistants.
- * Headquarters, the field offices, then the regional teams without a field
+ * Corporate offices, the satellite offices, then any service area without an
  * office.
  */
 export function LocationDirectory({ className }: { className?: string }) {
@@ -713,24 +696,19 @@ export function LocationDirectory({ className }: { className?: string }) {
   const teamsWithoutOffice = areas.filter((region) => !officesOf(region).length);
   const cards = [
     ...offices.map((office) => {
-      const area = areas.find((region) => region.id === office.areaId);
       return {
         key: office.id,
         eyebrow: office.label,
         title: `${office.city}, ${office.state}`,
-        lines: office.street
-          ? addressLines(office)
-          : area
-            ? [`Serves the ${area.short} region`]
-            : [],
-        hq: office.kind === "headquarters",
+        lines: office.street ? addressLines(office) : [],
+        hq: isCorporate(office),
         href: directionsUrl(office),
         ...contactOf(office),
       };
     }),
     ...teamsWithoutOffice.map((region) => ({
       key: region.id,
-      eyebrow: "Regional team",
+      eyebrow: "Service area",
       title: region.name,
       lines: [`Serves ${region.states.map(stateName).join(", ")}`],
       hq: false,

@@ -49,7 +49,7 @@ const claims = [
     id: "response",
     reasons: ["Rapid mobilization", "24/7/365 response"],
     title: "Fast when it matters.",
-    text: "A 24-hour emergency line, crews and equipment that mobilize on compressed timelines, and field offices across the country mean a failure, flood or spill gets a response—not a voicemail.",
+    text: "A 24-hour emergency line, crews and equipment that mobilize on compressed timelines, and corporate and satellite offices across the country mean a failure, flood or spill gets a response—not a voicemail.",
     proof: {
       value: EMERGENCY_PHONE,
       text: "answered around the clock, every day of the year.",
@@ -131,7 +131,7 @@ export function WhyChoosePage() {
               <p className="text-[1.02rem] leading-relaxed text-muted-foreground">
                 {why.coast.text}{" "}
                 {fillText(
-                  "Our corporate headquarters is in {{hq_city}}, with {{office_summary}}, plus regional teams that deploy anywhere in the country—and beyond it.",
+                  "Our corporate headquarters is in {{hq_city}}, with {{office_summary}}, and crews that deploy anywhere in the country—and beyond it.",
                   phrases,
                 )}
               </p>

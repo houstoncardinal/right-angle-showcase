@@ -5,7 +5,7 @@
  *   for links. Every displayed number is a tracked tel: link.
  * - Email: lower-case full address, always a mailto: link.
  * - Postal addresses: "Street, Suite N" / "City, ST ZIP" (USPS style, no
- *   periods), and "City, ST" for field offices.
+ *   periods), and "City, ST" for satellite offices.
  *
  * This module has no imports so any data file can use it.
  */
@@ -40,7 +40,7 @@ const line = (label: string, number: string): PhoneLine => ({
 
 export const PHONES = {
   emergency: line("24/7 Emergency", "8552180440"),
-  office: line("Office", "9519343081"),
+  office: line("Office", "8334952622"),
 } as const;
 
 export const EMERGENCY_PHONE = PHONES.emergency.display;

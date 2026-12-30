@@ -16,6 +16,7 @@ import {
 } from "recharts";
 
 import { csvEscape, type ContactClick } from "@/data/admin";
+import { EMERGENCY_PHONE, OFFICE_PHONE } from "@/data/contact";
 import {
   Button,
   Kpi,
@@ -169,13 +170,13 @@ export function CallsPanel({ current, previous }: { current: Rows; previous: Row
         <Kpi
           label="24/7 Emergency line"
           value={emergency.toLocaleString()}
-          hint="(855) 218-0440"
+          hint={EMERGENCY_PHONE}
           icon={<Siren />}
         />
         <Kpi
           label="Office line"
           value={office.toLocaleString()}
-          hint="(951) 934-3081"
+          hint={OFFICE_PHONE}
           icon={<Phone />}
         />
         <Kpi
