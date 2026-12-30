@@ -1,10 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { ServiceLinePage } from "@/components/site/ServiceLinePage";
-import { serviceLineFaqs } from "@/data/faqs";
 import { serviceLineMedia } from "@/data/service-line-media";
 import { getServiceLine, serviceLineDescription, serviceLineTitle } from "@/data/service-lines";
-import { faqPage, serviceLineService, webPage } from "@/lib/schema";
+import { serviceLineService, webPage } from "@/lib/schema";
 import { pageHead } from "@/lib/seo";
 
 /** One service line inside a division, e.g. /divisions/safety/confined-space-entry-rescue. */
@@ -45,7 +44,6 @@ export const Route = createFileRoute("/divisions/$division/$service")({
           ],
         }),
         serviceLineService(line),
-        faqPage(line.path, serviceLineFaqs(line)),
       ],
     });
   },

@@ -1616,6 +1616,9 @@ export function ExploreNavigator({
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "group flex h-full items-center gap-3 rounded-lg border p-3 transition-[border-color,background-color,box-shadow] duration-200 sm:p-3.5",
+                    // Two to a row on phones: icon above the name, so long
+                    // names ("Infrastructure") get the full tile width.
+                    !many && "max-sm:flex-col max-sm:items-start max-sm:gap-2.5",
                     active
                       ? "border-brand bg-brand text-white"
                       : "border-border bg-white hover:border-brand/40 hover:shadow-[0_12px_28px_-20px_rgb(15_25_55/0.6)]",

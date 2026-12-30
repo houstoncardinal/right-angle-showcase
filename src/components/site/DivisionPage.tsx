@@ -448,6 +448,9 @@ function DivisionNavigator({ current }: { current: string }) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "group relative flex h-full items-center gap-3 overflow-hidden rounded-lg border bg-white p-3 outline-none transition-[border-color,box-shadow,transform] duration-300 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-tint motion-reduce:transition-none sm:p-3.5",
+                    // Two to a row on phones: icon above the name, so long
+                    // names ("Sustainables") get the full tile width.
+                    "max-sm:flex-col max-sm:items-start max-sm:gap-2.5",
                     active
                       ? "border-brand/50 shadow-[0_14px_30px_-22px_rgb(15_25_55/0.55)]"
                       : "border-border hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_18px_34px_-24px_rgb(15_25_55/0.6)] motion-reduce:hover:translate-y-0",
@@ -506,31 +509,6 @@ function DivisionNavigator({ current }: { current: string }) {
   );
 }
 
-/** FAQ sidebar: a direct line to the team instead of more reading. */
-export function QuestionsAside() {
-  return (
-    <div className="rounded-sm border border-border bg-card p-6">
-      <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-brand-ink">
-        Still have questions?
-      </p>
-      <p className="mt-2 text-[1.04rem] leading-relaxed text-muted-foreground">
-        Talk with the division that does the work—planned project, ongoing program or emergency.
-      </p>
-      <div className="mt-5 grid gap-2.5">
-        <ButtonLink to="/contact" className="w-full">
-          Contact our team
-        </ButtonLink>
-        <a
-          href={EMERGENCY_TEL}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-sm border border-safety-red/40 px-4 font-display text-sm font-semibold uppercase tracking-[0.12em] text-safety-red transition-colors hover:bg-safety-red hover:text-white"
-        >
-          <Phone className="size-4" aria-hidden="true" /> 24/7: {EMERGENCY_PHONE}
-        </a>
-      </div>
-    </div>
-  );
-}
-
 /** Divisions whose own copy describes federal / government work. */
 const FEDERAL_DIVISIONS: string[] = ["safety", "strategic", "sustainables"];
 
@@ -546,7 +524,7 @@ export function DivisionPage({ division }: { division: Division }) {
 
   // Flow for a buyer, kept tight: who we are
   // → what we do → why trust us (and how we deliver) → markets served →
-  // answers → act → explore the other divisions.
+  // federal readiness → explore the other divisions.
   return (
     <div className="compact-sections">
       <LandingHero

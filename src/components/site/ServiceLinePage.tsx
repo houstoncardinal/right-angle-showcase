@@ -10,15 +10,13 @@
 import { Link } from "@tanstack/react-router";
 
 import { ArrowRight, ArrowUpRight, Phone } from "@/components/site/icons";
-import { serviceLineFaqs } from "@/data/faqs";
 import { serviceLineContent } from "@/data/service-line-content";
 import { serviceLineMedia } from "@/data/service-line-media";
 import { altFor, srcSetFor } from "@/data/image-catalog";
 import { siblingsOf, type ServiceLine } from "@/data/service-lines";
 import { EMERGENCY_PHONE, EMERGENCY_TEL, SERVICE_REQUEST_URL } from "@/data/site";
 import { useFill } from "./credentials/context";
-import { actionPromises, QuestionsAside } from "./DivisionPage";
-import { FaqBand, PartnerBand, PhotoCredit } from "./Landing";
+import { PhotoCredit } from "./Landing";
 import { ButtonLink, CheckList, ContactText, HeroBreadcrumbs, Reveal, TrustBadges } from "./Shared";
 
 const STEPS = [
@@ -247,23 +245,6 @@ export function ServiceLinePage({ line }: { line: ServiceLine }) {
           </ul>
         </div>
       </section>
-
-      <FaqBand
-        faqs={serviceLineFaqs(line)}
-        lead={`Answers to common questions about RAS ${capability.title.toLowerCase()}.`}
-        aside={<QuestionsAside />}
-        asideClassName="hidden lg:block"
-      />
-
-      <PartnerBand
-        eyebrow="One accountable partner"
-        title={division.cta.title}
-        text={division.cta.text}
-        primary={{ label: division.cta.label, to: "/contact", hash: `interest-${division.slug}` }}
-        promises={actionPromises}
-        panelLabel="Three ways to reach us"
-        image={media.closing}
-      />
     </div>
   );
 }
