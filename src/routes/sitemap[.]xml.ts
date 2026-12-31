@@ -39,11 +39,17 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const [{ livePosts }, { all }, { isLive }] = await Promise.all([
+        const [{ livePosts }, { all }, { isLive }, images] = await Promise.all([
           import("@/lib/blog-store"),
           import("@/lib/store"),
           import("@/data/careers"),
+          import("@/lib/images/repo.server").then(({ readPublic }) => readPublic()),
         ]);
+        // Photos removed in /admin › Images are listed as their replacement.
+        const shown = (src: string) => {
+          const swap = images.swaps[src];
+          return swap ? swap.src : src;
+        };
         const [posts, jobs] = await Promise.all([
           livePosts().catch(() => []),
           all<import("@/data/careers").Job>("jobs/")
@@ -75,7 +81,7 @@ export const Route = createFileRoute("/sitemap.xml")({
                   : BUILD_DATE,
             changefreq: page.changefreq,
             priority: page.priority,
-            images: page.image ? [page.image] : [],
+            images: [page.image ? shown(page.image) : null].filter((src): src is string => !!src),
           })),
           ...jobs.map((job) => ({
             loc: `/careers/${job.slug}`,
@@ -89,7 +95,9 @@ export const Route = createFileRoute("/sitemap.xml")({
             lastmod: post.updatedAt.slice(0, 10),
             changefreq: "monthly",
             priority: 0.7,
-            images: post.cover.src ? [post.cover.src] : [],
+            images: [post.cover.src ? shown(post.cover.src) : null].filter(
+              (src): src is string => !!src,
+            ),
           })),
         ];
 

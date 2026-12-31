@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useCredentials } from "./credentials/context";
 import { CheckList, Reveal, ContactText } from "./Shared";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 /** Section wrapper that leaves room for the sticky header when jumped to. */
 export function Anchor({
@@ -169,7 +170,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
         >
           {current.image ? (
             <div className="relative min-h-72 overflow-hidden bg-navy">
-              <img
+              <SiteImg
                 src={current.image}
                 srcSet={srcSetFor(current.image)}
                 sizes="(min-width: 1024px) 50vw, 100vw"
@@ -221,7 +222,7 @@ export function ServiceLines({ lines, label }: { lines: ServiceLine[]; label: st
                 <div className="overflow-hidden">
                   <div className="px-5 pb-6">
                     {line.image ? (
-                      <img
+                      <SiteImg
                         src={line.image}
                         srcSet={srcSetFor(line.image)}
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -286,7 +287,7 @@ export function ResponseBand({
 }) {
   return (
     <div className="surface-dark relative isolate overflow-hidden rounded-sm bg-navy-deep">
-      <img
+      <SiteImg
         src="/images/ras/environment-crew.jpg"
         srcSet={srcSetFor("/images/ras/environment-crew.jpg")}
         sizes="100vw"
@@ -562,7 +563,7 @@ export function SwitcherRail({
                   />
                 ) : null}
                 {item.image ? (
-                  <img
+                  <SiteImg
                     src={item.image}
                     srcSet={srcSetFor(item.image)}
                     sizes="40px"

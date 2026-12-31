@@ -12,6 +12,7 @@ import { industryIcon, marketIcon } from "./MarketPage";
 import { ButtonLink, CheckList, Reveal } from "./Shared";
 import { useFill } from "./credentials/context";
 import { srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 export function MarketsPage() {
   const { list } = useFill();
@@ -86,7 +87,7 @@ export function MarketsPage() {
                       className="group relative block min-h-48 overflow-hidden bg-navy sm:min-h-64 lg:min-h-full"
                       aria-label={`${market.title} market`}
                     >
-                      <img
+                      <SiteImg
                         src={market.image}
                         srcSet={srcSetFor(market.image)}
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

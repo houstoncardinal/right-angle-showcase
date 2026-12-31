@@ -27,6 +27,7 @@ import { IconSprite } from "@/components/site/icons";
 import { CredentialsProvider, credentialsQuery } from "@/components/site/credentials/context";
 import { LiveUpdates } from "@/components/site/LiveUpdates";
 import { setCredentialSnapshot, setLocationPhrases } from "@/lib/credentials/snapshot";
+import { ImagesProvider, imagesQuery } from "@/components/site/images/context";
 import { LocationsProvider, locationsQuery } from "@/components/site/locations/context";
 import { locationPhrases } from "@/lib/locations/model";
 import { setLocationSnapshot } from "@/lib/locations/snapshot";
@@ -76,16 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Live credentials (Supabase), read on every server render so /admin edits
   // appear on the next page load. Never throws: an outage returns the last
   // good copy or an empty, "unavailable" set.
-  // Locations (/admin › Locations) load the same way for every map.
+  // Locations (/admin › Locations) load the same way for every map, and image
+  // swaps (/admin › Images) for every photo.
   loader: async ({ context }) => {
-    const [credentials, locations] = await Promise.all([
+    const [credentials, locations, images] = await Promise.all([
       context.queryClient.ensureQueryData(credentialsQuery),
       context.queryClient.ensureQueryData(locationsQuery),
+      context.queryClient.ensureQueryData(imagesQuery),
     ]);
     setLocationSnapshot(locations);
     setLocationPhrases(locationPhrases(locations));
     setCredentialSnapshot(credentials);
-    return { credentials, locations };
+    return { credentials, locations, images };
   },
   // The provider refreshes credentials itself; don't refetch on every navigation.
   shouldReload: false,
@@ -177,7 +180,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { credentials, locations } = Route.useLoaderData();
+  const { credentials, locations, images } = Route.useLoaderData();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useSiteAnalytics();
 
@@ -187,11 +190,13 @@ function RootComponent() {
     return (
       <QueryClientProvider client={queryClient}>
         <LocationsProvider initial={locations}>
-          <CredentialsProvider initial={credentials}>
-            <LiveUpdates />
-            {/* Required: nested routes render here. */}
-            <Outlet />
-          </CredentialsProvider>
+          <ImagesProvider initial={images}>
+            <CredentialsProvider initial={credentials}>
+              <LiveUpdates />
+              {/* Required: nested routes render here. */}
+              <Outlet />
+            </CredentialsProvider>
+          </ImagesProvider>
         </LocationsProvider>
       </QueryClientProvider>
     );
@@ -200,23 +205,25 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LocationsProvider initial={locations}>
-        <CredentialsProvider initial={credentials}>
-          <LiveUpdates />
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-3 focus:font-display focus:font-semibold focus:uppercase focus:text-primary-foreground"
-          >
-            Skip to content
-          </a>
-          <Header />
-          <main id="main">
-            <AutoLinkScope>
-              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-              <Outlet />
-            </AutoLinkScope>
-          </main>
-          <Footer />
-        </CredentialsProvider>
+        <ImagesProvider initial={images}>
+          <CredentialsProvider initial={credentials}>
+            <LiveUpdates />
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-sm focus:bg-primary focus:px-4 focus:py-3 focus:font-display focus:font-semibold focus:uppercase focus:text-primary-foreground"
+            >
+              Skip to content
+            </a>
+            <Header />
+            <main id="main">
+              <AutoLinkScope>
+                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                <Outlet />
+              </AutoLinkScope>
+            </main>
+            <Footer />
+          </CredentialsProvider>
+        </ImagesProvider>
       </LocationsProvider>
     </QueryClientProvider>
   );

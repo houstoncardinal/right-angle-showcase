@@ -18,6 +18,7 @@ import { EMERGENCY_PHONE, EMERGENCY_TEL, SERVICE_REQUEST_URL } from "@/data/site
 import { useFill } from "./credentials/context";
 import { PhotoCredit } from "./Landing";
 import { ButtonLink, CheckList, ContactText, HeroBreadcrumbs, Reveal, TrustBadges } from "./Shared";
+import { SiteImg } from "@/components/site/images/context";
 
 const STEPS = [
   "Understand the mission",
@@ -118,7 +119,7 @@ export function ServiceLinePage({ line }: { line: ServiceLine }) {
 
           <Reveal className="hidden lg:sticky lg:top-28 lg:block lg:self-start">
             <figure className="relative aspect-[16/10] overflow-hidden rounded-lg bg-navy lg:aspect-[4/5]">
-              <img
+              <SiteImg
                 src={media.detail}
                 srcSet={srcSetFor(media.detail)}
                 sizes="(min-width: 1024px) 45vw, 100vw"
@@ -273,7 +274,7 @@ function ServiceLineHero({
     <section className="surface-dark relative isolate overflow-hidden bg-navy-deep">
       {/* Photo: full-bleed under a scrim on phones, a squared panel on the right from lg. */}
       <div className="absolute inset-0 -z-20 lg:left-auto lg:w-[45%] lg:[clip-path:polygon(9%_0,100%_0,100%_100%,0_100%)]">
-        <img
+        <SiteImg
           src={image}
           srcSet={srcSetFor(image)}
           sizes="(min-width: 1024px) 45vw, 100vw"

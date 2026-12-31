@@ -11,6 +11,7 @@ import { EMERGENCY_PHONE, EMERGENCY_TEL } from "@/data/contact";
 import { SERVICE_REQUEST_URL } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 const QUICK_LINKS = [
   { to: "/capabilities", label: "Capabilities", text: "Eight core capabilities" },
@@ -31,7 +32,7 @@ export function NotFoundPage() {
 
   return (
     <section className="surface-dark relative isolate flex min-h-[calc(100svh-var(--header-h,7.5rem))] items-center overflow-hidden bg-navy-deep py-14 sm:py-20">
-      <img
+      <SiteImg
         src="/images/field/ras-truck-sunrise.jpg"
         srcSet={srcSetFor("/images/field/ras-truck-sunrise.jpg")}
         sizes="100vw"

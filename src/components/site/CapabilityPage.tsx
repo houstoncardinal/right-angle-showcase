@@ -12,6 +12,7 @@ import { FederalCredentials } from "./FederalCredentials";
 import { BandIcon, LandingHero, PhotoCredit, PillarBand, StepBadge } from "./Landing";
 import { ButtonLink, ContactText, Reveal } from "./Shared";
 import { srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 const MOTTO = [
   "Understand the mission",
@@ -199,7 +200,7 @@ export function CapabilityPage({ capability }: { capability: Capability }) {
 
           <Reveal delay={120} className="relative">
             <figure className="surface-dark relative overflow-hidden rounded-lg bg-navy shadow-card lg:h-full">
-              <img
+              <SiteImg
                 src={capability.images.gallery[0].src}
                 srcSet={srcSetFor(capability.images.gallery[0].src)}
                 sizes="(min-width: 1024px) 50vw, 100vw"

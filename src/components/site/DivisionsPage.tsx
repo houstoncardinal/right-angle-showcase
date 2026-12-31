@@ -11,6 +11,7 @@ import { pillars } from "./pillars";
 import { ButtonLink, Reveal } from "./Shared";
 import { useFill } from "./credentials/context";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 export function DivisionsPage() {
   const { fill } = useFill();
@@ -90,7 +91,7 @@ export function DivisionsPage() {
                     className="group relative block min-h-44 overflow-hidden bg-navy sm:min-h-64 lg:min-h-full"
                     aria-label={`${division.title} division`}
                   >
-                    <img
+                    <SiteImg
                       src={division.images.hero}
                       srcSet={srcSetFor(division.images.hero)}
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

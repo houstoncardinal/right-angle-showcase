@@ -11,10 +11,11 @@
  * The message carries only which kind of data changed, never the data.
  */
 
-/** What changed. The first five appear on the public site. */
+/** What changed. The first six appear on the public site. */
 export type SiteScope =
   | "credentials"
   | "locations"
+  | "images"
   | "settings"
   | "posts"
   | "jobs"
@@ -25,6 +26,7 @@ export type SiteScope =
 export const PUBLIC_SCOPES: readonly SiteScope[] = [
   "credentials",
   "locations",
+  "images",
   "settings",
   "posts",
   "jobs",
@@ -40,6 +42,7 @@ export const PAGE_CACHE_TAG = "site-pages";
 export const SCOPE_QUERIES: Record<SiteScope, readonly (readonly string[])[]> = {
   credentials: [["public-credentials"], ["admin-credentials"]],
   locations: [["public-locations"], ["admin-locations"]],
+  images: [["public-images"], ["admin-images"]],
   settings: [["public-settings"], ["admin-data"]],
   posts: [["admin-blog"]],
   jobs: [["admin-careers"]],

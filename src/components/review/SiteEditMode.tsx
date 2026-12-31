@@ -15,6 +15,7 @@ import {
   Check,
   ChevronDown,
   Crop,
+  ImagePlus,
   Loader2,
   LocateFixed,
   MapPin,
@@ -47,6 +48,7 @@ import {
   type ReviewChange,
 } from "@/lib/review-api";
 import { cn } from "@/lib/utils";
+import { ImageSwapLayer } from "./ImageSwap";
 import { DrawSurface, EditComposer, captureArea, deviceFor, type Capture } from "./ReviewMarkup";
 import { collectEditContext } from "./edit-context";
 import { KindPicker, KindPill } from "./review-kinds";
@@ -93,6 +95,7 @@ export default function SiteEditMode({ onExit }: { onExit: () => void }) {
   });
   const [name, setName] = useState("");
   const [marking, setMarking] = useState(false);
+  const [swapping, setSwapping] = useState(false);
   const [busy, setBusy] = useState(false);
   const [capture, setCapture] = useState<Capture | null>(null);
   const [panel, setPanel] = useState(false);
@@ -124,6 +127,13 @@ export default function SiteEditMode({ onExit }: { onExit: () => void }) {
     setMarking(false);
     setCapture(null);
     const url = new URL(window.location.href);
+    // ?review&swap opens the page with "Swap images" on (from the review page).
+    if (url.searchParams.has("swap")) {
+      setSwapping(true);
+      setPanel(false);
+      url.searchParams.delete("swap");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
     const edit = Number(url.searchParams.get("edit"));
     if (edit > 0) {
       pendingEdit.current = edit;
@@ -302,7 +312,9 @@ export default function SiteEditMode({ onExit }: { onExit: () => void }) {
   return (
     <>
       {/* Edits already marked on this page, pinned where they were drawn. */}
-      {!marking && pins.length
+      {swapping ? <ImageSwapLayer name={name} askName={withName} /> : null}
+
+      {!marking && !swapping && pins.length
         ? createPortal(
             <div
               data-review-skip
@@ -444,13 +456,32 @@ export default function SiteEditMode({ onExit }: { onExit: () => void }) {
           <span className="mx-1 hidden h-6 w-px bg-white/15 md:block" aria-hidden="true" />
           <button
             type="button"
-            onClick={() => setMarking(true)}
+            onClick={() => {
+              setSwapping(false);
+              setMarking(true);
+            }}
             className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-white px-3.5 py-2.5 text-sm font-semibold text-navy-deep transition-colors hover:bg-mist"
           >
             <Crop className="size-4" /> Mark an edit
             <kbd className="hidden rounded border border-navy-deep/20 px-1 font-sans text-[0.68rem] font-semibold text-navy-deep/60 lg:inline">
               E
             </kbd>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPanel(false);
+              setSwapping((value) => !value);
+            }}
+            aria-pressed={swapping}
+            title="Click any photo on the page to swap it"
+            className={cn(
+              "inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors",
+              swapping ? "bg-mist text-navy-deep" : "text-white hover:bg-white/10",
+            )}
+          >
+            <ImagePlus className="size-4" />
+            {swapping ? "Done swapping" : "Swap images"}
           </button>
           {status === "approved" ? (
             <button

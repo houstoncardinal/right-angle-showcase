@@ -25,6 +25,7 @@ import { inPlacement, type PublicCredential } from "@/lib/credentials/model";
 import { cn } from "@/lib/utils";
 import { altFor, srcSetFor } from "@/data/image-catalog";
 import { useCredentials } from "./credentials/context";
+import { SiteImg, useHiddenImages } from "@/components/site/images/context";
 
 /* ------------------------------------------------------------- Buttons -- */
 
@@ -297,52 +298,56 @@ export function LogoWall({
   size?: "md" | "lg";
   className?: string;
 }) {
+  // Logos hidden in /admin › Images leave the wall (no empty tile).
+  const hidden = useHiddenImages();
   return (
     <ul className={cn("flex flex-wrap justify-center gap-4 sm:gap-5", className)}>
-      {logos.map((logo) => {
-        const tile = (
-          <span
-            className={cn(
-              "flex items-center justify-center rounded-sm border px-6 transition-[border-color,box-shadow,transform] duration-300 group-hover:-translate-y-0.5 group-hover:shadow-card",
-              size === "lg" ? "h-32" : "h-28",
-              logo.dark
-                ? "border-navy bg-navy group-hover:border-brand"
-                : "border-border bg-card group-hover:border-brand/40",
-            )}
-          >
-            <img
-              src={logo.image}
-              alt={logo.name}
-              loading="lazy"
+      {logos
+        .filter((logo) => !hidden(logo.image))
+        .map((logo) => {
+          const tile = (
+            <span
               className={cn(
-                "w-auto max-w-full object-contain transition-[filter] duration-300",
-                size === "lg" ? "max-h-28" : "max-h-14",
-                !logo.dark && "grayscale-[35%] group-hover:grayscale-0",
+                "flex items-center justify-center rounded-sm border px-6 transition-[border-color,box-shadow,transform] duration-300 group-hover:-translate-y-0.5 group-hover:shadow-card",
+                size === "lg" ? "h-32" : "h-28",
+                logo.dark
+                  ? "border-navy bg-navy group-hover:border-brand"
+                  : "border-border bg-card group-hover:border-brand/40",
               )}
-            />
-          </span>
-        );
-        return (
-          <li
-            key={logo.name}
-            className="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.84rem)] lg:w-[calc(25%-0.94rem)]"
-          >
-            {logo.href ? (
-              <a
-                href={logo.href}
-                target="_blank"
-                rel="noreferrer"
-                className="group block"
-                aria-label={`${logo.name} (opens in a new tab)`}
-              >
-                {tile}
-              </a>
-            ) : (
-              <span className="group block">{tile}</span>
-            )}
-          </li>
-        );
-      })}
+            >
+              <SiteImg
+                src={logo.image}
+                alt={logo.name}
+                loading="lazy"
+                className={cn(
+                  "w-auto max-w-full object-contain transition-[filter] duration-300",
+                  size === "lg" ? "max-h-28" : "max-h-14",
+                  !logo.dark && "grayscale-[35%] group-hover:grayscale-0",
+                )}
+              />
+            </span>
+          );
+          return (
+            <li
+              key={logo.name}
+              className="w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.84rem)] lg:w-[calc(25%-0.94rem)]"
+            >
+              {logo.href ? (
+                <a
+                  href={logo.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group block"
+                  aria-label={`${logo.name} (opens in a new tab)`}
+                >
+                  {tile}
+                </a>
+              ) : (
+                <span className="group block">{tile}</span>
+              )}
+            </li>
+          );
+        })}
     </ul>
   );
 }
@@ -471,7 +476,7 @@ export function ServicePartnerCta({
       aria-labelledby="partner-cta-title"
       className="surface-dark relative isolate overflow-hidden bg-navy-deep"
     >
-      <img
+      <SiteImg
         src={image}
         srcSet={srcSetFor(image)}
         sizes="100vw"
@@ -802,17 +807,20 @@ export function LogoMarquee({
   /** Size overrides for each logo image. */
   logoClassName?: string;
 }) {
+  // Logos hidden in /admin › Images leave the row.
+  const isHidden = useHiddenImages();
+  const shown = logos.filter((logo) => !isHidden(logo.image));
   // Short lists repeat so one copy is wider than the widest screen.
-  const items = logos.length < 10 ? [...logos, ...logos] : logos;
+  const items = shown.length < 10 ? [...shown, ...shown] : shown;
   const row = (copy: number) => (
     <ul
       className="logo-marquee-row flex shrink-0 items-center gap-14 pr-14 sm:gap-20 sm:pr-20"
       aria-hidden={copy > 0 ? true : undefined}
     >
       {items.map((logo, index) => {
-        const hidden = copy > 0 || index >= logos.length;
+        const hidden = copy > 0 || index >= shown.length;
         const image = (
-          <img
+          <SiteImg
             src={logo.image}
             alt={hidden ? "" : logo.name}
             loading="lazy"

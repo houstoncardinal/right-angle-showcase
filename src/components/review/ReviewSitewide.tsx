@@ -151,6 +151,22 @@ export function MediaLibrary({
         shown, and that nothing confidential is visible. Click any image to see it larger.
       </Intro>
 
+      <a
+        href="/?review&swap"
+        target="_blank"
+        rel="noreferrer"
+        className="flex flex-col gap-3 rounded-xl border border-brand/20 bg-brand/5 p-4 text-sm text-slate-700 transition-colors hover:bg-brand/10 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <span>
+          <span className="block font-semibold text-navy-deep">Don’t like a photo? Swap it.</span>
+          Open the site, click any photo, and pick a better one. The best matches are suggested for
+          you, and the change goes live right away.
+        </span>
+        <span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 font-semibold text-white">
+          Swap photos on the site
+        </span>
+      </a>
+
       {videos.length ? (
         <section className="space-y-2">
           <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-600">

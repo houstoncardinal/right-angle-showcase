@@ -49,6 +49,7 @@ import { altFor, srcSetFor } from "@/data/image-catalog";
 
 import { contactFaqs } from "@/data/faqs";
 import { FaqBand } from "./Landing";
+import { SiteImg } from "@/components/site/images/context";
 const labels = contactForm.fields;
 
 /** How soon the work is needed — the first option routes to the 24/7 line. */
@@ -394,7 +395,7 @@ export function ContactPage() {
     <div className="compact-sections">
       {/* Slim hero: just the two lines people call. The form sits right below. */}
       <section className="surface-dark relative isolate overflow-hidden bg-navy-deep">
-        <img
+        <SiteImg
           src={contact.images.hero}
           srcSet={srcSetFor(contact.images.hero)}
           sizes="(min-width: 1024px) 60vw, 100vw"
@@ -1030,7 +1031,7 @@ export function ContactPage() {
       <Anchor id="careers" label="Careers" className="border-t border-border bg-card">
         <div className="site-container py-9 sm:py-11 lg:py-14">
           <Reveal className="surface-dark relative isolate overflow-hidden rounded-xl bg-navy-deep">
-            <img
+            <SiteImg
               src={contact.images.careers}
               srcSet={srcSetFor(contact.images.careers)}
               sizes="100vw"

@@ -127,8 +127,9 @@ export function ReviewModeHost() {
   const active = useEditMode();
   useEffect(() => {
     try {
-      // A link to a specific edit (?review&edit=12) opens review mode on it.
-      const linked = new URLSearchParams(window.location.search).has("edit");
+      // A link to a specific edit (?review&edit=12) or to swapping photos (?review&swap) opens review mode.
+      const search = new URLSearchParams(window.location.search);
+      const linked = search.has("edit") || search.has("swap");
       if (linked || sessionStorage.getItem(ON_KEY) === "1") editMode.set(true);
     } catch {
       /* storage blocked */

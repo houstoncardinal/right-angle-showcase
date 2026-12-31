@@ -29,6 +29,7 @@ import { ButtonLink, Reveal, TrustBadges } from "./Shared";
 import { useFill } from "./credentials/context";
 
 import { srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 const industryIcons = [Warehouse, Landmark, Car, Factory, Plane, Store, Hotel, FerrisWheel, Truck];
 export const industryIcon = (name: string) => industryIcons[industries.indexOf(name)] ?? Factory;
 
@@ -201,7 +202,7 @@ function MarketOverview({ market }: { market: Market; number: number }) {
         {/* Photo */}
         <Reveal className="mt-8 lg:col-span-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 xl:col-span-5">
           <figure className="relative h-full overflow-hidden rounded-[3px] bg-navy ring-1 ring-brand-ink/5">
-            <img
+            <SiteImg
               src={market.overview.src}
               srcSet={srcSetFor(market.overview.src)}
               // Desktop crops the photo to a tall column, so the rendered image

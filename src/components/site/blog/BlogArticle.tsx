@@ -28,6 +28,7 @@ import { FaqAccordion } from "../Enterprise";
 import { ArticleBody, ArticleCta } from "./ArticleBody";
 import { CategoryKicker, PostCard, type CardPost } from "./BlogCards";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 type ArticlePost = Omit<BlogPost, "id" | "createdAt" | "previousSlugs" | "updatedAt"> & {
   updatedAt?: string;
@@ -395,7 +396,7 @@ export function BlogArticle({
         {/* ---------------------------------------------------- Cover -- */}
         <figure className="site-container mt-8 sm:mt-10">
           <div className="overflow-hidden rounded-sm bg-mist-soft">
-            <img
+            <SiteImg
               src={post.cover.src}
               srcSet={srcSetFor(post.cover.src)}
               sizes="100vw"
@@ -612,7 +613,7 @@ export function BlogArticle({
                     className="group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-white shadow-[0_20px_44px_-36px_rgb(15_24_48/0.6)] transition-shadow hover:shadow-[0_28px_56px_-34px_rgb(15_24_48/0.7)]"
                   >
                     <div className="relative overflow-hidden">
-                      <img
+                      <SiteImg
                         src={service.image}
                         srcSet={srcSetFor(service.image)}
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -693,7 +694,7 @@ export function BlogArticle({
         aria-label="Work with RAS"
         className="surface-dark relative isolate overflow-hidden bg-navy-deep"
       >
-        <img
+        <SiteImg
           src={post.cover.src}
           srcSet={srcSetFor(post.cover.src)}
           sizes="100vw"

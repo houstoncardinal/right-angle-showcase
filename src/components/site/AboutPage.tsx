@@ -10,6 +10,7 @@ import { ButtonLink, Email, LogoWall, Reveal, TrustBadges } from "./Shared";
 import { cn } from "@/lib/utils";
 import { useFill } from "./credentials/context";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 const valueIcons = [Repeat2, Scale, ShieldCheck, Handshake];
 
@@ -98,7 +99,7 @@ export function AboutPage() {
               className="absolute -inset-3 -z-10 rounded-sm bg-mist-soft sm:-inset-4"
               aria-hidden="true"
             />
-            <img
+            <SiteImg
               src="/images/field/golden-hour-walkthrough.jpg"
               srcSet={srcSetFor("/images/field/golden-hour-walkthrough.jpg")}
               sizes="(min-width: 1024px) 45vw, 100vw"
@@ -156,7 +157,7 @@ export function AboutPage() {
                 key={photo.src}
                 className={cn("group relative overflow-hidden rounded-lg bg-navy", photo.layout)}
               >
-                <img
+                <SiteImg
                   src={photo.src}
                   srcSet={srcSetFor(photo.src)}
                   sizes="(min-width: 1024px) 25vw, 50vw"
@@ -231,7 +232,7 @@ export function AboutPage() {
           </Reveal>
           <Reveal delay={120} className="order-1 lg:order-2">
             <div className="surface-dark relative isolate overflow-hidden rounded-sm bg-navy-deep shadow-card">
-              <img
+              <SiteImg
                 src={about.images.leadership}
                 srcSet={srcSetFor(about.images.leadership)}
                 sizes="(min-width: 1024px) 40vw, 100vw"

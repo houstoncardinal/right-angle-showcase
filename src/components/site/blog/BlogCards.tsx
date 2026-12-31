@@ -7,6 +7,7 @@ import { categoryLabel, postDate, type BlogPost } from "@/data/blog";
 import { cn } from "@/lib/utils";
 
 import { srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 export type CardPost = Pick<
   BlogPost,
   "slug" | "title" | "dek" | "excerpt" | "category" | "cover" | "publishAt" | "featured"
@@ -99,7 +100,7 @@ export function FeatureCard({ post }: { post: CardPost }) {
   return (
     <article className="group relative grid overflow-hidden rounded-md border border-border bg-white shadow-card lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="relative overflow-hidden bg-mist-soft lg:min-h-[27rem]">
-        <img
+        <SiteImg
           src={post.cover.src}
           srcSet={srcSetFor(post.cover.src)}
           sizes="(min-width: 1024px) 58vw, 100vw"
@@ -153,7 +154,7 @@ export function PostCard({
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-md border border-border bg-white transition-[border-color,box-shadow] duration-300 hover:border-brand/30 hover:shadow-[0_22px_44px_-28px_rgb(15_23_42/0.45)]">
       <div className="overflow-hidden bg-mist-soft">
-        <img
+        <SiteImg
           src={post.cover.src}
           srcSet={srcSetFor(post.cover.src)}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -202,7 +203,7 @@ export function PostRow({ post, number }: { post: CardPost; number?: number }) {
         </h3>
         <PostMeta post={post} className="mt-2.5" />
       </div>
-      <img
+      <SiteImg
         src={post.cover.src}
         srcSet={srcSetFor(post.cover.src)}
         sizes="(min-width: 1024px) 15vw, 30vw"

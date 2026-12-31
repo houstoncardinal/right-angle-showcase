@@ -18,6 +18,7 @@ import { getAdminData, getAnalytics } from "@/lib/admin-api";
 import { getCareersAdmin } from "@/lib/careers-api";
 import { getCredentialsAdmin } from "@/lib/credentials/api";
 import { getAdminLocations } from "@/lib/locations/api";
+import { getAdminImages } from "@/lib/images/api";
 import { getBlogAdmin } from "@/lib/blog-api";
 import { getReviewAdmin } from "@/lib/review-api";
 
@@ -32,6 +33,7 @@ export const adminQueries = {
   careers: { queryKey: ["admin-careers"], queryFn: () => getCareersAdmin() },
   credentials: { queryKey: ["admin-credentials"], queryFn: () => getCredentialsAdmin() },
   locations: { queryKey: ["admin-locations"], queryFn: () => getAdminLocations() },
+  images: { queryKey: ["admin-images"], queryFn: () => getAdminImages() },
   blog: { queryKey: ["admin-blog"], queryFn: () => getBlogAdmin() },
   review: { queryKey: ["site-review-admin"], queryFn: () => getReviewAdmin() },
 } satisfies Record<string, Spec | ((days: number) => Spec)>;

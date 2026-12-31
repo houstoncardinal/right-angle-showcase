@@ -22,6 +22,7 @@ import {
   WifiOff,
   FileText,
   Globe2,
+  Images,
   Inbox,
   Landmark,
   LayoutDashboard,
@@ -59,6 +60,7 @@ export type AdminPath =
   | "/admin/website"
   | "/admin/credentials"
   | "/admin/locations"
+  | "/admin/images"
   | "/admin/launch-review"
   | "/admin/contracts";
 
@@ -154,6 +156,13 @@ const SECTIONS: { heading: string; items: NavItem[] }[] = [
         label: "Locations",
         icon: MapPin,
         hint: "Headquarters, offices and service areas on the maps",
+      },
+      {
+        to: "/admin/images",
+        key: "i",
+        label: "Images",
+        icon: Images,
+        hint: "Every image on the website, where it appears, and replacements",
       },
       {
         to: "/admin/blog",

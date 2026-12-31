@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { srcSetFor } from "@/data/image-catalog";
 import { HeroBreadcrumbs, Reveal, ServicePartnerCta } from "../Shared";
 import { FeatureCard, PostCard, type CardPost } from "./BlogCards";
+import { SiteImg } from "@/components/site/images/context";
 
 /**
  * Each topic, in a sentence, and the page on this site that delivers it —
@@ -207,7 +208,7 @@ export function BlogIndex({ posts, topic }: { posts: CardPost[]; topic: string }
                   data-placement="Blog · Ask our team"
                   className="surface-dark relative isolate flex flex-col overflow-hidden rounded-md bg-navy-deep p-6 sm:col-span-2 lg:col-span-1"
                 >
-                  <img
+                  <SiteImg
                     src="/images/field/crew-conversation.jpg"
                     srcSet={srcSetFor("/images/field/crew-conversation.jpg")}
                     sizes="(min-width: 1024px) 30vw, 100vw"

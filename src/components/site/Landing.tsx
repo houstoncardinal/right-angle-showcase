@@ -26,12 +26,15 @@ import { cn } from "@/lib/utils";
 import { FaqAccordion } from "./Enterprise";
 import { ButtonLink, HeroBreadcrumbs, Reveal } from "./Shared";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { SiteImg, useShownImage } from "@/components/site/images/context";
 
 /* -------------------------------------------------------- Photo credit -- */
 
 /** Attribution for third-party photos (renders nothing for RAS's own photos). */
 export function PhotoCredit({ src, className }: { src: string; className?: string | undefined }) {
-  const line = creditLine(src);
+  // Credits the photo actually shown (it may have been swapped in /admin › Images).
+  const shown = useShownImage(src);
+  const line = shown ? creditLine(shown) : undefined;
   if (!line) return null;
   return (
     <span
@@ -150,7 +153,7 @@ export function LandingHero({
       {image ? (
         <>
           <div className="absolute inset-0 -z-20 overflow-hidden">
-            <img
+            <SiteImg
               src={image}
               srcSet={srcSetFor(image)}
               sizes="100vw"
@@ -641,7 +644,7 @@ function PanelPhotos({
   const photo = (src: string, alt: string | undefined, half?: "a" | "b") => {
     const sizesFor = half && split === "columns" ? sizes.replace(/100vw/g, "60vw") : sizes;
     return (
-      <img
+      <SiteImg
         src={src}
         srcSet={srcSetFor(src)}
         sizes={sizesFor}
@@ -836,7 +839,7 @@ export function PanelStrip({
     >
       {light ? null : (
         <>
-          <img
+          <SiteImg
             src={background}
             srcSet={srcSetFor(background)}
             sizes="100vw"
@@ -1314,7 +1317,7 @@ export function PartnerBand({
       aria-labelledby="partner-title"
       className="surface-dark relative isolate overflow-hidden bg-navy-deep"
     >
-      <img
+      <SiteImg
         src={image}
         srcSet={srcSetFor(image)}
         sizes="100vw"

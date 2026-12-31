@@ -30,6 +30,7 @@ import { BandHeading } from "../Landing";
 import { ButtonLink, HeroBreadcrumbs, Reveal } from "../Shared";
 import { ApplicationForm } from "./ApplicationForm";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 const ALL = "";
 
@@ -81,7 +82,7 @@ export function CareersPage({ jobs }: { jobs: Job[] }) {
     <div className="compact-sections">
       {/* Slim hero, like Contact: what this page is for, and how applying works. */}
       <section className="surface-dark relative isolate overflow-hidden bg-navy-deep">
-        <img
+        <SiteImg
           src="/images/field/crew-huddle.jpg"
           srcSet={srcSetFor("/images/field/crew-huddle.jpg")}
           sizes="(min-width: 1024px) 60vw, 100vw"

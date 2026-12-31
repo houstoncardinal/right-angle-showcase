@@ -27,6 +27,7 @@ import { CopyValue } from "./credentials/parts";
 import { actionPromises } from "./DivisionPage";
 import { BandHeading, FaqBand, LandingHero, PanelStrip, PartnerBand } from "./Landing";
 import { AddressText, ButtonLink, Email, Paragraphs, Reveal } from "./Shared";
+import { SiteImg } from "@/components/site/images/context";
 
 const divisionTitle = (path: string) =>
   divisions.find((division) => division.path === path)?.title ?? "";
@@ -198,7 +199,7 @@ function CapabilityGrid() {
                 to={capability.path}
                 className="flex items-center gap-3.5 bg-white p-2.5 pr-3.5 transition-colors active:bg-tint"
               >
-                <img
+                <SiteImg
                   src={capability.images.hero.src}
                   srcSet={srcSetFor(capability.images.hero.src)}
                   sizes="64px"
@@ -229,7 +230,7 @@ function CapabilityGrid() {
                 className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-white transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_28px_50px_-34px_rgb(15_24_48/0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="relative block aspect-[5/2] overflow-hidden bg-navy-deep">
-                  <img
+                  <SiteImg
                     src={capability.images.hero.src}
                     srcSet={srcSetFor(capability.images.hero.src)}
                     sizes="(min-width: 1024px) 25vw, 50vw"
@@ -287,7 +288,7 @@ function Introduction() {
       <div className="site-container">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
           <Reveal className="relative min-h-[15rem] overflow-hidden rounded-xl sm:min-h-[20rem]">
-            <img
+            <SiteImg
               src="/images/field/crew-briefing-sunrise.jpg"
               srcSet={srcSetFor("/images/field/crew-briefing-sunrise.jpg")}
               sizes="(min-width: 1024px) 40vw, 100vw"

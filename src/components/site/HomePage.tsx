@@ -4,6 +4,7 @@ import { altFor, srcSetFor } from "@/data/image-catalog";
 import { PillarBand } from "./Landing";
 import { pillars } from "./pillars";
 import { TrustBadges } from "./Shared";
+import { SiteImg } from "@/components/site/images/context";
 
 export function HomePage() {
   return (
@@ -215,7 +216,7 @@ function HeroVideo({ section }: { section: RefObject<HTMLElement | null> }) {
     <div className="absolute inset-0 -z-20 overflow-hidden">
       {/* The opening frame as a responsive image (phones get a small WebP);
           the video has no poster of its own and covers it once it plays. */}
-      <img
+      <SiteImg
         src={POSTER}
         srcSet={srcSetFor(POSTER)}
         sizes="100vw"

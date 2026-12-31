@@ -70,6 +70,7 @@ import {
   type PillTone,
 } from "./kit";
 import { saveFailed } from "./admin-feedback";
+import { ReviewImageSwaps, useReviewSwapCount } from "./ReviewImageSwaps";
 
 type ReviewData = Awaited<ReturnType<typeof getReviewAdmin>>;
 const KEY = ["site-review-admin"] as const;
@@ -78,7 +79,7 @@ export function useLaunchReview() {
   return useQuery({ queryKey: KEY, queryFn: () => getReviewAdmin(), refetchInterval: 20_000 });
 }
 
-type Tab = "edits" | "pages" | "activity";
+type Tab = "edits" | "pages" | "images" | "activity";
 
 const isMarked = (item: ReviewFeedback) => Boolean(item.shot || item.spot);
 const kindLabel = (item: ReviewFeedback) =>
@@ -166,6 +167,7 @@ function Readiness({
   const { decisions, feedback, inventory } = data;
   const [editPage, setEditPage] = useState("all");
   const setPages = useSetPageStatus();
+  const swaps = useReviewSwapCount();
   const titleOf = (path: string) =>
     path === "site"
       ? "Whole website"
@@ -396,6 +398,7 @@ function Readiness({
         tabs={[
           { value: "edits", label: "Suggested edits", count: open.length },
           { value: "pages", label: "Pages", count: todo + changes },
+          { value: "images", label: "Image swaps", count: swaps },
           { value: "activity", label: "Activity" },
         ]}
       />
@@ -407,6 +410,7 @@ function Readiness({
         {tab === "pages" ? (
           <PagesTab data={data} titleOf={titleOf} onShowEdits={showEdits} />
         ) : null}
+        {tab === "images" ? <ReviewImageSwaps /> : null}
         {tab === "activity" ? <ActivityTab data={data} titleOf={titleOf} /> : null}
       </Fill>
     </Screen>

@@ -28,6 +28,7 @@ import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminCareersRouteImport } from './routes/admin.careers'
 import { Route as AdminContractsRouteImport } from './routes/admin.contracts'
 import { Route as AdminCredentialsRouteImport } from './routes/admin.credentials'
+import { Route as AdminImagesRouteImport } from './routes/admin.images'
 import { Route as AdminLaunchReviewRouteImport } from './routes/admin.launch-review'
 import { Route as AdminLocationsRouteImport } from './routes/admin.locations'
 import { Route as AdminRequestsRouteImport } from './routes/admin.requests'
@@ -164,6 +165,11 @@ const AdminContractsRoute = AdminContractsRouteImport.update({
 const AdminCredentialsRoute = AdminCredentialsRouteImport.update({
   id: '/credentials',
   path: '/credentials',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminImagesRoute = AdminImagesRouteImport.update({
+  id: '/images',
+  path: '/images',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminLaunchReviewRoute = AdminLaunchReviewRouteImport.update({
@@ -411,6 +417,7 @@ export interface FileRoutesByFullPath {
   '/admin/careers': typeof AdminCareersRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/credentials': typeof AdminCredentialsRoute
+  '/admin/images': typeof AdminImagesRoute
   '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/requests': typeof AdminRequestsRoute
@@ -473,6 +480,7 @@ export interface FileRoutesByTo {
   '/admin/careers': typeof AdminCareersRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/credentials': typeof AdminCredentialsRoute
+  '/admin/images': typeof AdminImagesRoute
   '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/requests': typeof AdminRequestsRoute
@@ -537,6 +545,7 @@ export interface FileRoutesById {
   '/admin/careers': typeof AdminCareersRoute
   '/admin/contracts': typeof AdminContractsRoute
   '/admin/credentials': typeof AdminCredentialsRoute
+  '/admin/images': typeof AdminImagesRoute
   '/admin/launch-review': typeof AdminLaunchReviewRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/requests': typeof AdminRequestsRoute
@@ -602,6 +611,7 @@ export interface FileRouteTypes {
     | '/admin/careers'
     | '/admin/contracts'
     | '/admin/credentials'
+    | '/admin/images'
     | '/admin/launch-review'
     | '/admin/locations'
     | '/admin/requests'
@@ -664,6 +674,7 @@ export interface FileRouteTypes {
     | '/admin/careers'
     | '/admin/contracts'
     | '/admin/credentials'
+    | '/admin/images'
     | '/admin/launch-review'
     | '/admin/locations'
     | '/admin/requests'
@@ -727,6 +738,7 @@ export interface FileRouteTypes {
     | '/admin/careers'
     | '/admin/contracts'
     | '/admin/credentials'
+    | '/admin/images'
     | '/admin/launch-review'
     | '/admin/locations'
     | '/admin/requests'
@@ -958,6 +970,13 @@ declare module '@tanstack/react-router' {
       path: '/credentials'
       fullPath: '/admin/credentials'
       preLoaderRoute: typeof AdminCredentialsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/images': {
+      id: '/admin/images'
+      path: '/images'
+      fullPath: '/admin/images'
+      preLoaderRoute: typeof AdminImagesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/launch-review': {
@@ -1263,6 +1282,7 @@ interface AdminRouteChildren {
   AdminCareersRoute: typeof AdminCareersRoute
   AdminContractsRoute: typeof AdminContractsRoute
   AdminCredentialsRoute: typeof AdminCredentialsRoute
+  AdminImagesRoute: typeof AdminImagesRoute
   AdminLaunchReviewRoute: typeof AdminLaunchReviewRoute
   AdminLocationsRoute: typeof AdminLocationsRoute
   AdminRequestsRoute: typeof AdminRequestsRoute
@@ -1277,6 +1297,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCareersRoute: AdminCareersRoute,
   AdminContractsRoute: AdminContractsRoute,
   AdminCredentialsRoute: AdminCredentialsRoute,
+  AdminImagesRoute: AdminImagesRoute,
   AdminLaunchReviewRoute: AdminLaunchReviewRoute,
   AdminLocationsRoute: AdminLocationsRoute,
   AdminRequestsRoute: AdminRequestsRoute,

@@ -20,6 +20,7 @@ import { FederalCredentials } from "./FederalCredentials";
 import { BandHeading, LandingHero, PhotoCredit } from "./Landing";
 import { ButtonLink, CheckList, Paragraphs, Reveal, TrustBadges } from "./Shared";
 import { altFor, srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 
 /** Promises shown beside the partner band on division, market and capability pages. */
 export const actionPromises = [
@@ -280,7 +281,7 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
               </div>
             </div>
             <div className="relative min-h-[26rem] overflow-hidden bg-navy">
-              <img
+              <SiteImg
                 src={current.image}
                 srcSet={srcSetFor(current.image)}
                 sizes="(min-width: 1024px) 50vw, 100vw"
@@ -365,7 +366,7 @@ function ServiceExplorer({ division, number }: { division: Division; number: num
                   <div className="min-h-0 overflow-hidden">
                     <div className="border-t border-border px-4 pb-5 pt-4 sm:px-5">
                       <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-navy">
-                        <img
+                        <SiteImg
                           src={item.image}
                           srcSet={srcSetFor(item.image)}
                           sizes="(min-width: 1024px) 33vw, 100vw"
@@ -620,7 +621,7 @@ export function DivisionPage({ division }: { division: Division }) {
             </Reveal>
 
             <Reveal delay={120} className="relative hidden sm:block">
-              <img
+              <SiteImg
                 src={division.images.feature}
                 srcSet={srcSetFor(division.images.feature)}
                 sizes="(min-width: 1024px) 50vw, 100vw"
@@ -691,7 +692,7 @@ export function DivisionPage({ division }: { division: Division }) {
                           wide && "sm:aspect-[21/8] lg:aspect-[16/9]",
                         )}
                       >
-                        <img
+                        <SiteImg
                           src={market.card.image.src}
                           srcSet={srcSetFor(market.card.image.src)}
                           sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 160px"

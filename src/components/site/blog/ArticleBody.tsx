@@ -22,6 +22,7 @@ import { parseArticle, parseInline, type Block, type InlineToken } from "@/lib/b
 import { cn } from "@/lib/utils";
 
 import { srcSetFor } from "@/data/image-catalog";
+import { SiteImg } from "@/components/site/images/context";
 /* -------------------------------------------------------------- Inline -- */
 
 function InlineLink({ href, children }: { href: string; children: ReactNode }) {
@@ -536,7 +537,7 @@ function BlockView({
     case "image":
       return (
         <figure className={cn("my-10", block.wide && "lg:-mx-16 xl:-mx-24")}>
-          <img
+          <SiteImg
             src={block.src}
             srcSet={srcSetFor(block.src)}
             sizes="(min-width: 768px) 720px, 100vw"
